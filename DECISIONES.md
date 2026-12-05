@@ -87,3 +87,13 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D54 | En retos de terminal, un esperado que empieza por `re:` es una expresión regular. Se usa para aceptar cualquier mensaje de commit (lección 9) o cualquiera que siga Conventional Commits (lección 11). | El mensaje lo elige el alumno. |
 | D55 | Repositorio de ejemplo: `https://github.com/alumno/mi-web.git`. La lección 11 parte de la rama feature/menu con un menú ya escrito en index.html, sin guardar. | Coherente con la lección 10 y deja un cambio real que guardar con un commit convencional. |
 
+
+## Hito 4 · Fase 5 (lecciones 12 a 14)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D56 | Datos de GitHub Pages tomados de vite.dev/guide/static-deploy (Vite 8.4.1, consultado el 5 dic 2026): `base: '/<REPO>/'` para `https://<USUARIO>.github.io/<REPO>/`, `'/'` para la raíz o un dominio propio, y Settings → Pages → Source: «GitHub Actions». | Dato sensible a la versión; está en `lessons/shared/projects.ts` y en las lecciones 13 y 14. |
+| D57 | El `deploy.yml` de la lección 14 es el workflow de la documentación de Vite, pero con la etiqueta de versión de cada acción (`@v7`, `@v6`, `@v5`) en lugar del commit fijo que trae la documentación. | Más fácil de leer para un principiante; las versiones son las que indican los comentarios de la documentación. |
+| D58 | La vista previa de producción y `vite preview` respetan `base`: sirven dist/ bajo `/<base>/`. La visual de la lección 13 simula las peticiones a `alumno.github.io` con el dist/ real del alumno (404 sin base, 200 con ella). Usuario de ejemplo: `alumno`. | El alumno ve el fallo y el arreglo con su propio proyecto. |
+| D59 | Al terminar un reto de ordenar o predecir que tiene acciones en su solución, se aplican al proyecto (la lección 14 crea así `.github/workflows/deploy.yml`). | El proyecto avanza aunque el reto no sea de editar archivos. |
+| D60 | Cada borrador de lección guarda una huella del contenido de la lección. Si la lección cambia (por ejemplo, tras publicar una versión nueva del curso), el borrador se descarta y la lección empieza de cero. | Un borrador antiguo podía dejar el proyecto en un estado que ya no encaja con la lección. |

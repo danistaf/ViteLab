@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { DEV_PORT, PREVIEW_PORT } from '../../content/realOutputs'
 import { previewRequests } from '../../engine/simulator/simulator'
+import { configBase } from '../../engine/terminal/terminal'
 import { useProjectStore } from '../../store/project'
 import { devNetworkRows, distStatus } from './models'
 import styles from './Visuals.module.css'
@@ -15,7 +16,7 @@ const STATUS = {
 export function ServerCompare() {
   const vfs = useProjectStore((s) => s.vfs)
   const dev = useMemo(() => devNetworkRows(vfs).filter((r) => r.status === 200), [vfs])
-  const preview = useMemo(() => previewRequests(vfs), [vfs])
+  const preview = useMemo(() => previewRequests(vfs, configBase(vfs)), [vfs])
   const status = useMemo(() => distStatus(vfs), [vfs])
 
   return (

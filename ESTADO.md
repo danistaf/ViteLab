@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 4, fase 4)
+Última actualización: 5 dic 2026 (Hito 4, fase 5)
 
 ## Hitos
 
@@ -10,14 +10,22 @@
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
-| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fase 4 aprobada; fases 5 a 8 pendientes |
+| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fase 4 aprobada; fases 4 y 5 aprobadas; fases 6 a 8 pendientes |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
 
-**Hito 4 (en curso): fase 4, lecciones 9 a 11**
+**Hito 4 (en curso): fase 5, lecciones 12 a 14 (aprobada)**
+
+- Lección 12: qué se publica (solo dist/), comprobador de qué subir y build + preview antes de subir.
+- Lección 13 (demo estrella): la web publicada en `alumno.github.io/mi-web/` da 404 sin `base`; el alumno crea `vite.config.js` con `base: '/mi-web/'`, vuelve a construir y la tabla de peticiones pasa a verde.
+- Lección 14: flujo completo con GitHub Actions animado, reto de ordenar los pasos del workflow y `.github/workflows/deploy.yml` de la documentación de Vite en el proyecto.
+- Motor: build y vista previa con `base` (corregido un doble prefijo en las imágenes), validador `dist-base`, retos de ordenar que aplican su solución al proyecto y borradores que se descartan si la lección cambia.
+- 176 tests. Lint y build pasan.
+
+**Hito 4: fase 4, lecciones 9 a 11 (aprobada)**
 
 - Git simulado en la terminal con salidas reales (init, status, add, commit, log, branch, switch, merge, remote, push). El repositorio viaja con el proyecto y no se ve en el árbol.
 - Lección 9: git init, .gitignore y primer commit. Lección 10: main, remoto origin, push y rama feature/menu. Lección 11: Conventional Commits, fusión en main, push y git log.
@@ -68,7 +76,7 @@
 
 ## Qué falta
 
-- Fases 5 a 8 del Hito 4 (lecciones 12 a 27).
+- Fases 6 a 8 del Hito 4 (lecciones 15 a 27).
 - El sandbox limitado (lecciones 16, 28 y 30) llega con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 

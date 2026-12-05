@@ -80,3 +80,35 @@ export function distStatus(vfs: ProjectSnapshot): DistStatus {
   for (const [k, v] of Object.entries(vfs)) if (k.startsWith('dist/')) dist[k] = v
   return snapshotsEqual(dist, build.dist) ? 'current' : 'stale'
 }
+
+/** Usuario de GitHub de ejemplo del curso */
+export const PAGES_USER = 'alumno'
+
+export interface PagesRow {
+  ref: string
+  url: string
+  status: 200 | 404
+}
+
+/**
+ * Peticiones de dist/index.html publicado en https://alumno.github.io/<repo>/.
+ * Una ruta absoluta (/assets/…) se resuelve desde el dominio, fuera de la carpeta del repositorio.
+ */
+export function pagesRequests(vfs: ProjectSnapshot, repo: string): PagesRow[] {
+  const html = vfs['dist/index.html']
+  if (html?.kind !== 'text') return []
+  const host = `https://${PAGES_USER}.github.io`
+  const rows: PagesRow[] = []
+  for (const m of html.content.matchAll(/(?:src|href)=["']([^"'#]+)["']/g)) {
+    const ref = m[1]!
+    if (/^(https?:|data:|mailto:)/.test(ref)) continue
+    const path = ref.startsWith('/') ? ref.slice(1) : `${repo}/${ref.replace(/^\.\//, '')}`
+    const inRepo = path.startsWith(`${repo}/`) ? path.slice(repo.length + 1) : null
+    rows.push({
+      ref,
+      url: `${host}/${path}`,
+      status: inRepo !== null && vfs[`dist/${inRepo}`] !== undefined ? 200 : 404,
+    })
+  }
+  return rows
+}

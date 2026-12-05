@@ -35,6 +35,8 @@ export interface QuizDraft {
 }
 
 export interface LessonDraft {
+  /** Huella del contenido de la lección al guardar (si cambia, el borrador se descarta) */
+  version?: string
   step: number
   project?: ProjectDraft
   challenge?: ChallengeDraft

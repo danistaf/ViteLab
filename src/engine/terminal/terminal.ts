@@ -544,7 +544,7 @@ function npmRun(script: string | undefined, ctx: CommandContext): CommandResult 
       ],
       {
         session: { ...ctx.session, server: { kind: 'preview', port: PREVIEW_PORT } },
-        events: previewRequests(ctx.vfs),
+        events: previewRequests(ctx.vfs, base),
       },
     )
   }

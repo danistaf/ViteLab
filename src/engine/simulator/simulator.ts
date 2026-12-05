@@ -4,7 +4,7 @@
  */
 import type { HmrUpdate, ProjectSnapshot, SimEvent } from '../types'
 import { normalizePath, readText } from '../vfs/vfs'
-import { simulateBuild, type BuildOptions } from './build'
+import { distSite, normalizeBase, simulateBuild, type BuildOptions } from './build'
 import { buildModuleGraph } from './graph'
 
 export type SimMode = 'dev' | 'build' | 'preview'
@@ -50,12 +50,17 @@ export function buildEvents(vfs: ProjectSnapshot, options?: BuildOptions): SimEv
   return simulateBuild(vfs, options).events
 }
 
-/** preview: el servidor entrega dist/ (no src/): primero el HTML, después lo que enlaza. */
-export function previewRequests(vfs: ProjectSnapshot): SimEvent[] {
-  const distOnly: ProjectSnapshot = {}
-  for (const [k, v] of Object.entries(vfs)) {
-    if (k.startsWith('dist/')) distOnly[k.slice('dist/'.length)] = v
-  }
-  const graph = buildModuleGraph(distOnly)
-  return graph.order.map((path) => ({ type: 'serve' as const, path: `dist/${path}` }))
+/**
+ * preview: el servidor entrega dist/ (no src/): primero el HTML, después lo que enlaza.
+ * Con `base`, el sitio cuelga de esa subcarpeta (como en GitHub Pages).
+ */
+export function previewRequests(vfs: ProjectSnapshot, base = '/'): SimEvent[] {
+  const b = normalizeBase(base)
+  const prefix = b === '/' || b === './' ? '' : b.replace(/^\/|\/$/g, '') + '/'
+  const site = distSite(vfs, b)
+  const graph = buildModuleGraph(site, `${prefix}index.html`)
+  return graph.order.map((path) => ({
+    type: 'serve' as const,
+    path: `dist/${path.slice(prefix.length)}`,
+  }))
 }

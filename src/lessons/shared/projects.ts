@@ -172,3 +172,69 @@ export const PHASE3_INDEX = courseIndexHtml({
 
 /** URL del repositorio de ejemplo en GitHub (simulado) */
 export const REPO_URL = 'https://github.com/alumno/mi-web.git'
+
+/** vite.config.js con la base de GitHub Pages para el repositorio del curso (lección 13) */
+export const VITE_CONFIG_PAGES = `import { defineConfig } from 'vite'
+
+export default defineConfig({
+  base: '/mi-web/',
+})
+`
+
+/**
+ * Workflow de GitHub Pages de la documentación de Vite (vite.dev/guide/static-deploy,
+ * consultada el 5 dic 2026). La documentación fija cada acción por su commit; aquí se
+ * muestra la etiqueta de versión que indica su comentario, más fácil de leer.
+ */
+export const DEPLOY_WORKFLOW = `# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ['main']
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets the GITHUB_TOKEN permissions to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          # Upload dist folder
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+`

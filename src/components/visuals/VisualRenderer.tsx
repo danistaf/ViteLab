@@ -1,6 +1,8 @@
 import type { VisualId } from '../../engine/types'
 import { BranchFlow } from './BranchFlow'
 import { CommitClassifier } from './CommitClassifier'
+import { DeployPipeline } from './DeployPipeline'
+import { DeployUpload } from './DeployUpload'
 import { EnvCheck } from './EnvCheck'
 import { FolderStructure } from './FolderStructure'
 import { GitAreas } from './GitAreas'
@@ -8,6 +10,7 @@ import { HashPlayground } from './HashPlayground'
 import { HmrVsReload } from './HmrVsReload'
 import { ModuleScale } from './ModuleScale'
 import { NetworkPanel } from './NetworkPanel'
+import { PagesBase } from './PagesBase'
 import { PathResolver } from './PathResolver'
 import { ScaffoldTree } from './ScaffoldTree'
 import { ServerCompare } from './ServerCompare'
@@ -32,6 +35,9 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'git-areas': GitAreas,
   'branch-flow': BranchFlow,
   'commit-classifier': CommitClassifier,
+  'deploy-upload': DeployUpload,
+  'pages-base': PagesBase,
+  'deploy-pipeline': DeployPipeline,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

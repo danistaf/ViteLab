@@ -111,7 +111,7 @@ describe('esqueleto de la aplicación', () => {
   it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/12')
+    await renderAt('/leccion/15')
     const terminal = screen.getByRole('textbox', { name: '~ $' })
     for (const cmd of [
       'npm create vite@latest mi-web -- --template vanilla',
@@ -140,21 +140,21 @@ describe('esqueleto de la aplicación', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
 
     expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
-    expect(useProgressStore.getState().completed).toEqual([12])
-    expect(useProgressStore.getState().metrics['12']?.attempts).toBe(3)
-    expect(screen.getByRole('link', { name: /Desbloqueada: lección 13/ })).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([15])
+    expect(useProgressStore.getState().metrics['15']?.attempts).toBe(3)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 16/ })).toBeInTheDocument()
   })
 
   it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/12')
+    await renderAt('/leccion/15')
     for (let i = 0; i < 4; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
     expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
-    expect(useProgressStore.getState().metrics['12']?.hintsUsed).toBe(3)
+    expect(useProgressStore.getState().metrics['15']?.hintsUsed).toBe(3)
   })
 
   it('el panel Proyecto crea, mueve y borra archivos (lección 4)', async () => {
@@ -203,6 +203,14 @@ describe('esqueleto de la aplicación', () => {
     await user.click(screen.getByRole('button', { name: 'Empezar la lección desde cero' }))
     expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
     expect(useProjectStore.getState().history).toEqual([])
+  })
+
+  it('descarta lo guardado si el contenido de la lección ha cambiado', async () => {
+    useSettingsStore.setState({ noLocks: true })
+    useDraftsStore.setState({ drafts: { '3': { version: 'antigua', step: 2 } } })
+    await renderAt('/leccion/3')
+    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(screen.queryByText(/Continúas donde lo dejaste/)).not.toBeInTheDocument()
   })
 
   it('una lección inexistente muestra un mensaje amable', async () => {

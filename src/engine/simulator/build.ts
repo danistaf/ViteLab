@@ -162,7 +162,12 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     )
   outHtml = rewrite(outHtml, 'index.html')
   if (base !== '/') {
-    outHtml = outHtml.replace(/(\b(?:href|src)=["'])\/(?!\/)/g, `$1${base}`)
+    // Rutas absolutas sin procesar (public/ y similares); los recursos con hash ya llevan la base
+    outHtml = outHtml.replace(
+      /(\b(?:href|src)=["'])\/(?!\/)([^"']*)/g,
+      (all, attr: string, rest: string) =>
+        `/${rest}`.startsWith(base) ? all : `${attr}${base}${rest}`,
+    )
   }
   const tags = [
     jsFile && `    <script type="module" crossorigin src="${base}${jsFile}"></script>`,
@@ -268,4 +273,18 @@ export function formatBuildOutput(result: BuildResult, durationMs: number): stri
 /** Devuelve true si el proyecto tiene una carpeta dist/ generada. */
 export function hasDist(vfs: ProjectSnapshot): boolean {
   return isFile(vfs, 'dist/index.html')
+}
+
+/**
+ * dist/ visto como lo sirve un servidor: la raíz del sitio es dist/ y, si hay `base`
+ * (por ejemplo /mi-web/), los archivos cuelgan de esa subcarpeta, como en GitHub Pages.
+ */
+export function distSite(vfs: ProjectSnapshot, base = '/'): ProjectSnapshot {
+  const b = normalizeBase(base)
+  const prefix = b === '/' || b === './' ? '' : b.replace(/^\/|\/$/g, '') + '/'
+  const site: ProjectSnapshot = {}
+  for (const [k, v] of Object.entries(vfs)) {
+    if (k.startsWith('dist/')) site[prefix + k.slice('dist/'.length)] = v
+  }
+  return site
 }

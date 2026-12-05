@@ -5,7 +5,7 @@
  */
 import { buildModuleGraph } from '../simulator/graph'
 import type { ProjectSnapshot, ValidatorId } from '../types'
-import { isDir, isFile, normalizePath } from '../vfs/vfs'
+import { isDir, isFile, normalizePath, readText } from '../vfs/vfs'
 
 export interface ValidatorInput {
   /** Contenido actual del archivo del reto (undefined si no existe) */
@@ -69,6 +69,17 @@ export const VALIDATORS: Record<string, Validator> = {
     ok: buildModuleGraph(vfs).order.includes(normalizePath(arg)),
     message: `${arg} no se carga desde index.html.`,
   }),
+  /** dist/index.html enlaza sus recursos bajo la base indicada (p. ej. /mi-web/) */
+  'dist-base': ({ vfs }, arg) => {
+    const html = readText(vfs, 'dist/index.html')
+    if (html === undefined)
+      return { ok: false, message: 'Todavía no hay dist/: ejecuta npm run build.' }
+    const refs = [...html.matchAll(/\b(?:src|href)=["'](\/[^"']*)["']/g)].map((m) => m[1]!)
+    return {
+      ok: refs.length > 0 && refs.every((r) => r.startsWith(arg)),
+      message: `dist/ no usa todavía la base ${arg}: vuelve a ejecutar npm run build después de cambiar vite.config.js.`,
+    }
+  },
 }
 
 export function parseValidatorId(id: ValidatorId): { name: string; arg: string } {

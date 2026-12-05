@@ -6,7 +6,9 @@
  */
 import type { FileEntry, ProjectSnapshot } from '../types'
 import { basename, entrySize, isFile, normalizePath, readText } from '../vfs/vfs'
+import { distSite } from '../simulator/build'
 import { buildModuleGraph, resolveSpecifier } from '../simulator/graph'
+import { configBase } from '../terminal/terminal'
 
 export interface PreviewDocument {
   html: string
@@ -56,13 +58,9 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
     }
   }
 
-  // Para preview, dist/ actúa como raíz (con public/ ya copiado dentro)
-  const root: ProjectSnapshot = {}
-  if (mode === 'preview') {
-    for (const [k, v] of Object.entries(vfs)) if (k.startsWith('dist/')) root[k.slice(5)] = v
-  }
-  const site = mode === 'preview' ? root : vfs
-  const graph = buildModuleGraph(site)
+  // Para preview, dist/ actúa como raíz (con public/ ya copiado dentro), bajo la base si la hay
+  const { site, entry } = servedSite(vfs, mode)
+  const graph = buildModuleGraph(site, entry)
   const devGraph = mode === 'preview' ? buildModuleGraph(vfs) : graph
 
   const imageUrl = (from: string, spec: string): string | null => {
@@ -124,7 +122,7 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
     .replace(
       /(<(?:img|source)\b[^>]*\bsrc=["'])([^"']+)(["'])/gi,
       (all, a: string, spec: string, b: string) => {
-        const url = imageUrl(htmlPath === 'index.html' ? 'index.html' : 'index.html', spec)
+        const url = imageUrl(entry, spec)
         return url ? `${a}${url}${b}` : all
       },
     )
@@ -152,12 +150,8 @@ const HMR_LISTENER = `addEventListener('message',function(e){if(e.data&&e.data.t
 
 /** CSS alcanzable desde index.html, en orden, con sus url() resueltas. */
 export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): string {
-  const site: ProjectSnapshot = {}
-  if (mode === 'preview') {
-    for (const [k, v] of Object.entries(vfs)) if (k.startsWith('dist/')) site[k.slice(5)] = v
-  }
-  const root = mode === 'preview' ? site : vfs
-  const graph = buildModuleGraph(root)
+  const { site: root, entry } = servedSite(vfs, mode)
+  const graph = buildModuleGraph(root, entry)
   return graph.order
     .filter((p) => graph.nodes[p]?.kind === 'css')
     .map((p) =>
@@ -170,4 +164,15 @@ export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): strin
       ),
     )
     .join('\n')
+}
+
+/** Lo que sirve el servidor: el proyecto en dev; dist/ (bajo la base de vite.config) en preview */
+function servedSite(
+  vfs: ProjectSnapshot,
+  mode: 'dev' | 'preview',
+): { site: ProjectSnapshot; entry: string } {
+  if (mode === 'dev') return { site: vfs, entry: 'index.html' }
+  const base = configBase(vfs)
+  const prefix = base === '/' || base === './' ? '' : base.replace(/^\/|\/$/g, '') + '/'
+  return { site: distSite(vfs, base), entry: `${prefix}index.html` }
 }

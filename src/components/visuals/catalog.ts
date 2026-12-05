@@ -13,6 +13,9 @@ export const VISUAL_IDS = [
   'git-areas',
   'branch-flow',
   'commit-classifier',
+  'deploy-upload',
+  'pages-base',
+  'deploy-pipeline',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

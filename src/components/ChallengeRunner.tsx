@@ -61,6 +61,15 @@ export function ChallengeRunner({ challenge, onAttempt, initial, onChange }: Cha
     const next = registerAttempt(state, result.correct)
     setState(next)
     setFeedback(result.message)
+    // Los retos de ordenar o predecir no tocan el proyecto: al terminarlos, su resultado
+    // (si lo tiene, como un archivo de configuración) se añade al proyecto
+    if (
+      next.status !== 'pending' &&
+      (challenge.type === 'arrange' || challenge.type === 'predict') &&
+      challenge.solution.actions.length > 0
+    ) {
+      useProjectStore.getState().apply(challenge.solution.actions)
+    }
     onAttempt(result.correct, next)
   }
 

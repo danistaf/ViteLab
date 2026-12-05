@@ -496,3 +496,67 @@
 .svgFeature {
   fill: var(--success);
 }
+
+/* ---- Fase 5: publicar ---- */
+
+.pagesMock {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #1d1b3a;
+  font-size: var(--text-sm);
+}
+
+.pagesMock p {
+  margin: var(--space-2) 0 0;
+}
+
+.pagesHeader {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: #c2410c;
+  color: #fff;
+  font-weight: 700;
+}
+
+.pagesMock[data-broken='true'] {
+  font-family: 'Times New Roman', serif;
+}
+
+.pagesMock[data-broken='true'] .pagesHeader {
+  padding: 0;
+  background: none;
+  color: #000;
+  font-size: 1.6em;
+}
+
+.pipeline {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.pipeline li {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  align-items: start;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--border);
+}
+
+.pipeline li[data-state='done'] {
+  border-left-color: var(--success);
+}
+
+.pipeline li[data-state='running'] {
+  border-left-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.pipeline p {
+  margin: 0;
+}

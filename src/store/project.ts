@@ -3,6 +3,7 @@
  * No se guarda en localStorage: se reconstruye desde la instantánea de inicio de la lección.
  */
 import { create } from 'zustand'
+import { applyActions } from '../engine/actions'
 import { hmrUpdate } from '../engine/simulator/simulator'
 import type { BuildResult } from '../engine/simulator/build'
 import {
@@ -12,7 +13,7 @@ import {
   type TermLine,
   type TerminalSession,
 } from '../engine/terminal/terminal'
-import type { HmrUpdate, ProjectSnapshot, SimEvent } from '../engine/types'
+import type { Action, HmrUpdate, ProjectSnapshot, SimEvent } from '../engine/types'
 import { exists, isDir, mkdir, move, normalizePath, remove, writeText } from '../engine/vfs/vfs'
 
 export interface SimRun {
@@ -53,6 +54,8 @@ interface ProjectState {
   createDir: (path: string) => string | null
   movePath: (from: string, to: string) => string | null
   removePath: (path: string) => void
+  /** Aplica acciones al proyecto (p. ej. el archivo que resulta de un reto de ordenar) */
+  apply: (actions: Action[]) => void
 }
 
 /** Carpetas que genera una herramienta: no se tocan a mano */
@@ -153,6 +156,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
     if (error) return error
     set({ vfs: move(s.vfs, source, target), selected: target })
     return null
+  },
+
+  apply: (actions) => {
+    const s = get()
+    const r = applyActions({ vfs: s.vfs, session: s.session, history: [] }, actions)
+    set({ vfs: r.vfs, session: r.session })
   },
 
   removePath: (path) => {
