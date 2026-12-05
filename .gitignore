@@ -1,0 +1,18 @@
+# Dependencias y salidas
+node_modules
+dist
+dist-ssr
+coverage
+*.local
+
+# Registros
+logs
+*.log
+npm-debug.log*
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

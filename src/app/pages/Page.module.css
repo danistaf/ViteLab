@@ -1,0 +1,139 @@
+.page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.hero {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.hero h1 {
+  font-size: var(--text-2xl);
+}
+
+.byline {
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+
+.lead {
+  max-width: 40rem;
+  margin: var(--space-4) auto var(--space-6);
+  font-size: var(--text-lg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--space-4);
+}
+
+.phaseHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.phaseHeader h2 {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+
+.tag {
+  padding: 0.1rem var(--space-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tagAdvanced {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.lessonList {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.lessonList a,
+.lessonList .locked {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lessonList a:hover {
+  background: var(--surface-2);
+}
+
+.locked {
+  color: var(--text-muted) !important;
+}
+
+.status {
+  width: 1.5rem;
+  text-align: center;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stat {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.statValue {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.badgeEarned {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
