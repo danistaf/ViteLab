@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDraftsStore } from '../store/lessonDrafts'
 import { exportProgressJSON, useProgressStore } from '../store/progress'
 
 /** Exporta las métricas de aprendizaje en JSON y permite reiniciar el progreso. */
@@ -31,6 +32,7 @@ export function MetricsExport() {
             className="btn btn-primary"
             onClick={() => {
               resetProgress()
+              useDraftsStore.getState().clearAll()
               setConfirming(false)
             }}
           >

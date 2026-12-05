@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   evaluateCheck,
   initialAttempt,
@@ -6,6 +6,7 @@ import {
   type AttemptState,
 } from '../engine/evaluator/evaluator'
 import type { Check } from '../engine/types'
+import type { QuizDraft } from '../store/lessonDrafts'
 import { HintBox } from './HintBox'
 import styles from './Challenge.module.css'
 
@@ -14,14 +15,27 @@ interface VerificationQuizProps {
   onAttempt: (correct: boolean) => void
   /** Se llama cuando todas las preguntas están resueltas (acertadas o reveladas) */
   onDone: (anyRevealed: boolean) => void
+  /** Por dónde iba el alumno, para continuar */
+  initial?: QuizDraft
+  onChange?: (draft: QuizDraft) => void
 }
 
 /** Verificación de comprensión: una pregunta tras otra, cada una con sus 3 intentos. */
-export function VerificationQuiz({ checks, onAttempt, onDone }: VerificationQuizProps) {
-  const [index, setIndex] = useState(0)
-  const [revealed, setRevealed] = useState(false)
-  const [state, setState] = useState<AttemptState>(initialAttempt)
-  const [choice, setChoice] = useState<number | null>(null)
+export function VerificationQuiz({
+  checks,
+  onAttempt,
+  onDone,
+  initial,
+  onChange,
+}: VerificationQuizProps) {
+  const [index, setIndex] = useState(initial?.index ?? 0)
+  const [revealed, setRevealed] = useState(initial?.revealed ?? false)
+  const [state, setState] = useState<AttemptState>(initial?.state ?? initialAttempt)
+  const [choice, setChoice] = useState<number | null>(initial?.choice ?? null)
+
+  useEffect(() => {
+    onChange?.({ index, revealed, state, choice })
+  }, [index, revealed, state, choice, onChange])
   const check = checks[index]
   if (!check) return null
 

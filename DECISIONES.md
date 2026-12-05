@@ -54,8 +54,24 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 
 | # | Decisión | Motivo |
 |---|---|---|
-| D34 | La lección 1 no cambia archivos del proyecto (startState y endState vacíos). Su cambio observable está en las visuales y el simulador. El proyecto vivo nace en la lección 3 con `npm create vite@latest`. | En las lecciones 1 y 2 todavía no hay proyecto; inventar archivos antes de crearlo confundiría el itinerario. Pendiente de confirmar con Lourdes. |
+| D34 | La lección 1 no cambia archivos del proyecto (startState y endState vacíos). Su cambio observable está en las visuales y el simulador. El proyecto vivo nace en la lección 3 con `npm create vite@latest`. | En las lecciones 1 y 2 todavía no hay proyecto; inventar archivos antes de crearlo confundiría el itinerario. Confirmado por Lourdes. |
 | D35 | Reto de la lección 1 de tipo "ordenar": la secuencia de peticiones del navegador con el servidor de Vite. | Comprueba la idea clave (módulos bajo demanda) y puede fallar: el orden inicial está barajado. |
 | D36 | Catálogo de visuales en `src/components/visuals` (ids en `catalog.ts`). La lección solo nombra el id; el test de lecciones comprueba que existe. | Mantiene la regla "las lecciones son datos". |
 | D37 | Las visuales comparativas de la lección 1 son modelos ilustrativos y lo dicen en pantalla ("no son tiempos medidos", "modelo simplificado"). | No inventar tiempos de arranque de Vite (PROMPT §9). |
 | D38 | El test común de lecciones exige además: ≤ 60 palabras por paso, al menos una visual, ids de visual existentes, orden inicial distinto de la solución en retos de ordenar y respuestas correctas en posiciones variadas. | Convierte en tests la definición de éxito y la teoría mínima. |
+
+## Hito 3 · Lecciones 2 a 8
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D39 | El panel Proyecto permite crear archivos y carpetas, mover o renombrar y borrar (formulario en línea, sin `prompt()`). No se pueden tocar `node_modules/` ni `dist/`. | El reto de la lección 4 es "colocar cada archivo en su carpeta"; sin estas operaciones no se podría hacer. «Reiniciar lección» deshace todo. |
+| D40 | La lección 4 empieza con el contenido de la demo de la plantilla ya sustituido por una página mínima en español; el alumno borra los restos, mueve los archivos y arregla las rutas. | Reescribir a mano el contenido de la demo no enseña Vite y alargaría el reto. La demostración compara el main.js de la plantilla con el del curso. Confirmado por Lourdes. |
+| D41 | Nuevos validadores de estructura: `file-exists`, `file-missing`, `dir-exists`, `no-broken-refs` y `reachable`. | Comprueban el resultado (estructura y rutas que funcionan), no los pasos exactos del alumno. |
+| D42 | `SnapshotRef` admite `run`: acciones que se ejecutan tras el parche (por ejemplo `npm run build`). | El final de las lecciones 7 y 8 incluye `dist/`; así se genera con el build simulado en vez de copiarlo a mano. |
+| D43 | En los retos de terminal cada comando esperado puede tener alternativas (`npm install` o `npm i`, crear con o sin `--template`). | No penalizar formas correctas de hacer lo mismo. |
+| D44 | El proyecto del curso se llama `mi-web` (título "Mi web"); acento #5b3cc4, que el alumno cambia en la lección 6. El logo (`src/assets/images/logo.png`, 6214 bytes) supera 4 KiB a propósito para que el build le ponga hash. | Coherencia entre lecciones y un resultado del build que se puede explicar. |
+| D45 | La lección 5 parte de una ruta rota (`image` en vez de `images`) que el alumno lee en el aviso 404 y corrige. | El currículo pide "romper una ruta y leer el error"; partir del error garantiza que todos lo vean. |
+| D46 | La lección 8 empieza con un pie de página añadido después del último build, para que dev y preview muestren cosas distintas. | Hace visible que preview sirve `dist/` y que hace falta volver a hacer build. |
+| D47 | La pestaña Network simulada (lección 6) incluye `@vite/client` y marca el CSS como script, como en un proyecto real; los tamaños son los de los archivos de origen y la visual lo dice. | Veracidad sin inventar tamaños transferidos. |
+| D48 | Requisito de Node del comprobador de la lección 2: 20.19+ o 22.12+ (y cualquier versión posterior a la 22), según la documentación de Vite 8 consultada el 5 dic 2026. | Dato sensible a la versión; está en un solo sitio (`components/visuals/models.ts`). |
+| D49 | Cada lección guarda en localStorage lo que lleva hecho el alumno (proyecto, terminal, paso, reto y verificación), sin necesidad de nombre. Al volver sigue donde lo dejó; un aviso ofrece «Empezar la lección desde cero». Los servidores (dev/preview) no siguen en marcha al volver. «Borrar el progreso» también borra estos borradores. | Lo pidió Lourdes al probar: si pasabas por error a la lección siguiente y volvías, había que repetirlo todo. |

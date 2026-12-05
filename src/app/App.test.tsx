@@ -2,6 +2,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useDraftsStore } from '../store/lessonDrafts'
+import { useProjectStore } from '../store/project'
 import { useProgressStore } from '../store/progress'
 import { useSettingsStore } from '../store/settings'
 import { routes } from './router'
@@ -28,6 +30,7 @@ describe('esqueleto de la aplicación', () => {
   beforeEach(() => {
     setNarrow(false)
     useProgressStore.getState().resetProgress()
+    useDraftsStore.getState().clearAll()
     useSettingsStore.setState({ noLocks: false, presenter: false, largeText: false })
   })
 
@@ -108,7 +111,7 @@ describe('esqueleto de la aplicación', () => {
   it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/2')
+    await renderAt('/leccion/9')
     const terminal = screen.getByRole('textbox', { name: '~ $' })
     for (const cmd of [
       'npm create vite@latest mi-web -- --template vanilla',
@@ -137,21 +140,69 @@ describe('esqueleto de la aplicación', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
 
     expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
-    expect(useProgressStore.getState().completed).toEqual([2])
-    expect(useProgressStore.getState().metrics['2']?.attempts).toBe(3)
-    expect(screen.getByRole('link', { name: /Desbloqueada: lección 3/ })).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([9])
+    expect(useProgressStore.getState().metrics['9']?.attempts).toBe(3)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 10/ })).toBeInTheDocument()
   })
 
   it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/2')
+    await renderAt('/leccion/9')
     for (let i = 0; i < 4; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
     expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
-    expect(useProgressStore.getState().metrics['2']?.hintsUsed).toBe(3)
+    expect(useProgressStore.getState().metrics['9']?.hintsUsed).toBe(3)
+  })
+
+  it('el panel Proyecto crea, mueve y borra archivos (lección 4)', async () => {
+    const user = userEvent.setup()
+    useSettingsStore.setState({ noLocks: true })
+    await renderAt('/leccion/4')
+    await user.click(screen.getByRole('treeitem', { name: /counter\.js/ }))
+    await user.click(screen.getByRole('button', { name: 'Borrar' }))
+    await user.click(screen.getByRole('button', { name: 'Sí, borrar' }))
+    expect(screen.queryByRole('treeitem', { name: /counter\.js/ })).toBeNull()
+
+    await user.click(screen.getByRole('treeitem', { name: /main\.js/ }))
+    await user.click(screen.getByRole('button', { name: 'Mover o renombrar' }))
+    const input = screen.getByLabelText('Nueva ruta')
+    await user.clear(input)
+    await user.type(input, 'src/js/main.js{Enter}')
+    expect(useProjectStore.getState().vfs['src/js/main.js']).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: '+ Carpeta' }))
+    const dir = screen.getByLabelText('Ruta de la carpeta nueva')
+    // Propone la carpeta del archivo seleccionado
+    expect(dir).toHaveValue('src/js/')
+    await user.clear(dir)
+    await user.type(dir, 'index.html{Enter}')
+    expect(screen.getByRole('alert')).toHaveTextContent('Ya existe')
+  })
+
+  it('recuerda lo hecho en una lección al salir y volver', async () => {
+    const user = userEvent.setup()
+    useSettingsStore.setState({ noLocks: true })
+    const router = await renderAt('/leccion/3')
+    await user.type(
+      screen.getByRole('textbox', { name: '~ $' }),
+      'npm create vite@latest mi-web{Enter}',
+    )
+    await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+
+    await act(() => router.navigate('/leccion/4'))
+    await act(() => router.navigate('/leccion/3'))
+    expect(await screen.findByText('Paso 2 de 4')).toBeInTheDocument()
+    expect(screen.getByText(/Continúas donde lo dejaste/)).toBeInTheDocument()
+    expect(useProjectStore.getState().history).toEqual(['npm create vite@latest mi-web'])
+    expect(screen.getByRole('treeitem', { name: /index\.html/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Empezar la lección desde cero' }))
+    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(useProjectStore.getState().history).toEqual([])
   })
 
   it('una lección inexistente muestra un mensaje amable', async () => {

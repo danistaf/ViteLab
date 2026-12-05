@@ -1,6 +1,13 @@
 import type { VisualId } from '../../engine/types'
+import { EnvCheck } from './EnvCheck'
+import { FolderStructure } from './FolderStructure'
+import { HashPlayground } from './HashPlayground'
 import { HmrVsReload } from './HmrVsReload'
 import { ModuleScale } from './ModuleScale'
+import { NetworkPanel } from './NetworkPanel'
+import { PathResolver } from './PathResolver'
+import { ScaffoldTree } from './ScaffoldTree'
+import { ServerCompare } from './ServerCompare'
 import { StartupRace } from './StartupRace'
 import type { KnownVisualId } from './catalog'
 
@@ -12,6 +19,13 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'startup-race': StartupRace,
   'module-scale': ModuleScale,
   'hmr-vs-reload': HmrVsReload,
+  'env-check': EnvCheck,
+  'scaffold-tree': ScaffoldTree,
+  'folder-structure': FolderStructure,
+  'path-resolver': PathResolver,
+  'network-panel': NetworkPanel,
+  'hash-playground': HashPlayground,
+  'server-compare': ServerCompare,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

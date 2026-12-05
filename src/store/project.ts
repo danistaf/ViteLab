@@ -13,7 +13,7 @@ import {
   type TerminalSession,
 } from '../engine/terminal/terminal'
 import type { HmrUpdate, ProjectSnapshot, SimEvent } from '../engine/types'
-import { writeText } from '../engine/vfs/vfs'
+import { exists, isDir, mkdir, move, normalizePath, remove, writeText } from '../engine/vfs/vfs'
 
 export interface SimRun {
   /** Identificador creciente: cambia en cada ejecución para relanzar la animación */
@@ -39,11 +39,34 @@ interface ProjectState {
   simRun: SimRun | null
   hmr: HmrNotice | null
   lastBuild: BuildResult | null
-  load: (vfs: ProjectSnapshot) => void
+  /** Carga la lección; `restore` recupera lo que el alumno ya había hecho */
+  load: (
+    vfs: ProjectSnapshot,
+    restore?: Pick<ProjectState, 'vfs' | 'session' | 'lines' | 'history'>,
+  ) => void
   reset: () => void
   run: (input: string) => void
   editFile: (path: string, content: string) => void
   select: (path: string | null) => void
+  /** Operaciones de archivos del panel Proyecto. Devuelven un mensaje de error o null. */
+  createFile: (path: string) => string | null
+  createDir: (path: string) => string | null
+  movePath: (from: string, to: string) => string | null
+  removePath: (path: string) => void
+}
+
+/** Carpetas que genera una herramienta: no se tocan a mano */
+const GENERATED = /^(node_modules|dist)(\/|$)/
+
+const clean = (raw: string) => normalizePath(raw.trim())
+
+function checkTarget(vfs: ProjectSnapshot, raw: string): string | null {
+  const path = clean(raw)
+  if (path === '') return 'Escribe una ruta, por ejemplo src/js/menu.js.'
+  if (GENERATED.test(path))
+    return 'node_modules/ y dist/ las generan las herramientas: no se editan a mano.'
+  if (exists(vfs, path)) return `Ya existe ${path}.`
+  return null
 }
 
 let counter = 0
@@ -63,7 +86,7 @@ const fresh = (vfs: ProjectSnapshot) => ({
 export const useProjectStore = create<ProjectState>()((set, get) => ({
   ...fresh({}),
 
-  load: (vfs) => set(fresh(vfs)),
+  load: (vfs, restore) => set({ ...fresh(vfs), ...restore }),
 
   reset: () => set(fresh(get().startVfs)),
 
@@ -99,4 +122,41 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   },
 
   select: (selected) => set({ selected }),
+
+  createFile: (raw) => {
+    const s = get()
+    const error = checkTarget(s.vfs, raw)
+    if (error) return error
+    const path = clean(raw)
+    set({ vfs: writeText(s.vfs, path, ''), selected: path })
+    return null
+  },
+
+  createDir: (raw) => {
+    const s = get()
+    const error = checkTarget(s.vfs, raw)
+    if (error) return error
+    const path = clean(raw)
+    set({ vfs: mkdir(s.vfs, path), selected: path })
+    return null
+  },
+
+  movePath: (from, raw) => {
+    const s = get()
+    const source = normalizePath(from)
+    const target = clean(raw)
+    if (target === source) return null
+    if (GENERATED.test(source)) return 'Esta carpeta la genera una herramienta: no se mueve a mano.'
+    if (isDir(s.vfs, source) && target.startsWith(`${source}/`))
+      return 'Una carpeta no puede moverse dentro de sí misma.'
+    const error = checkTarget(s.vfs, target)
+    if (error) return error
+    set({ vfs: move(s.vfs, source, target), selected: target })
+    return null
+  },
+
+  removePath: (path) => {
+    const s = get()
+    set({ vfs: remove(s.vfs, path), selected: null })
+  },
 }))

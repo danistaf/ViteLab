@@ -134,9 +134,12 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${scripts}</body>`) : html + scripts
 
   if (graph.broken.length > 0) {
-    notes.push(
-      `Rutas que no existen: ${graph.broken.map((b) => `${b.specifier} (en ${normalizePath(b.from)})`).join(', ')}`,
-    )
+    const list = graph.broken
+      .map(
+        (b) => `${b.specifier} (en ${mode === 'preview' ? 'dist/' : ''}${normalizePath(b.from)})`,
+      )
+      .join(', ')
+    notes.push(`404 · El servidor no encuentra: ${list}`)
   }
   return { html, notes }
 }

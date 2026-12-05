@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 3, lección 1)
+Última actualización: 5 dic 2026 (Hito 3, lecciones 1 a 8)
 
 ## Hitos
 
@@ -9,7 +9,7 @@
 | 0 | Plan: arquitectura, esquema de lección, componentes | ✅ Aprobado (`HITO-0-PLAN.md`) |
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
-| 3 | Lecciones 1 a 8 | 🔶 Lección 1 entregada, pendiente de revisión; lecciones 2 a 8 pendientes |
+| 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ⏳ Pendiente |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
@@ -17,11 +17,19 @@
 
 ## Qué está hecho
 
-**Hito 3 (en curso): lección 1**
+**Hito 3: lecciones 2 a 8**
+
+- Lecciones 2 a 8 en `src/lessons/phase-01` a `phase-03`, con el mismo ciclo que la lección 1. El proyecto `mi-web` nace en la lección 3 y avanza: limpieza y estructura definitiva (4), logo y ruta rota (5), cambio de color con HMR (6), build con `dist/` (7) y preview con `dist/` desactualizado (8).
+- Siete visuales nuevas: comprobador de Node, plantilla que aparece archivo a archivo, estructura y clasificación de archivos, comprobador de rutas, pestaña Network, hash y caché, y dev frente a preview. Las tres últimas de rutas, Network y preview usan el proyecto real de la lección.
+- Motor: crear, mover, renombrar y borrar desde el panel Proyecto; validadores de estructura; instantáneas con build; alternativas en retos de terminal; aviso 404 en la vista previa.
+- Cada lección recuerda lo hecho por el alumno al salir y volver (localStorage), con opción de empezar desde cero.
+- 131 tests (lecciones, proyecto del curso, caminos alternativos del alumno, operaciones de archivos). Lint y build pasan.
+
+**Hito 3: lección 1**
 
 - `src/lessons/phase-01/lesson-01.ts`: «¿Qué es Vite y por qué existe?» con 5 pasos, 3 visuales animadas e interactivas (carrera de arranque, deslizador de módulos, HMR frente a recarga completa), demo del simulador en modo dev, reto de ordenar, 3 preguntas de verificación y notas de presentador (8 min).
 - Catálogo de visuales (`src/components/visuals`) y test común de lecciones ampliado. 70 tests; lint y build pasan.
-- Las lecciones 2 a 58 siguen mostrando la lección de ejemplo del motor.
+- Las lecciones 9 a 58 siguen mostrando la lección de ejemplo del motor.
 
 
 **Hito 2 (motor)**
@@ -53,8 +61,7 @@
 
 ## Qué falta
 
-- Revisar y aprobar la lección 1 (referencia de calidad).
-- Lecciones 2 a 8 con el mismo nivel y la misma estructura.
+- Hito 4: lecciones 9 a 27 (fases 4 a 8).
 - Comandos de git (fase 4) y sandbox limitado (lecciones 16, 28 y 30) llegan con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 

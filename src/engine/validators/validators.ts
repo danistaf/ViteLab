@@ -3,7 +3,9 @@
  * y el motor ejecuta la función registrada: nunca se evalúa código escrito en la lección.
  * Formato del id: "nombre" o "nombre:argumento".
  */
+import { buildModuleGraph } from '../simulator/graph'
 import type { ProjectSnapshot, ValidatorId } from '../types'
+import { isDir, isFile, normalizePath } from '../vfs/vfs'
 
 export interface ValidatorInput {
   /** Contenido actual del archivo del reto (undefined si no existe) */
@@ -47,6 +49,26 @@ export const VALIDATORS: Record<string, Validator> = {
       return { ok: false, message }
     }
   },
+  /** Estructura del proyecto: rutas que deben existir o no */
+  'file-exists': ({ vfs }, arg) => ({ ok: isFile(vfs, arg), message: `Falta el archivo ${arg}.` }),
+  'file-missing': ({ vfs }, arg) => ({
+    ok: !isFile(vfs, arg) && !isDir(vfs, arg),
+    message: `Todavía existe ${arg}.`,
+  }),
+  'dir-exists': ({ vfs }, arg) => ({ ok: isDir(vfs, arg), message: `Falta la carpeta ${arg}/.` }),
+  /** Ninguna ruta de index.html, del JS o del CSS apunta a un archivo que no existe */
+  'no-broken-refs': ({ vfs }) => {
+    const broken = buildModuleGraph(vfs).broken
+    return {
+      ok: broken.length === 0,
+      message: `Hay rutas que no existen: ${broken.map((b) => `${b.specifier} (en ${b.from})`).join(', ')}.`,
+    }
+  },
+  /** El archivo se carga desde index.html (directa o indirectamente) */
+  reachable: ({ vfs }, arg) => ({
+    ok: buildModuleGraph(vfs).order.includes(normalizePath(arg)),
+    message: `${arg} no se carga desde index.html.`,
+  }),
 }
 
 export function parseValidatorId(id: ValidatorId): { name: string; arg: string } {

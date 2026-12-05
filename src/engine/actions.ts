@@ -1,6 +1,6 @@
 import { runCommand, sessionFor, type TerminalSession } from './terminal/terminal'
 import type { Action, ProjectSnapshot } from './types'
-import { move, remove, writeText } from './vfs/vfs'
+import { mkdir, move, remove, writeText } from './vfs/vfs'
 
 export interface ActionState {
   vfs: ProjectSnapshot
@@ -27,6 +27,8 @@ export function applyActions(state: ActionState, actions: Action[]): ActionState
         return { ...s, vfs: remove(s.vfs, action.path) }
       case 'move':
         return { ...s, vfs: move(s.vfs, action.from, action.to) }
+      case 'mkdir':
+        return { ...s, vfs: mkdir(s.vfs, action.path) }
     }
   }, state)
 }

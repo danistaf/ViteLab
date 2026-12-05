@@ -22,11 +22,17 @@ export interface Evaluation {
 
 const normalizeCommand = (c: string) => c.trim().replace(/\s+/g, ' ')
 
-/** Los comandos esperados deben aparecer en el historial, en ese orden (puede haber otros entre medias). */
-export function containsInOrder(history: string[], expected: string[]): boolean {
+const matchesExpected = (cmd: string, expected: string | string[]) =>
+  (Array.isArray(expected) ? expected : [expected]).some((e) => cmd === normalizeCommand(e))
+
+/**
+ * Los comandos esperados deben aparecer en el historial, en ese orden (puede haber otros
+ * entre medias). Cada esperado puede ser una lista de alternativas válidas.
+ */
+export function containsInOrder(history: string[], expected: (string | string[])[]): boolean {
   let i = 0
   for (const cmd of history.map(normalizeCommand)) {
-    if (i < expected.length && cmd === normalizeCommand(expected[i]!)) i++
+    if (i < expected.length && matchesExpected(cmd, expected[i]!)) i++
   }
   return i === expected.length
 }

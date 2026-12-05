@@ -99,3 +99,40 @@ describe('intentos y pistas', () => {
     expect(s.attempts).toBe(2)
   })
 })
+
+describe('alternativas y validadores de estructura (Hito 3)', () => {
+  it('un comando esperado puede tener alternativas', () => {
+    const expected = [['npm install', 'npm i'], 'npm run dev']
+    expect(containsInOrder(['npm i', 'npm run dev'], expected)).toBe(true)
+    expect(containsInOrder(['npm install', 'npm run dev'], expected)).toBe(true)
+    expect(containsInOrder(['npm run dev'], expected)).toBe(false)
+  })
+
+  const vfs = writeText(
+    writeText(
+      { 'src/assets/images': { kind: 'dir' } },
+      'index.html',
+      '<script type="module" src="/src/js/main.js"></script>',
+    ),
+    'src/js/main.js',
+    "import '../css/style.css'",
+  )
+  const input = { content: undefined, original: undefined, vfs }
+
+  it('file-exists, file-missing y dir-exists', () => {
+    expect(runValidator('file-exists:src/js/main.js', input).ok).toBe(true)
+    expect(runValidator('file-missing:src/main.js', input).ok).toBe(true)
+    expect(runValidator('file-missing:src/js', input).ok).toBe(false)
+    expect(runValidator('dir-exists:src/assets/images', input).ok).toBe(true)
+    expect(runValidator('dir-exists:src/css', input).message).toBe('Falta la carpeta src/css/.')
+  })
+
+  it('no-broken-refs y reachable', () => {
+    const broken = runValidator('no-broken-refs', input)
+    expect(broken.ok).toBe(false)
+    expect(broken.message).toContain('../css/style.css')
+    expect(runValidator('reachable:src/js/main.js', input).ok).toBe(true)
+    const fixed = { ...input, vfs: writeText(vfs, 'src/css/style.css', 'h1{}') }
+    expect(runValidator('no-broken-refs && reachable:src/css/style.css', fixed).ok).toBe(true)
+  })
+})

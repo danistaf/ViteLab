@@ -1,9 +1,25 @@
 import type { Lesson } from '../engine/types'
 import { exampleLesson } from './demo/example'
 import { lesson01 } from './phase-01/lesson-01'
+import { lesson02 } from './phase-01/lesson-02'
+import { lesson03 } from './phase-02/lesson-03'
+import { lesson04 } from './phase-02/lesson-04'
+import { lesson05 } from './phase-02/lesson-05'
+import { lesson06 } from './phase-03/lesson-06'
+import { lesson07 } from './phase-03/lesson-07'
+import { lesson08 } from './phase-03/lesson-08'
 
 /** Lecciones escritas */
-export const LESSON_CONTENT: Lesson[] = [lesson01]
+export const LESSON_CONTENT: Lesson[] = [
+  lesson01,
+  lesson02,
+  lesson03,
+  lesson04,
+  lesson05,
+  lesson06,
+  lesson07,
+  lesson08,
+]
 
 /**
  * Registro de lecciones.

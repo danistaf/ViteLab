@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ChallengeRunner } from '../../components/ChallengeRunner'
 import { DemoView } from '../../components/DemoView'
@@ -14,6 +14,7 @@ import { nextLessonId, previousLessonId } from '../../engine/lessons/unlock'
 import { resolveSnapshot } from '../../engine/snapshots/resolve'
 import type { Lesson } from '../../engine/types'
 import { lessonById } from '../../lessons'
+import { useDraftsStore, type ChallengeDraft, type QuizDraft } from '../../store/lessonDrafts'
 import { useProgressStore } from '../../store/progress'
 import { useProjectStore } from '../../store/project'
 import { useSettingsStore } from '../../store/settings'
@@ -32,9 +33,15 @@ interface LessonViewProps {
  */
 export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
   const navigate = useNavigate()
-  const [step, setStep] = useState(0)
-  const [challengeState, setChallengeState] = useState<AttemptState | null>(null)
-  const [verified, setVerified] = useState<null | { revealed: boolean }>(null)
+  // Lo que el alumno ya había hecho en esta lección (se lee una vez, al entrar)
+  const [draft, setDraft] = useState(() => useDraftsStore.getState().drafts[id])
+  const [step, setStep] = useState(() => Math.min(draft?.step ?? 0, lesson.steps.length - 1))
+  const [challengeState, setChallengeState] = useState<AttemptState | null>(
+    draft?.challenge?.state ?? null,
+  )
+  const [verified, setVerified] = useState<null | { revealed: boolean }>(draft?.verified ?? null)
+  const [generation, setGeneration] = useState(0)
+  const saveDraft = useDraftsStore((s) => s.saveDraft)
   const presenter = useSettingsStore((s) => s.presenter)
   const done = useProgressStore((s) => s.completed.includes(id))
   const review = useProgressStore((s) => s.review.includes(id))
@@ -44,10 +51,41 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
   const start = useMemo(() => resolveSnapshot(lesson.startState, lessonById), [lesson])
   const end = useMemo(() => resolveSnapshot(lesson.endState, lessonById), [lesson])
 
-  // Cada vez que se entra en la lección, el proyecto vuelve a su instantánea de inicio
+  // Al entrar en la lección se carga su instantánea de inicio o, si la había empezado,
+  // el proyecto y la terminal tal como los dejó el alumno
+  const savedProject = draft?.project
   useEffect(() => {
+    loadProject(start, savedProject)
+  }, [start, savedProject, loadProject])
+
+  // Guarda el progreso dentro de la lección para poder salir y volver
+  useEffect(() => {
+    return useProjectStore.subscribe((s) => {
+      if (s.startVfs !== start) return
+      saveDraft(id, {
+        project: { vfs: s.vfs, session: s.session, lines: s.lines, history: s.history },
+      })
+    })
+  }, [id, start, saveDraft])
+  useEffect(() => saveDraft(id, { step }), [id, step, saveDraft])
+  useEffect(() => saveDraft(id, { verified: verified ?? undefined }), [id, verified, saveDraft])
+  const onChallengeChange = useCallback(
+    (challenge: ChallengeDraft) => saveDraft(id, { challenge }),
+    [id, saveDraft],
+  )
+  const onQuizChange = useCallback((quiz: QuizDraft) => saveDraft(id, { quiz }), [id, saveDraft])
+
+  /** Borra lo hecho en la lección y empieza otra vez desde el paso 1 */
+  const restartLesson = () => {
+    useDraftsStore.getState().clearDraft(id)
+    setDraft(undefined)
+    setStep(0)
+    setChallengeState(null)
+    setVerified(null)
+    setGeneration((g) => g + 1)
     loadProject(start)
-  }, [start, loadProject])
+  }
+  const resumed = !!draft && (draft.step > 0 || !!draft.project?.history.length)
 
   const lastStep = lesson.steps.length - 1
   const prevId = previousLessonId(id)
@@ -113,6 +151,14 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
           ✓ Ya superaste esta lección{review ? ' (marcada para repasar)' : ''}.
         </p>
       )}
+      {resumed && (
+        <p className={styles.resumed} role="note">
+          Continúas donde lo dejaste.{' '}
+          <button type="button" className={styles.linkButton} onClick={restartLesson}>
+            Empezar la lección desde cero
+          </button>
+        </p>
+      )}
       <p className={styles.objective}>
         <strong>Objetivo:</strong> {lesson.objective}
       </p>
@@ -150,13 +196,24 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
         </section>
       )}
 
-      {stepsDone && <ChallengeRunner challenge={lesson.challenge} onAttempt={onChallengeAttempt} />}
+      {stepsDone && (
+        <ChallengeRunner
+          key={`reto-${generation}`}
+          challenge={lesson.challenge}
+          onAttempt={onChallengeAttempt}
+          initial={draft?.challenge}
+          onChange={onChallengeChange}
+        />
+      )}
 
       {challengeDone && !verified && (
         <VerificationQuiz
+          key={`verificacion-${generation}`}
           checks={lesson.verification}
           onAttempt={() => recordAttempt(id)}
           onDone={onVerificationDone}
+          initial={draft?.quiz}
+          onChange={onQuizChange}
         />
       )}
 

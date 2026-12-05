@@ -4,6 +4,8 @@
  */
 import { NODE_MODULES_PACKAGES, packageLockStub } from '../../content/realOutputs'
 import { VANILLA_TEMPLATE } from '../../content/viteTemplate'
+import { minifyCss } from '../../engine/simulator/build'
+import { contentHash } from '../../engine/simulator/hash'
 import type { ProjectSnapshot } from '../../engine/types'
 
 /** Archivos que crea `npm create vite@latest <name> -- --template vanilla` */
@@ -26,4 +28,128 @@ export function installArtifacts(name: string): ProjectSnapshot {
     ),
     'package-lock.json': { kind: 'text', content: packageLockStub(name) },
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Proyecto del curso: «Mi web», creado en la lección 3 como mi-web     */
+/* ------------------------------------------------------------------ */
+
+export const PROJECT_NAME = 'mi-web'
+
+/** Archivos de demostración de la plantilla que se borran en la lección 4 */
+export const TEMPLATE_LEFTOVERS = [
+  'src/counter.js',
+  'src/assets/hero.png',
+  'src/assets/javascript.svg',
+  'src/assets/vite.svg',
+  'public/icons.svg',
+] as const
+
+interface IndexOptions {
+  /** Ruta del script de entrada */
+  script: string
+  /** Ruta del logo en la cabecera (desde la lección 5) */
+  logo?: string
+  /** Pie de página (desde la lección 8) */
+  footer?: boolean
+}
+
+/** index.html del proyecto del curso, en español y sin el contenido de demostración */
+export function courseIndexHtml({ script, logo, footer }: IndexOptions): string {
+  const logoTag = logo
+    ? `      <img class="logo" src="${logo}" alt="Logo de Mi web" width="64" height="64" />\n`
+    : ''
+  const footerTag = footer ? `    <footer class="pie">Hecho con Vite</footer>\n` : ''
+  return `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi web</title>
+  </head>
+  <body>
+    <header class="cabecera">
+${logoTag}      <h1>Mi web</h1>
+      <p>Aprendiendo Vite paso a paso</p>
+    </header>
+    <main id="app"></main>
+${footerTag}    <script type="module" src="${script}"></script>
+  </body>
+</html>
+`
+}
+
+/** main.js del proyecto del curso; `cssImport` es la ruta de la hoja de estilos */
+export function courseMainJs(cssImport: string): string {
+  return `import '${cssImport}'
+
+document.querySelector('#app').innerHTML = \`
+  <h2>Hola</h2>
+  <p>Este proyecto crece contigo en cada lección.</p>
+\`
+`
+}
+
+/** Hoja de estilos del proyecto del curso; `accent` es el color de la cabecera */
+export function courseStyleCss(accent = '#5b3cc4'): string {
+  return `:root {
+  --color-texto: #1d1b3a;
+  --color-acento: ${accent};
+  --fondo: #f7f6fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-texto);
+  background: var(--fondo);
+}
+
+.cabecera {
+  padding: 2rem 1.5rem;
+  color: #fff;
+  background: var(--color-acento);
+}
+
+.cabecera h1 {
+  margin: 0;
+}
+
+.logo {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.pie {
+  padding: 1rem;
+  text-align: center;
+  color: #fff;
+  background: var(--color-texto);
+}
+`
+}
+
+/** Logo del proyecto (lección 5): una imagen PNG mayor de 4 KiB, para que el build le ponga hash */
+export const LOGO_PATH = 'src/assets/images/logo.png'
+export const LOGO = { kind: 'image', format: 'png', bytes: 6214, alt: 'Logo de Mi web' } as const
+
+/**
+ * Hoja de estilos tal como la deja `npm run build` (minificada y con hash en el nombre).
+ * Coincide con el build simulado cuando el CSS no tiene url().
+ */
+export function builtCss(css: string): { filename: string; content: string } {
+  const content = minifyCss(css)
+  return { filename: `dist/assets/index-${contentHash(content)}.css`, content }
 }

@@ -32,10 +32,19 @@ export interface SnapshotPatch {
   move?: [from: string, to: string][]
 }
 
+/**
+ * Parche y, opcionalmente, acciones que se ejecutan después (por ejemplo un build),
+ * para describir un estado sin copiar a mano lo que genera una herramienta.
+ */
+interface SnapshotChanges {
+  patch?: SnapshotPatch
+  run?: Action[]
+}
+
 export type SnapshotRef =
-  | { from: 'empty'; patch?: SnapshotPatch }
-  | { from: 'lesson-end'; lesson: number; patch?: SnapshotPatch }
-  | { from: 'lesson-start'; lesson: number; patch?: SnapshotPatch }
+  | ({ from: 'empty' } & SnapshotChanges)
+  | ({ from: 'lesson-end'; lesson: number } & SnapshotChanges)
+  | ({ from: 'lesson-start'; lesson: number } & SnapshotChanges)
 
 export interface Step {
   text: string
@@ -64,6 +73,7 @@ export type Action =
   | { type: 'write'; path: string; content: string }
   | { type: 'remove'; path: string }
   | { type: 'move'; from: string; to: string }
+  | { type: 'mkdir'; path: string }
 
 export type DiffKind = 'size' | 'filename' | 'lines'
 
@@ -95,8 +105,9 @@ export interface ChallengeBase {
 }
 
 export type Challenge = ChallengeBase &
+  /** Cada comando esperado puede ser un texto o una lista de alternativas válidas */
   (
-    | { type: 'terminal'; expected: string[] }
+    | { type: 'terminal'; expected: (string | string[])[] }
     | { type: 'edit-file'; file: string; validator: ValidatorId }
     | { type: 'arrange'; items: string[]; correctOrder: string[] }
     | { type: 'predict'; question: string; options: string[]; answer: number }

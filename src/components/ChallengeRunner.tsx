@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   evaluateChallenge,
   initialAttempt,
@@ -7,6 +7,7 @@ import {
   type ChallengeAnswer,
 } from '../engine/evaluator/evaluator'
 import type { Challenge } from '../engine/types'
+import type { ChallengeDraft } from '../store/lessonDrafts'
 import { useProjectStore } from '../store/project'
 import { HintBox } from './HintBox'
 import styles from './Challenge.module.css'
@@ -14,14 +15,24 @@ import styles from './Challenge.module.css'
 interface ChallengeRunnerProps {
   challenge: Challenge
   onAttempt: (correct: boolean, state: AttemptState) => void
+  /** Lo que el alumno ya había hecho en este reto, para continuar */
+  initial?: ChallengeDraft
+  /** Avisa de cada cambio para poder guardarlo */
+  onChange?: (draft: ChallengeDraft) => void
 }
 
 /** Muestra el reto según su tipo, lo evalúa y gestiona intentos y pistas. */
-export function ChallengeRunner({ challenge, onAttempt }: ChallengeRunnerProps) {
-  const [state, setState] = useState<AttemptState>(initialAttempt)
-  const [feedback, setFeedback] = useState<string>()
-  const [choice, setChoice] = useState<number | null>(null)
-  const [order, setOrder] = useState<string[]>(challenge.type === 'arrange' ? challenge.items : [])
+export function ChallengeRunner({ challenge, onAttempt, initial, onChange }: ChallengeRunnerProps) {
+  const [state, setState] = useState<AttemptState>(initial?.state ?? initialAttempt)
+  const [feedback, setFeedback] = useState<string | undefined>(initial?.feedback)
+  const [choice, setChoice] = useState<number | null>(initial?.choice ?? null)
+  const [order, setOrder] = useState<string[]>(
+    initial?.order.length ? initial.order : challenge.type === 'arrange' ? challenge.items : [],
+  )
+
+  useEffect(() => {
+    onChange?.({ state, feedback, choice, order })
+  }, [state, feedback, choice, order, onChange])
 
   const done = state.status !== 'pending'
 
@@ -75,7 +86,8 @@ export function ChallengeRunner({ challenge, onAttempt }: ChallengeRunnerProps) 
       )}
       {challenge.type === 'edit-file' && (
         <p className={styles.help}>
-          Edita <code>{challenge.file}</code> en el panel Proyecto y pulsa «Comprobar».
+          Trabaja en el panel Proyecto (archivo principal: <code>{challenge.file}</code>) y pulsa
+          «Comprobar».
         </p>
       )}
       {challenge.type === 'config' && (

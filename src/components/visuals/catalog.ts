@@ -1,4 +1,15 @@
 /** Ids de las visuales animadas disponibles para los pasos y demos de las lecciones. */
-export const VISUAL_IDS = ['startup-race', 'module-scale', 'hmr-vs-reload'] as const
+export const VISUAL_IDS = [
+  'startup-race',
+  'module-scale',
+  'hmr-vs-reload',
+  'env-check',
+  'scaffold-tree',
+  'folder-structure',
+  'path-resolver',
+  'network-panel',
+  'hash-playground',
+  'server-compare',
+] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]
