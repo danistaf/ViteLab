@@ -1,6 +1,9 @@
 import type { VisualId } from '../../engine/types'
+import { BranchFlow } from './BranchFlow'
+import { CommitClassifier } from './CommitClassifier'
 import { EnvCheck } from './EnvCheck'
 import { FolderStructure } from './FolderStructure'
+import { GitAreas } from './GitAreas'
 import { HashPlayground } from './HashPlayground'
 import { HmrVsReload } from './HmrVsReload'
 import { ModuleScale } from './ModuleScale'
@@ -26,6 +29,9 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'network-panel': NetworkPanel,
   'hash-playground': HashPlayground,
   'server-compare': ServerCompare,
+  'git-areas': GitAreas,
+  'branch-flow': BranchFlow,
+  'commit-classifier': CommitClassifier,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 3, lecciones 1 a 8)
+Última actualización: 5 dic 2026 (Hito 4, fase 4)
 
 ## Hitos
 
@@ -10,12 +10,19 @@
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
-| 4 | Fases 4 a 8 (lecciones 9 a 27) | ⏳ Pendiente |
+| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fase 4 aprobada; fases 5 a 8 pendientes |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 4 (en curso): fase 4, lecciones 9 a 11**
+
+- Git simulado en la terminal con salidas reales (init, status, add, commit, log, branch, switch, merge, remote, push). El repositorio viaja con el proyecto y no se ve en el árbol.
+- Lección 9: git init, .gitignore y primer commit. Lección 10: main, remoto origin, push y rama feature/menu. Lección 11: Conventional Commits, fusión en main, push y git log.
+- Visuales nuevas: zonas de git con el proyecto real, modelo de ramas main y feature, clasificador de commits.
+- 154 tests. Lint y build pasan.
 
 **Hito 3: lecciones 2 a 8**
 
@@ -29,7 +36,7 @@
 
 - `src/lessons/phase-01/lesson-01.ts`: «¿Qué es Vite y por qué existe?» con 5 pasos, 3 visuales animadas e interactivas (carrera de arranque, deslizador de módulos, HMR frente a recarga completa), demo del simulador en modo dev, reto de ordenar, 3 preguntas de verificación y notas de presentador (8 min).
 - Catálogo de visuales (`src/components/visuals`) y test común de lecciones ampliado. 70 tests; lint y build pasan.
-- Las lecciones 9 a 58 siguen mostrando la lección de ejemplo del motor.
+- Las lecciones 12 a 58 siguen mostrando la lección de ejemplo del motor.
 
 
 **Hito 2 (motor)**
@@ -61,8 +68,8 @@
 
 ## Qué falta
 
-- Hito 4: lecciones 9 a 27 (fases 4 a 8).
-- Comandos de git (fase 4) y sandbox limitado (lecciones 16, 28 y 30) llegan con sus lecciones.
+- Fases 5 a 8 del Hito 4 (lecciones 12 a 27).
+- El sandbox limitado (lecciones 16, 28 y 30) llega con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar

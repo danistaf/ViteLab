@@ -10,6 +10,9 @@ export const VISUAL_IDS = [
   'network-panel',
   'hash-playground',
   'server-compare',
+  'git-areas',
+  'branch-flow',
+  'commit-classifier',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

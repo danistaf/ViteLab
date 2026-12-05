@@ -470,3 +470,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Fase 4: git ---- */
+
+.branchSvg {
+  width: 100%;
+  max-height: 9rem;
+}
+
+.svgLabel {
+  font-size: 11px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.svgLine {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.svgMain {
+  fill: var(--accent);
+}
+
+.svgFeature {
+  fill: var(--success);
+}

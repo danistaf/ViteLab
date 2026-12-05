@@ -30,7 +30,10 @@ export function fileStatuses(
   before: ProjectSnapshot,
   after: ProjectSnapshot,
 ): Record<string, FileStatus> {
-  const { added, modified } = diffSnapshots(before, after)
+  const visible = (p: string) => p !== '.git' && !p.startsWith('.git/')
+  const { added: allAdded, modified: allModified } = diffSnapshots(before, after)
+  const added = allAdded.filter(visible)
+  const modified = allModified.filter(visible)
   const status: Record<string, FileStatus> = {}
   const beforeDirs = new Set<string>()
   for (const p of Object.keys(before)) {

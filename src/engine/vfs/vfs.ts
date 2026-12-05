@@ -145,6 +145,8 @@ export function listDir(vfs: ProjectSnapshot, dir: string): DirEntry[] {
     if (!k.startsWith(prefix) || k === d) continue
     const rest = k.slice(prefix.length)
     const name = rest.split('/')[0] ?? rest
+    // La carpeta .git (estado del repositorio simulado) no se muestra, como en un editor
+    if (d === '' && name === '.git') continue
     const path = prefix + name
     const type = rest.includes('/') || v.kind === 'dir' ? 'dir' : 'file'
     if (!seen.has(name) || type === 'dir') seen.set(name, { name, path, type })

@@ -21,6 +21,7 @@ import {
   type BuildResult,
 } from '../simulator/build'
 import { devRequests, previewRequests } from '../simulator/simulator'
+import { runGit } from './git'
 import type { ProjectSnapshot, SimEvent } from '../types'
 import {
   isDir,
@@ -70,6 +71,16 @@ export const KNOWN_COMMANDS = [
   'node -v',
   'npm -v',
   'git --version',
+  'git init',
+  'git status',
+  'git add .',
+  'git commit -m',
+  'git log --oneline',
+  'git branch',
+  'git switch',
+  'git merge',
+  'git remote add origin',
+  'git push -u origin main',
   'npm create vite@latest',
   'cd',
   'ls',
@@ -148,6 +159,8 @@ function helpLines(intro?: string): TermLine[] {
     out('  npm create vite@latest [nombre] -- --template vanilla'),
     out('  cd <carpeta> · cd .. · ls · cat <archivo>'),
     out('  npm install · npm run dev · npm run build · npm run preview'),
+    out('  git init · git status · git add · git commit -m "…" · git log --oneline'),
+    out('  git branch · git switch · git merge · git remote add · git push'),
     out('  clear · help'),
   ]
 }
@@ -187,6 +200,31 @@ export function runCommand(input: string, ctx: CommandContext): CommandResult {
   if (lower === 'git --version') return result(ctx, [out(CAPTURED.git)])
 
   const [cmd, sub, ...rest] = argv
+  if (cmd === 'git') {
+    if (ctx.session.location !== 'project') {
+      return result(
+        ctx,
+        [
+          out('fatal: not a git repository (or any of the parent directories): .git', 'error'),
+          out(
+            ctx.session.projectName
+              ? `Entra primero en el proyecto: cd ${ctx.session.projectName}`
+              : 'Crea antes el proyecto con npm create vite@latest.',
+            'muted',
+          ),
+        ],
+        { recognized: false },
+      )
+    }
+    const r = runGit(argv.slice(1), input, ctx.vfs, ctx.session.projectName ?? DEFAULT_PROJECT_NAME)
+    return result(
+      { ...ctx, vfs: r.vfs },
+      r.lines.map((l) => out(l.text, l.tone)),
+      {
+        recognized: r.ok,
+      },
+    )
+  }
   if (cmd === 'npm' && (sub === 'create' || sub === 'init') && rest[0]?.startsWith('vite')) {
     return createVite(rest.slice(1), ctx)
   }

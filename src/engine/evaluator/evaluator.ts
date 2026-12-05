@@ -22,8 +22,18 @@ export interface Evaluation {
 
 const normalizeCommand = (c: string) => c.trim().replace(/\s+/g, ' ')
 
+/** Un esperado que empieza por "re:" es una expresión regular (para mensajes libres de commit) */
+const matchesOne = (cmd: string, expected: string) => {
+  if (!expected.startsWith('re:')) return cmd === normalizeCommand(expected)
+  try {
+    return new RegExp(expected.slice(3)).test(cmd)
+  } catch {
+    return false
+  }
+}
+
 const matchesExpected = (cmd: string, expected: string | string[]) =>
-  (Array.isArray(expected) ? expected : [expected]).some((e) => cmd === normalizeCommand(e))
+  (Array.isArray(expected) ? expected : [expected]).some((e) => matchesOne(cmd, e))
 
 /**
  * Los comandos esperados deben aparecer en el historial, en ese orden (puede haber otros

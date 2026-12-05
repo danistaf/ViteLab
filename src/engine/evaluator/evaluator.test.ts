@@ -108,6 +108,12 @@ describe('alternativas y validadores de estructura (Hito 3)', () => {
     expect(containsInOrder(['npm run dev'], expected)).toBe(false)
   })
 
+  it('un esperado con re: acepta mensajes libres', () => {
+    const expected = ['re:^git commit -m ".+"$']
+    expect(containsInOrder(['git commit -m "feat: menú"'], expected)).toBe(true)
+    expect(containsInOrder(['git commit'], expected)).toBe(false)
+  })
+
   const vfs = writeText(
     writeText(
       { 'src/assets/images': { kind: 'dir' } },

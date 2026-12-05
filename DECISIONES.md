@@ -75,3 +75,15 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D47 | La pestaña Network simulada (lección 6) incluye `@vite/client` y marca el CSS como script, como en un proyecto real; los tamaños son los de los archivos de origen y la visual lo dice. | Veracidad sin inventar tamaños transferidos. |
 | D48 | Requisito de Node del comprobador de la lección 2: 20.19+ o 22.12+ (y cualquier versión posterior a la 22), según la documentación de Vite 8 consultada el 5 dic 2026. | Dato sensible a la versión; está en un solo sitio (`components/visuals/models.ts`). |
 | D49 | Cada lección guarda en localStorage lo que lleva hecho el alumno (proyecto, terminal, paso, reto y verificación), sin necesidad de nombre. Al volver sigue donde lo dejó; un aviso ofrece «Empezar la lección desde cero». Los servidores (dev/preview) no siguen en marcha al volver. «Borrar el progreso» también borra estos borradores. | Lo pidió Lourdes al probar: si pasabas por error a la lección siguiente y volvías, había que repetirlo todo. |
+
+## Hito 4 · Fase 4 (lecciones 9 a 11)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D50 | El Hito 4 se entrega por fases (4, 5, 6, 7 y 8), con revisión de Lourdes tras cada una. | Son 19 lecciones; revisarlas de golpe es difícil. |
+| D51 | Git simulado en `src/engine/terminal/git.ts` con salidas copiadas de git 2.38 real (5 dic 2026): init (con el aviso de la rama master), status, add, commit -m, log --oneline, branch, switch/checkout, merge (solo fusión rápida), remote add y push. Nada sale a internet. | La fase 4 enseña el flujo básico; la fusión con conflictos queda fuera del currículo. |
+| D52 | El estado del repositorio vive en el propio proyecto, en `.git/state.json`, oculto en el árbol, en `ls` y en «Ver cambios». | Así viaja con las instantáneas de cada lección y se puede reiniciar como el resto. |
+| D53 | `git init` usa la rama master con su aviso real y la lección 10 la renombra con `git branch -M main`, como propone GitHub. | Es lo que verá el alumno en un equipo sin configurar. |
+| D54 | En retos de terminal, un esperado que empieza por `re:` es una expresión regular. Se usa para aceptar cualquier mensaje de commit (lección 9) o cualquiera que siga Conventional Commits (lección 11). | El mensaje lo elige el alumno. |
+| D55 | Repositorio de ejemplo: `https://github.com/alumno/mi-web.git`. La lección 11 parte de la rama feature/menu con un menú ya escrito en index.html, sin guardar. | Coherente con la lección 10 y deja un cambio real que guardar con un commit convencional. |
+

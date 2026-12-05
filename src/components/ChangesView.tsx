@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { isGitInternal } from '../engine/terminal/git'
 import { diffSnapshots } from '../engine/vfs/diff'
 import { entrySize, readText } from '../engine/vfs/vfs'
 import type { ProjectSnapshot } from '../engine/types'
@@ -12,7 +13,15 @@ interface ChangesViewProps {
 
 /** "Ver cambios": diferencia entre la instantánea de inicio y la de final de la lección. */
 export function ChangesView({ before, after }: ChangesViewProps) {
-  const diff = useMemo(() => diffSnapshots(before, after), [before, after])
+  const diff = useMemo(() => {
+    const d = diffSnapshots(before, after)
+    const visible = (p: string) => !isGitInternal(p)
+    return {
+      added: d.added.filter(visible),
+      removed: d.removed.filter(visible),
+      modified: d.modified.filter(visible),
+    }
+  }, [before, after])
   const [open, setOpen] = useState<string | null>(diff.modified[0] ?? null)
   const total = diff.added.length + diff.removed.length + diff.modified.length
 

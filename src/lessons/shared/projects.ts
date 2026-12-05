@@ -52,12 +52,21 @@ interface IndexOptions {
   logo?: string
   /** Pie de página (desde la lección 8) */
   footer?: boolean
+  /** Menú de navegación en la cabecera (desde la lección 11) */
+  nav?: boolean
 }
 
 /** index.html del proyecto del curso, en español y sin el contenido de demostración */
-export function courseIndexHtml({ script, logo, footer }: IndexOptions): string {
+export function courseIndexHtml({ script, logo, footer, nav }: IndexOptions): string {
   const logoTag = logo
     ? `      <img class="logo" src="${logo}" alt="Logo de Mi web" width="64" height="64" />\n`
+    : ''
+  const navTag = nav
+    ? `      <nav class="menu" aria-label="Principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+`
     : ''
   const footerTag = footer ? `    <footer class="pie">Hecho con Vite</footer>\n` : ''
   return `<!doctype html>
@@ -72,7 +81,7 @@ export function courseIndexHtml({ script, logo, footer }: IndexOptions): string 
     <header class="cabecera">
 ${logoTag}      <h1>Mi web</h1>
       <p>Aprendiendo Vite paso a paso</p>
-    </header>
+${navTag}    </header>
     <main id="app"></main>
 ${footerTag}    <script type="module" src="${script}"></script>
   </body>
@@ -153,3 +162,13 @@ export function builtCss(css: string): { filename: string; content: string } {
   const content = minifyCss(css)
   return { filename: `dist/assets/index-${contentHash(content)}.css`, content }
 }
+
+/** index.html tal como queda al final de la fase 3 (lección 8) */
+export const PHASE3_INDEX = courseIndexHtml({
+  script: '/src/js/main.js',
+  logo: `/${LOGO_PATH}`,
+  footer: true,
+})
+
+/** URL del repositorio de ejemplo en GitHub (simulado) */
+export const REPO_URL = 'https://github.com/alumno/mi-web.git'
