@@ -11,6 +11,7 @@ async function renderAt(path: string) {
   render(<RouterProvider router={router} />)
   // Las lecciones se cargan bajo demanda (lazy)
   await waitFor(() => expect(router.state.initialized).toBe(true), { timeout: 5000 })
+  await screen.findByRole('contentinfo', {}, { timeout: 5000 })
   return router
 }
 
@@ -106,7 +107,8 @@ describe('esqueleto de la aplicación', () => {
 
   it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
     const user = userEvent.setup()
-    await renderAt('/leccion/1')
+    useSettingsStore.setState({ noLocks: true })
+    await renderAt('/leccion/2')
     const terminal = screen.getByRole('textbox', { name: '~ $' })
     for (const cmd of [
       'npm create vite@latest mi-web -- --template vanilla',
@@ -135,20 +137,21 @@ describe('esqueleto de la aplicación', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
 
     expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
-    expect(useProgressStore.getState().completed).toEqual([1])
-    expect(useProgressStore.getState().metrics['1']?.attempts).toBe(3)
-    expect(screen.getByRole('link', { name: /Desbloqueada: lección 2/ })).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([2])
+    expect(useProgressStore.getState().metrics['2']?.attempts).toBe(3)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 3/ })).toBeInTheDocument()
   })
 
   it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
     const user = userEvent.setup()
-    await renderAt('/leccion/1')
+    useSettingsStore.setState({ noLocks: true })
+    await renderAt('/leccion/2')
     for (let i = 0; i < 4; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
     expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
-    expect(useProgressStore.getState().metrics['1']?.hintsUsed).toBe(3)
+    expect(useProgressStore.getState().metrics['2']?.hintsUsed).toBe(3)
   })
 
   it('una lección inexistente muestra un mensaje amable', async () => {

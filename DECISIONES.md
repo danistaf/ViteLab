@@ -49,3 +49,13 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D31 | El mensaje de error de un reto de terminal dice cuántos comandos faltan, no cuáles. | Las pistas progresivas son las que van revelando la respuesta. |
 | D32 | Hasta el Hito 3, todas las lecciones muestran la "lección de ejemplo del motor" (`src/lessons/demo/example.ts`). Sustituye a la lección ficticia del Hito 1 y su botón de prueba. | La guía pide probar el motor con una lección de ejemplo, sin escribir lecciones reales. |
 | D33 | La ruta de lección se carga bajo demanda (`lazy`), separando el motor del resto de la app. | El paquete único superaba los 500 kB; la división por fase llegará con las lecciones. |
+
+## Hito 3 · Lección 1
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D34 | La lección 1 no cambia archivos del proyecto (startState y endState vacíos). Su cambio observable está en las visuales y el simulador. El proyecto vivo nace en la lección 3 con `npm create vite@latest`. | En las lecciones 1 y 2 todavía no hay proyecto; inventar archivos antes de crearlo confundiría el itinerario. Pendiente de confirmar con Lourdes. |
+| D35 | Reto de la lección 1 de tipo "ordenar": la secuencia de peticiones del navegador con el servidor de Vite. | Comprueba la idea clave (módulos bajo demanda) y puede fallar: el orden inicial está barajado. |
+| D36 | Catálogo de visuales en `src/components/visuals` (ids en `catalog.ts`). La lección solo nombra el id; el test de lecciones comprueba que existe. | Mantiene la regla "las lecciones son datos". |
+| D37 | Las visuales comparativas de la lección 1 son modelos ilustrativos y lo dicen en pantalla ("no son tiempos medidos", "modelo simplificado"). | No inventar tiempos de arranque de Vite (PROMPT §9). |
+| D38 | El test común de lecciones exige además: ≤ 60 palabras por paso, al menos una visual, ids de visual existentes, orden inicial distinto de la solución en retos de ordenar y respuestas correctas en posiciones variadas. | Convierte en tests la definición de éxito y la teoría mínima. |

@@ -8,6 +8,7 @@ import { evaluateChallenge, type ChallengeAnswer } from '../engine/evaluator/eva
 import { resolveSnapshot } from '../engine/snapshots/resolve'
 import { diffSnapshots } from '../engine/vfs/diff'
 import { snapshotsEqual } from '../engine/vfs/vfs'
+import { VISUAL_IDS } from '../components/visuals/catalog'
 import { ALL_LESSON_DATA, lessonById } from '.'
 
 describe.each(ALL_LESSON_DATA.map((l) => [l.id, l] as const))('lección %i', (_, lesson) => {
@@ -37,7 +38,13 @@ describe.each(ALL_LESSON_DATA.map((l) => [l.id, l] as const))('lección %i', (_,
 
   it('el reto no se supera sin hacer nada (puede fallar)', () => {
     const c = lesson.challenge
-    if (c.type === 'arrange' || c.type === 'predict') return
+    if (c.type === 'arrange') {
+      // El orden inicial no puede ser ya la solución
+      expect(c.items).not.toEqual(c.correctOrder)
+      expect([...c.items].sort()).toEqual([...c.correctOrder].sort())
+      return
+    }
+    if (c.type === 'predict') return
     const answer: ChallengeAnswer =
       c.type === 'terminal'
         ? { type: 'terminal', history: [] }
@@ -57,5 +64,19 @@ describe.each(ALL_LESSON_DATA.map((l) => [l.id, l] as const))('lección %i', (_,
       expect(check.hints).toHaveLength(3)
     }
     expect(lesson.presenter.minutes).toBeGreaterThan(0)
+  })
+
+  it('cumple la teoría mínima y usa visuales existentes', () => {
+    if (lesson.placeholder) return
+    for (const step of lesson.steps) {
+      // Nunca más de unas 60 palabras seguidas sin interacción o visual
+      expect(step.text.split(/\s+/).length).toBeLessThanOrEqual(60)
+      if (step.visual) expect(VISUAL_IDS).toContain(step.visual)
+    }
+    expect(lesson.steps.some((s) => s.visual)).toBe(true)
+    if (lesson.demo.type === 'visual') expect(VISUAL_IDS).toContain(lesson.demo.visual)
+    // Las respuestas correctas no están siempre en la misma posición
+    const answers = new Set(lesson.verification.map((c) => c.answer))
+    if (lesson.verification.length > 1) expect(answers.size).toBeGreaterThan(1)
   })
 })

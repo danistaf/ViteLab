@@ -1,6 +1,7 @@
 import type { Demo } from '../engine/types'
 import { CompareView } from './CompareView'
 import { SimulatorView } from './SimulatorView'
+import { VisualRenderer } from './visuals/VisualRenderer'
 
 /** Pinta la demostración de una lección a partir de sus datos. */
 export function DemoView({ demo }: { demo: Demo }) {
@@ -30,7 +31,6 @@ export function DemoView({ demo }: { demo: Demo }) {
         </div>
       )
     case 'visual':
-      // El catálogo de visuales animadas llega con las lecciones (Hito 3)
-      return null
+      return <VisualRenderer id={demo.visual} />
   }
 }

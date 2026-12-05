@@ -1,12 +1,13 @@
 import type { Lesson } from '../engine/types'
 import { exampleLesson } from './demo/example'
+import { lesson01 } from './phase-01/lesson-01'
 
-/** Lecciones escritas (vacío hasta el Hito 3) */
-export const LESSON_CONTENT: Lesson[] = []
+/** Lecciones escritas */
+export const LESSON_CONTENT: Lesson[] = [lesson01]
 
 /**
  * Registro de lecciones.
- * Hasta el Hito 3 todas las rutas muestran la lección de ejemplo del motor.
+ * Las lecciones aún sin escribir muestran la lección de ejemplo del motor.
  * Después se cargarán bajo demanda por fase.
  */
 export function getLessonContent(id: number): Lesson | undefined {

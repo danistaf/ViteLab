@@ -8,6 +8,7 @@ import { PreviewFrame } from '../../components/PreviewFrame'
 import { ProjectPanel } from '../../components/ProjectPanel'
 import { TerminalPanel } from '../../components/TerminalPanel'
 import { VerificationQuiz } from '../../components/VerificationQuiz'
+import { VisualRenderer } from '../../components/visuals/VisualRenderer'
 import type { AttemptState } from '../../engine/evaluator/evaluator'
 import { nextLessonId, previousLessonId } from '../../engine/lessons/unlock'
 import { resolveSnapshot } from '../../engine/snapshots/resolve'
@@ -122,6 +123,7 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
         </span>
         <p>{current?.text}</p>
       </div>
+      {current?.visual && <VisualRenderer key={`${step}-${current.visual}`} id={current.visual} />}
       <div className={styles.stepNav}>
         <button
           type="button"

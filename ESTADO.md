@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 2)
+Última actualización: 5 dic 2026 (Hito 3, lección 1)
 
 ## Hitos
 
@@ -8,14 +8,21 @@
 |---|---|---|
 | 0 | Plan: arquitectura, esquema de lección, componentes | ✅ Aprobado (`HITO-0-PLAN.md`) |
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
-| 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Entregado, pendiente de aprobación |
-| 3 | Lecciones 1 a 8 | ⏳ Pendiente |
+| 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
+| 3 | Lecciones 1 a 8 | 🔶 Lección 1 entregada, pendiente de revisión; lecciones 2 a 8 pendientes |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ⏳ Pendiente |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 3 (en curso): lección 1**
+
+- `src/lessons/phase-01/lesson-01.ts`: «¿Qué es Vite y por qué existe?» con 5 pasos, 3 visuales animadas e interactivas (carrera de arranque, deslizador de módulos, HMR frente a recarga completa), demo del simulador en modo dev, reto de ordenar, 3 preguntas de verificación y notas de presentador (8 min).
+- Catálogo de visuales (`src/components/visuals`) y test común de lecciones ampliado. 70 tests; lint y build pasan.
+- Las lecciones 2 a 58 siguen mostrando la lección de ejemplo del motor.
+
 
 **Hito 2 (motor)**
 
@@ -46,8 +53,8 @@
 
 ## Qué falta
 
-- Aprobar el Hito 2.
-- Hito 3: lecciones 1 a 8 (primero la lección 1 como referencia de calidad).
+- Revisar y aprobar la lección 1 (referencia de calidad).
+- Lecciones 2 a 8 con el mismo nivel y la misma estructura.
 - Comandos de git (fase 4) y sandbox limitado (lecciones 16, 28 y 30) llegan con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
