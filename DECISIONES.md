@@ -31,3 +31,21 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D18 | Atajos del presentador: ←/→ pasos, RePág/AvPág lecciones, F pantalla completa. Se ignoran dentro de campos de texto y pestañas. | No chocan con la navegación por teclado de las pestañas ni con la escritura. |
 | D19 | Hito 1 usa una lección ficticia (`src/lessons/demo/placeholder.ts`) para todas las rutas, con un botón "Marcar como superada (prueba)". | La guía pide una lección ficticia para probar layout y progreso. El botón desaparece cuando lleguen los retos reales. |
 | D20 | Rutas: `#/`, `#/leccion/:id`, `#/fases`, `#/progreso`, `#/acerca`, `#/timeline` (vacía hasta el Hito 7). | Plan del Hito 0. |
+
+## Hito 2
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D21 | Las salidas de la terminal se copiaron de una ejecución real (5 dic 2026: Node 22.14, npm 11.6.2, create-vite 9.4.0, Vite 8.4.1) y están en `src/content/realOutputs.ts`. La plantilla vanilla real está en `src/content/viteTemplate.ts`. | PROMPT §9: "si puedes ejecutar código, copia las salidas reales". |
+| D22 | El build simulado reproduce la estructura real de `dist/` (nombre-hash.ext, `assets/`, `public/` copiado, imágenes < 4 KiB incrustadas, orden del informe, kB truncados a 2 decimales). El contenido del JS/CSS es una minificación simplificada y el hash no es el algoritmo de Vite. | Lo que se enseña (estructura, nombres, hash que cambia con el contenido) es fiel; el contenido exacto no aporta. |
+| D23 | El peso gzip del informe se calcula con fflate y puede diferir unas centésimas del real. | Vite lo calcula con su propio compresor (Rust); no es reproducible al byte en el navegador. |
+| D24 | El recuento "N modules transformed" suma los módulos alcanzables más el index.html procesado y el polyfill de modulepreload. | Coincide con el build real de la plantilla (9 módulos). |
+| D25 | La terminal se queda en la raíz del proyecto (`cd carpeta` dentro del proyecto no cambia de directorio) y `npm create vite` sin `--template` simula las preguntas eligiendo Vanilla y JavaScript. | Simplicidad: el curso no necesita navegar por subcarpetas desde la terminal. |
+| D26 | Con un servidor en marcha la terminal queda ocupada hasta escribir `q` o pulsar Ctrl+C. | Es lo que pasa en la realidad y evita la confusión de "¿por qué no se ejecuta mi build?". |
+| D27 | La vista previa ejecuta el HTML, el CSS y también el JS del proyecto en un iframe con `sandbox="allow-scripts allow-forms"` (sin `allow-same-origin`): cada módulo se convierte en una URL `data:`. Las imágenes son marcadores con su nombre y peso. | La plantilla de Vite genera la página con JavaScript; sin ejecutarlo la vista previa saldría en blanco. El sandbox aísla el código del alumno de la aplicación. |
+| D28 | HMR simulado: con `npm run dev` en marcha, un cambio de CSS se aplica sin recargar el iframe; un cambio de JS sin `import.meta.hot.accept` o de `index.html` recarga la página entera. | Es el comportamiento real de Vite en un proyecto sin framework y es la base de la demo estrella de la lección 6. |
+| D29 | En modo preview la vista previa usa `dist/index.html` y el CSS de `dist/`, pero ejecuta los módulos JS de origen. | El JS de `dist/` es una simulación sin imports y no se puede ejecutar. |
+| D30 | Validadores de `edit-file` con formato `nombre:argumento`, encadenables con ` && ` (`exists`, `not-empty`, `changed`, `contains`, `not-contains`, `matches`). | Cubren los retos previstos sin ejecutar código escrito en las lecciones. |
+| D31 | El mensaje de error de un reto de terminal dice cuántos comandos faltan, no cuáles. | Las pistas progresivas son las que van revelando la respuesta. |
+| D32 | Hasta el Hito 3, todas las lecciones muestran la "lección de ejemplo del motor" (`src/lessons/demo/example.ts`). Sustituye a la lección ficticia del Hito 1 y su botón de prueba. | La guía pide probar el motor con una lección de ejemplo, sin escribir lecciones reales. |
+| D33 | La ruta de lección se carga bajo demanda (`lazy`), separando el motor del resto de la app. | El paquete único superaba los 500 kB; la división por fase llegará con las lecciones. |

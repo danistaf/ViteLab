@@ -31,6 +31,8 @@
 }
 
 .body {
+  /* Contiene los elementos ocultos accesibles (position: absolute) dentro del scroll del panel */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;

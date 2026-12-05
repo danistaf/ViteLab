@@ -8,14 +8,20 @@ import type { Track } from '../content/curriculum'
 export type VisualId = string
 export type ValidatorId = string
 
+export type ImageFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'svg'
+
 export type FileEntry =
   | { kind: 'text'; content: string }
   | {
       kind: 'image'
-      format: 'png' | 'jpg' | 'webp' | 'avif' | 'svg'
+      format: ImageFormat
       bytes: number
+      /** Peso comprimido con gzip, si se conoce (solo formatos de texto como SVG) */
+      gzipBytes?: number
       alt?: string
     }
+  /** Carpeta vacía o generada (node_modules, dist…) */
+  | { kind: 'dir' }
 
 /** Ruta → archivo */
 export type ProjectSnapshot = Record<string, FileEntry>
@@ -37,23 +43,35 @@ export interface Step {
   highlight?: string
 }
 
-/** Se concreta en el Hito 2 (simulador). */
-export interface SimEvent {
-  type: string
-  [key: string]: unknown
-}
+/** Eventos del simulador de Vite: alimentan las animaciones. */
+export type SimEvent =
+  /** dev: el navegador pide un módulo y Vite lo sirve bajo demanda */
+  | { type: 'request'; path: string }
+  /** dev: un archivo cambia y Vite decide cómo actualizar el navegador */
+  | { type: 'hmr'; path: string; update: HmrUpdate }
+  /** build: Vite procesa un módulo */
+  | { type: 'transform'; path: string }
+  /** build: Vite escribe un archivo en dist/ */
+  | { type: 'emit'; path: string; bytes: number }
+  /** preview: el servidor local entrega un archivo de dist/ */
+  | { type: 'serve'; path: string }
 
-/** Se concreta en el Hito 2 (vfs y terminal). */
-export interface Action {
-  type: string
-  [key: string]: unknown
-}
+export type HmrUpdate = 'css' | 'js' | 'full-reload' | 'none'
+
+/** Acciones que llevan el proyecto de startState a endState (solución de un reto). */
+export type Action =
+  | { type: 'command'; input: string }
+  | { type: 'write'; path: string; content: string }
+  | { type: 'remove'; path: string }
+  | { type: 'move'; from: string; to: string }
 
 export type DiffKind = 'size' | 'filename' | 'lines'
 
 export interface ComparePane {
   label: string
   content: string
+  filename?: string
+  bytes?: number
 }
 
 export type Demo =

@@ -1,14 +1,14 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 1)
+Última actualización: 5 dic 2026 (Hito 2)
 
 ## Hitos
 
 | Hito | Contenido | Estado |
 |---|---|---|
 | 0 | Plan: arquitectura, esquema de lección, componentes | ✅ Aprobado (`HITO-0-PLAN.md`) |
-| 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Entregado, pendiente de aprobación |
-| 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ⏳ Pendiente |
+| 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
+| 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Entregado, pendiente de aprobación |
 | 3 | Lecciones 1 a 8 | ⏳ Pendiente |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ⏳ Pendiente |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
@@ -16,6 +16,20 @@
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 2 (motor)**
+
+- Sistema de archivos virtual inmutable (`src/engine/vfs`): leer, escribir, mover, borrar, carpetas vacías, parches, árbol y diferencias por archivo y por línea.
+- Instantáneas por lección resueltas como "otra instantánea + parche" (`src/engine/snapshots`).
+- Terminal simulada (`src/engine/terminal`) con salidas reales capturadas: `node -v`, `npm -v`, `git --version`, `npm create vite@latest`, `cd`, `ls`, `cat`, `npm install`, `npm run dev/build/preview`, `clear`, `help`. Comandos desconocidos muestran ayuda. Historial con ↑/↓ y autocompletado con Tab.
+- Simulador (`src/engine/simulator`): grafo de módulos, peticiones bajo demanda en dev, decisión de HMR (CSS en caliente, JS/HTML recarga completa), build con estructura real de `dist/` y preview.
+- Vista previa en iframe con sandbox, con HMR de CSS sin recarga y aviso de rutas rotas.
+- Evaluador de retos (terminal, editar archivo, ordenar, predecir, configurar), validadores con nombre y gestión de 3 intentos con pistas y solución razonada.
+- Componentes: FileTree (ARIA tree con teclado y marcas nuevo/modificado), FileEditor, Terminal, PreviewFrame, SimulatorView (SVG + Motion, respeta reduced motion), CompareView genérico (interruptor o deslizador; tamaño, nombre y líneas), ChallengeRunner, HintBox, VerificationQuiz, ChangesView ("Ver cambios") y reinicio de lección.
+- Ciclo completo de lección: pasos → demostración → reto → verificación → recompensa y desbloqueo, con métricas de intentos y pistas.
+- Lección de ejemplo del motor y test común de lecciones (la solución lleva de startState a endState y el reto puede fallar).
+- 61 tests. Lint, tests y build pasan.
+
 
 **Hito 1 (esqueleto)**
 
@@ -32,9 +46,10 @@
 
 ## Qué falta
 
-- Aprobar el Hito 1.
-- Hito 2: sistema de archivos virtual, terminal, árbol, vista previa, evaluador de retos y CompareView.
-- Todas las lecciones muestran por ahora la lección ficticia de prueba.
+- Aprobar el Hito 2.
+- Hito 3: lecciones 1 a 8 (primero la lección 1 como referencia de calidad).
+- Comandos de git (fase 4) y sandbox limitado (lecciones 16, 28 y 30) llegan con sus lecciones.
+- Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar
 

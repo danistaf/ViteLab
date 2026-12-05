@@ -1,0 +1,148 @@
+/**
+ * Grafo de módulos: qué archivos alcanza el navegador (o el build) desde index.html
+ * siguiendo <script type="module">, <link rel="stylesheet">, import y url() de CSS.
+ */
+import type { ProjectSnapshot } from '../types'
+import { dirname, exists, extension, isFile, normalizePath, readText } from '../vfs/vfs'
+
+export type ModuleKind = 'html' | 'js' | 'css' | 'asset'
+
+export interface ModuleNode {
+  path: string
+  kind: ModuleKind
+  imports: string[]
+  importers: string[]
+}
+
+export interface BrokenImport {
+  from: string
+  specifier: string
+  resolved: string
+}
+
+export interface ModuleGraph {
+  /** Módulos en el orden en que se descubren (orden de petición en dev) */
+  order: string[]
+  nodes: Record<string, ModuleNode>
+  broken: BrokenImport[]
+  /** Archivos de public/ referenciados con ruta absoluta */
+  publicRefs: string[]
+}
+
+export function moduleKind(path: string): ModuleKind {
+  const ext = extension(path)
+  if (ext === 'html') return 'html'
+  if (['js', 'mjs', 'ts'].includes(ext)) return 'js'
+  if (['css', 'scss', 'sass'].includes(ext)) return 'css'
+  return 'asset'
+}
+
+/** Resuelve un especificador relativo o absoluto. Los paquetes (bare) devuelven null. */
+export function resolveSpecifier(from: string, spec: string): string | null {
+  const clean = spec.split(/[?#]/)[0] ?? ''
+  if (/^(https?:|data:|mailto:|tel:|#|\/\/)/.test(clean) || clean === '') return null
+  if (clean.startsWith('/')) return normalizePath(clean)
+  if (clean.startsWith('./') || clean.startsWith('../')) {
+    return normalizePath(`${dirname(from)}/${clean}`)
+  }
+  // En HTML y CSS una ruta sin ./ también es relativa
+  if (moduleKind(from) !== 'js') return normalizePath(`${dirname(from)}/${clean}`)
+  return null
+}
+
+export interface HtmlRef {
+  spec: string
+  kind: 'script' | 'style' | 'asset'
+}
+
+export function htmlRefs(html: string): HtmlRef[] {
+  const refs: HtmlRef[] = []
+  for (const m of html.matchAll(
+    /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["']/gi,
+  )) {
+    refs.push({ spec: m[1]!, kind: 'script' })
+  }
+  for (const m of html.matchAll(
+    /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*\btype=["']module["']/gi,
+  )) {
+    refs.push({ spec: m[1]!, kind: 'script' })
+  }
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = m[0]
+    const href = /\bhref=["']([^"']+)["']/i.exec(tag)?.[1]
+    if (!href) continue
+    refs.push({ spec: href, kind: /rel=["']stylesheet["']/i.test(tag) ? 'style' : 'asset' })
+  }
+  for (const m of html.matchAll(/<(?:img|source|video|audio)\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
+    refs.push({ spec: m[1]!, kind: 'asset' })
+  }
+  return refs
+}
+
+export function jsImports(code: string): string[] {
+  const specs: string[] = []
+  const patterns = [
+    /\bimport\s+(?:[\w*{}\s,$]+\s+from\s+)?["']([^"']+)["']/g,
+    /\bimport\(\s*["']([^"']+)["']\s*\)/g,
+    /\bnew\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g,
+  ]
+  for (const re of patterns) for (const m of code.matchAll(re)) specs.push(m[1]!)
+  return specs
+}
+
+export function cssImports(css: string): string[] {
+  const specs: string[] = []
+  for (const m of css.matchAll(/@import\s+(?:url\()?["']?([^"')\s;]+)["']?\)?/g)) specs.push(m[1]!)
+  for (const m of css.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g)) {
+    if (!css.slice(Math.max(0, m.index - 8), m.index).includes('@import')) specs.push(m[1]!)
+  }
+  return specs
+}
+
+export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): ModuleGraph {
+  const graph: ModuleGraph = { order: [], nodes: {}, broken: [], publicRefs: [] }
+  if (!isFile(vfs, entry)) return graph
+  const queue = [entry]
+  const add = (path: string) => {
+    if (graph.nodes[path]) return
+    graph.nodes[path] = { path, kind: moduleKind(path), imports: [], importers: [] }
+    graph.order.push(path)
+    queue.push(path)
+  }
+  graph.nodes[entry] = { path: entry, kind: 'html', imports: [], importers: [] }
+  graph.order.push(entry)
+
+  while (queue.length > 0) {
+    const from = queue.shift()!
+    const node = graph.nodes[from]!
+    const text = readText(vfs, from)
+    if (text === undefined) continue
+    const specs =
+      node.kind === 'html'
+        ? htmlRefs(text).map((r) => r.spec)
+        : node.kind === 'js'
+          ? jsImports(text)
+          : node.kind === 'css'
+            ? cssImports(text)
+            : []
+    for (const spec of specs) {
+      const resolved = resolveSpecifier(from, spec)
+      if (resolved === null) continue
+      // Las rutas absolutas pueden apuntar a public/
+      const publicPath = `public/${resolved}`
+      if (spec.startsWith('/') && !exists(vfs, resolved) && isFile(vfs, publicPath)) {
+        if (!graph.publicRefs.includes(publicPath)) graph.publicRefs.push(publicPath)
+        continue
+      }
+      if (!isFile(vfs, resolved)) {
+        graph.broken.push({ from, specifier: spec, resolved })
+        continue
+      }
+      if (!node.imports.includes(resolved)) node.imports.push(resolved)
+      add(resolved)
+      const target = graph.nodes[resolved]!
+      if (!target.importers.includes(from)) target.importers.push(from)
+    }
+  }
+  return graph
+}

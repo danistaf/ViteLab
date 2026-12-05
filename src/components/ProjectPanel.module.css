@@ -1,0 +1,59 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.toolbar :global(.btn) {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.tree {
+  flex: 0 1 auto;
+  max-height: 45%;
+  min-height: 4rem;
+  overflow: auto;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.dialog {
+  width: min(52rem, 92vw);
+  max-height: 85vh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.dialogHeader h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}

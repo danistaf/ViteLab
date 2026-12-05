@@ -58,15 +58,6 @@
   gap: var(--space-2);
 }
 
-.complete {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
 .done {
   margin: 0;
   color: var(--success);
@@ -78,13 +69,31 @@
   color: var(--text-muted);
 }
 
-.pending {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  min-height: 6rem;
+.lessonNav {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.demo {
+  margin-top: var(--space-3);
+}
+
+.reward {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--success-soft);
+}
+
+.reward p {
   margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
 }

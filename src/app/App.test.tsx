@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,9 +6,11 @@ import { useProgressStore } from '../store/progress'
 import { useSettingsStore } from '../store/settings'
 import { routes } from './router'
 
-function renderAt(path: string) {
+async function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
+  // Las lecciones se cargan bajo demanda (lazy)
+  await waitFor(() => expect(router.state.initialized).toBe(true), { timeout: 5000 })
   return router
 }
 
@@ -28,8 +30,8 @@ describe('esqueleto de la aplicación', () => {
     useSettingsStore.setState({ noLocks: false, presenter: false, largeText: false })
   })
 
-  it('muestra el nombre, el autor y el pie de página persistente', () => {
-    renderAt('/')
+  it('muestra el nombre, el autor y el pie de página persistente', async () => {
+    await renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Vite Explorer' })).toBeInTheDocument()
     expect(screen.getByText('Creado por Daniel Roselló')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
@@ -37,8 +39,8 @@ describe('esqueleto de la aplicación', () => {
     )
   })
 
-  it('muestra los cuatro paneles en escritorio, con terminal y vista previa marcadas como simuladas', () => {
-    renderAt('/leccion/1')
+  it('muestra los cuatro paneles en escritorio, con terminal y vista previa marcadas como simuladas', async () => {
+    await renderAt('/leccion/1')
     for (const name of ['Explicación', 'Proyecto', 'Terminal', 'Vista previa']) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument()
     }
@@ -48,7 +50,7 @@ describe('esqueleto de la aplicación', () => {
   it('en pantalla estrecha los paneles pasan a pestañas navegables con el teclado', async () => {
     setNarrow(true)
     const user = userEvent.setup()
-    renderAt('/leccion/1')
+    await renderAt('/leccion/1')
     const tabs = screen.getAllByRole('tab')
     expect(tabs).toHaveLength(4)
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
@@ -60,11 +62,11 @@ describe('esqueleto de la aplicación', () => {
 
   it('bloquea una lección hasta superar la anterior y la barra de progreso avanza', async () => {
     const user = userEvent.setup()
-    const router = renderAt('/leccion/2')
+    const router = await renderAt('/leccion/2')
     expect(screen.getByRole('heading', { name: /Lección 2 bloqueada/ })).toBeInTheDocument()
 
     await act(() => router.navigate('/leccion/1'))
-    await user.click(screen.getByRole('button', { name: /Marcar como superada/ }))
+    act(() => useProgressStore.getState().completeLesson(1))
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
 
     await user.click(screen.getByRole('button', { name: /Lección siguiente/ }))
@@ -75,7 +77,7 @@ describe('esqueleto de la aplicación', () => {
 
   it('Sin bloqueos abre cualquier lección', async () => {
     const user = userEvent.setup()
-    renderAt('/leccion/30')
+    await renderAt('/leccion/30')
     expect(screen.getByRole('heading', { name: /bloqueada/ })).toBeInTheDocument()
     await user.click(screen.getByRole('switch', { name: 'Sin bloqueos' }))
     expect(
@@ -85,7 +87,7 @@ describe('esqueleto de la aplicación', () => {
 
   it('el modo presentador muestra las notas y permite avanzar pasos con el teclado', async () => {
     const user = userEvent.setup()
-    renderAt('/leccion/1')
+    await renderAt('/leccion/1')
     expect(screen.queryByRole('complementary', { name: 'Notas del presentador' })).toBeNull()
 
     await user.click(screen.getByRole('switch', { name: 'Presentador' }))
@@ -97,13 +99,60 @@ describe('esqueleto de la aplicación', () => {
       'true',
     )
 
-    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
     await user.keyboard('{ArrowRight}')
-    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+    expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
   })
 
-  it('una lección inexistente muestra un mensaje amable', () => {
-    renderAt('/leccion/99')
+  it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
+    const user = userEvent.setup()
+    await renderAt('/leccion/1')
+    const terminal = screen.getByRole('textbox', { name: '~ $' })
+    for (const cmd of [
+      'npm create vite@latest mi-web -- --template vanilla',
+      'cd mi-web',
+      'npm install',
+      'npm run dev',
+    ]) {
+      await user.type(terminal, `${cmd}{Enter}`)
+    }
+    // El árbol muestra los archivos nuevos y la vista previa el servidor de desarrollo
+    expect(screen.getByRole('treeitem', { name: /index\.html/ })).toHaveTextContent('nuevo')
+    expect(screen.getByTitle('Vista previa del proyecto')).toBeInTheDocument()
+    expect(screen.getByText('http://localhost:5173/')).toBeInTheDocument()
+
+    for (let i = 0; i < 4; i++)
+      await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }))
+    expect(screen.getByText(/¡Correcto! A la primera/)).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('radio', { name: 'La carpeta node_modules/ y package-lock.json' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+    await user.click(screen.getByRole('button', { name: 'Siguiente pregunta →' }))
+    await user.click(screen.getByRole('radio', { name: 'El color cambia sin recargar la página' }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+
+    expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([1])
+    expect(useProgressStore.getState().metrics['1']?.attempts).toBe(3)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 2/ })).toBeInTheDocument()
+  })
+
+  it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
+    const user = userEvent.setup()
+    await renderAt('/leccion/1')
+    for (let i = 0; i < 4; i++)
+      await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
+    expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
+    expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
+    expect(useProgressStore.getState().metrics['1']?.hintsUsed).toBe(3)
+  })
+
+  it('una lección inexistente muestra un mensaje amable', async () => {
+    await renderAt('/leccion/99')
     expect(screen.getByRole('heading', { name: 'Esa lección no existe' })).toBeInTheDocument()
   })
 })
