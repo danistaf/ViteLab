@@ -9,6 +9,7 @@
  */
 import { IMAGE_JS_BUILDS } from '../../content/imageJsBuilds'
 import { JS_BUILDS } from '../../content/jsBuilds'
+import { PAGES_JS_BUILDS } from '../../content/pagesJsBuilds'
 import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
 import { lazyModules, resolveSpecifier, type ModuleGraph } from '../simulator/graph'
@@ -36,12 +37,14 @@ export function devEnvPrelude(base: string): string {
 }
 
 export interface JsChunk {
-  /** index para la entrada; el nombre del archivo para los fragmentos dinámicos */
+  /** Nombre del archivo: el de la entrada (index…), el del módulo compartido o el del import() */
   name: string
   modules: string[]
   /** Contenido; __CHUNK_nombre__ marca el archivo con hash de otro fragmento */
   content: string
-  dynamic: boolean
+  kind: 'entry' | 'shared' | 'dynamic'
+  /** Solo en las entradas: la página HTML que lo carga */
+  page?: string
 }
 
 export interface JsBundle {
@@ -96,7 +99,7 @@ export function jsFingerprint(code: string): string {
   )
 }
 
-const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS]
+const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS, ...PAGES_JS_BUILDS]
 
 const capturedKeys = new Map<number, string>()
 function captureKey(i: number): string {
@@ -122,15 +125,44 @@ export const MODULEPRELOAD_POLYFILL = `${CAPTURED_ENTRY.slice(0, CAPTURED_ENTRY.
 
 const chunkName = (path: string) => basename(path).replace(/\.[^.]+$/, '')
 
-/** Agrupa el JS del proyecto en fragmentos. null si index.html no carga JS. */
+export interface BundleEntry {
+  /** Nombre del fragmento de entrada (index, servicios…) */
+  name: string
+  /** Página HTML */
+  page: string
+  graph: ModuleGraph
+}
+
+/**
+ * Agrupa el JS del proyecto en fragmentos, como Rolldown:
+ * - un fragmento de entrada por página;
+ * - con varias páginas, lo que comparten (y el polyfill de modulepreload) va en un fragmento
+ *   común, con el nombre del primer módulo compartido;
+ * - cada módulo que solo se carga con import() va en un fragmento aparte.
+ * null si ninguna página carga JS.
+ */
 export function bundleJs(
   vfs: ProjectSnapshot,
-  graph: ModuleGraph,
+  entries: BundleEntry[],
   base: string,
   rewrite: (code: string, from: string) => string = (c) => c,
 ): JsBundle | null {
-  const lazy = lazyModules(graph)
-  const js = graph.order.filter((p) => graph.nodes[p]?.kind === 'js')
+  const lazy = new Set<string>()
+  const lazySets = entries.map((e) => lazyModules(e.graph, e.page))
+  const nodes: ModuleGraph['nodes'] = {}
+  const order: string[] = []
+  for (const e of entries) {
+    for (const p of e.graph.order) {
+      if (!nodes[p]) {
+        nodes[p] = e.graph.nodes[p]!
+        order.push(p)
+      }
+    }
+  }
+  // Un módulo es «lazy» si ninguna página lo carga al abrirse
+  for (const p of order)
+    if (lazySets.every((s, i) => s.has(p) || !entries[i]!.graph.nodes[p])) lazy.add(p)
+  const js = order.filter((p) => nodes[p]?.kind === 'js')
   if (js.length === 0) return null
 
   // Dependencias primero, como Rolldown
@@ -140,44 +172,62 @@ export function bundleJs(
     const visit = (p: string) => {
       if (seen.has(p) || !allowed(p)) return
       seen.add(p)
-      const n = graph.nodes[p]
+      const n = nodes[p]
       for (const i of n?.imports ?? []) if (!n!.dynamicImports.includes(i)) visit(i)
       if (n?.kind === 'js') out.push(p)
     }
     roots.forEach(visit)
     return out
   }
-  const entryRoots = graph.nodes['index.html']?.imports ?? []
-  const chunks: JsChunk[] = [
-    {
-      name: 'index',
-      modules: ordered(entryRoots, (p) => !lazy.has(p)),
+  const pageModules = entries.map((e) =>
+    ordered(e.graph.nodes[e.page]?.imports ?? [], (p) => !lazy.has(p)),
+  )
+  const shared = new Set(
+    js.filter((p) => pageModules.filter((mods) => mods.includes(p)).length > 1),
+  )
+  const chunks: JsChunk[] = entries
+    .map((e, i) => ({
+      name: e.name,
+      page: e.page,
+      modules: pageModules[i]!.filter((p) => !shared.has(p)),
       content: '',
-      dynamic: false,
-    },
-  ]
+      kind: 'entry' as const,
+    }))
+    .filter((_, i) => pageModules[i]!.length > 0)
+  const sharedModules = [...new Set(pageModules.flat().filter((p) => shared.has(p)))]
+  // Con varias páginas con JS, el polyfill de modulepreload también es compartido
+  const multi = chunks.length > 1
+  if (multi) {
+    chunks.push({
+      name: sharedModules[0] ? chunkName(sharedModules[0]) : 'modulepreload-polyfill',
+      modules: sharedModules,
+      content: '',
+      kind: 'shared',
+    })
+  }
   const dynamicRoots = js.filter(
-    (p) => lazy.has(p) && js.some((q) => graph.nodes[q]!.dynamicImports.includes(p)),
+    (p) => lazy.has(p) && js.some((q) => nodes[q]!.dynamicImports.includes(p)),
   )
   for (const root of dynamicRoots) {
     chunks.push({
       name: chunkName(root),
       modules: ordered([root], (p) => lazy.has(p)),
       content: '',
-      dynamic: true,
+      kind: 'dynamic',
     })
   }
 
   // ¿Coincide con un build real capturado?
   const sources = Object.fromEntries(js.map((p) => [p, readText(vfs, p) ?? '']))
   const key = sourcesKey(sources)
-  const hasDynamic = chunks.length > 1
+  const hasDynamic = dynamicRoots.length > 0
   const captured = CAPTURES.find(
     (b, i) =>
       captureKey(i) === key &&
       (!hasDynamic || b.base === base) &&
       b.chunks.length === chunks.length &&
-      b.chunks.every((c, j) => c.name === chunks[j]!.name),
+      // El nombre de una entrada (index, main…) no cambia su contenido: nadie la importa
+      b.chunks.every((c, j) => c.name === chunks[j]!.name || chunks[j]!.kind === 'entry'),
   )
   if (captured) {
     captured.chunks.forEach((c, j) => (chunks[j]!.content = c.content))
@@ -185,6 +235,7 @@ export function bundleJs(
   }
 
   const env = viteEnv('production', base)
+  const sharedChunk = chunks.find((c) => c.kind === 'shared')
   const approximate = (path: string) => {
     let code = rewrite(readText(vfs, path) ?? '', path)
     code = code
@@ -215,7 +266,9 @@ export function bundleJs(
   }
   for (const chunk of chunks) {
     const body = chunk.modules.map(approximate).filter(Boolean).join('\n')
-    chunk.content = chunk.dynamic ? body : `${MODULEPRELOAD_POLYFILL}${body}`
+    if (chunk.kind === 'dynamic') chunk.content = body
+    else if (chunk.kind === 'shared' || !multi) chunk.content = `${MODULEPRELOAD_POLYFILL}${body}`
+    else chunk.content = `import"./__CHUNK_${sharedChunk!.name}__";${body}`
   }
   return { chunks, approximate: true }
 }

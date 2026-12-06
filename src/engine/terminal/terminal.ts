@@ -86,6 +86,7 @@ export const KNOWN_COMMANDS = [
   'npm install',
   'npm install -D autoprefixer',
   'npm install -D sass-embedded',
+  'npm install -D vite-plugin-html-inject',
   'npm run dev',
   'npm run build',
   'npm run preview',

@@ -113,6 +113,14 @@ export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
     dirs: ['@rollup', '@types', 'estree-walker', 'imagetools-core', 'vite-imagetools'],
     requires: ['sharp'],
   },
+  /** Fase 12: no tiene dependencias (capturado el 6 dic 2026 sobre el proyecto de la fase 8) */
+  'vite-plugin-html-inject': {
+    version: '^1.2.0',
+    added: 1,
+    funding: 0,
+    seconds: 2,
+    dirs: ['vite-plugin-html-inject'],
+  },
   /** Ya viene con Vite: instalarlo solo lo anota en package.json */
   postcss: { version: '^8.5.34', added: 0, funding: 0, seconds: 1, dirs: [] },
 }

@@ -754,3 +754,54 @@
 .barWide .barValue {
   white-space: nowrap;
 }
+
+/* Fase 12: páginas e includes */
+.dupGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.dupGrid > section {
+  min-width: 0;
+}
+
+.codeLine {
+  display: block;
+}
+
+.urlTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.urlTable th,
+.urlTable td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.urlTable td[data-ok='false'] {
+  color: var(--danger);
+}
+
+.navMock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: #c2410c;
+  color: #fff;
+  font-size: var(--text-sm);
+}
+
+.navMock [data-current='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

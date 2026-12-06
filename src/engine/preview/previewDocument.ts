@@ -13,11 +13,16 @@ import { devEnvPrelude, viteEnv } from '../js/bundle'
 import { distSite } from '../simulator/build'
 import { buildModuleGraph, resolveSpecifier } from '../simulator/graph'
 import { configBase } from '../terminal/terminal'
+import { htmlPages, renderHtml, servedPage } from '../html/pages'
 
 export interface PreviewDocument {
   html: string
   /** Avisos para mostrar junto a la vista previa */
   notes: string[]
+  /** Página que entrega el servidor (index.html, servicios.html…) */
+  page: string
+  /** La ruta pedida no existe y el servidor responde con index.html */
+  fallback: boolean
 }
 
 export function placeholderImage(path: string, entry: FileEntry | undefined): string {
@@ -51,34 +56,81 @@ function locate(vfs: ProjectSnapshot, from: string, spec: string): string | null
 
 const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i
 
+/** Qué página entrega el servidor para una ruta de la URL (con la base, p. ej. /mi-web/servicios.html) */
+export function resolvePreviewPage(
+  vfs: ProjectSnapshot,
+  mode: 'dev' | 'preview',
+  pathname: string,
+): { page: string; fallback: boolean; outsideBase: boolean } {
+  const base = configBase(vfs)
+  const prefix = base === './' ? '/' : base
+  const outsideBase = !`${pathname}/`.startsWith(prefix)
+  const route = outsideBase ? '' : pathname.slice(prefix.length)
+  const pages = new Set(htmlPages(vfs))
+  const exists = (p: string) =>
+    mode === 'dev' ? pages.has(p) : isFile(vfs, `dist/${p}`) && p.endsWith('.html')
+  const served = servedPage(exists, route)
+  return { page: served.path, fallback: served.fallback && route !== '', outsideBase }
+}
+
 /**
- * @param mode dev: renderiza el código fuente. preview: usa dist/index.html y el CSS de dist/
+ * @param mode dev: renderiza el código fuente. preview: usa el HTML y el CSS de dist/
  *   (el JS de dist/ es una simulación, así que se ejecutan los módulos de origen).
+ * @param pathname ruta pedida, con la base (por defecto, la página principal)
  */
-export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): PreviewDocument {
+export function previewDocument(
+  vfs: ProjectSnapshot,
+  mode: 'dev' | 'preview',
+  pathname?: string,
+): PreviewDocument {
   const notes: string[] = []
-  const htmlPath = mode === 'preview' ? 'dist/index.html' : 'index.html'
-  const source = readText(vfs, htmlPath)
-  if (source === undefined) {
+  const base = configBase(vfs)
+  const resolved = resolvePreviewPage(vfs, mode, pathname ?? (base === './' ? '/' : base))
+  const page = resolved.page
+  const fallback = resolved.fallback
+  const htmlPath = mode === 'preview' ? `dist/${page}` : page
+  const rendered =
+    mode === 'dev' ? renderHtml(vfs, page) : { html: readText(vfs, htmlPath) ?? '', partials: [] }
+  if (!isFile(vfs, htmlPath)) {
     return {
       html: '',
-      notes: [mode === 'preview' ? 'No hay dist/index.html.' : 'No hay index.html.'],
+      notes: [mode === 'preview' ? `No hay ${htmlPath}.` : `No hay ${htmlPath}.`],
+      page,
+      fallback,
     }
+  }
+  if ('error' in rendered && rendered.error) {
+    // Como Vite: error 500 con la capa de error encima de la página
+    return {
+      html: errorOverlay('vite-plugin-html-inject', rendered.error),
+      notes: [`500 · ${rendered.error}`],
+      page,
+      fallback,
+    }
+  }
+  const source = rendered.html
+  if (resolved.outsideBase && pathname) {
+    notes.push(`${pathname} está fuera de la base ${base}: el servidor no lo encuentra.`)
+  } else if (fallback) {
+    notes.push(
+      mode === 'dev'
+        ? `${pathname} no existe en el proyecto: el servidor de desarrollo responde con index.html.`
+        : `${pathname} no está en dist/: vite preview responde con index.html. En GitHub Pages sería un error 404.`,
+    )
   }
 
   // Para preview, dist/ actúa como raíz (con public/ ya copiado dentro), bajo la base si la hay
-  const { site, entry } = servedSite(vfs, mode)
+  const { site, entry } = servedSite(vfs, mode, page)
   const graph = buildModuleGraph(site, entry)
-  const devGraph = mode === 'preview' ? buildModuleGraph(vfs) : graph
+  const devGraph = mode === 'preview' ? buildModuleGraph(vfs, page) : graph
 
   const imageUrl = (from: string, spec: string): string | null => {
     const found = locate(site, from, spec)
     return found && IMAGE.test(found) ? placeholderImage(found, site[found]) : null
   }
 
-  const css = previewCss(vfs, mode)
+  const css = previewCss(vfs, mode, page)
 
-  const base = configBase(vfs)
   const envPrelude =
     mode === 'dev'
       ? devEnvPrelude(base)
@@ -133,7 +185,7 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
   }
 
   // Scripts de entrada: en preview, los de dist/ se sustituyen por los módulos de origen
-  const entryScripts = devGraph.nodes['index.html']?.imports.filter((p) => /\.m?js$/.test(p)) ?? []
+  const entryScripts = devGraph.nodes[page]?.imports.filter((p) => /\.m?js$/.test(p)) ?? []
   const scripts = entryScripts
     .map((p) => `<script type="module" src="${toModuleUrl(p, new Set())}"></script>`)
     .join('\n')
@@ -149,7 +201,7 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
       },
     )
 
-  const head = `<style id="${CSS_STYLE_ID}">${css}</style><script>${HMR_LISTENER};${HASH_LINKS}</script>`
+  const head = `<style id="${CSS_STYLE_ID}">${css}</style><script>${HMR_LISTENER};${HASH_LINKS};${PAGE_LINKS}</script>`
   html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${head}</head>`) : head + html
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${scripts}</body>`) : html + scripts
 
@@ -167,11 +219,16 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
       .join(', ')
     notes.push(`404 · El servidor no encuentra: ${list}`)
   }
-  return { html, notes }
+  return { html, notes, page, fallback }
+}
+
+function errorOverlay(plugin: string, message: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Error</title><style>body{margin:0;background:rgba(0,0,0,.66);font-family:ui-monospace,monospace;color:#d8d8d8}.w{margin:2rem auto;max-width:56rem;padding:1.5rem 2rem;background:#181818;border-top:8px solid #ff5555;border-radius:6px}.m{color:#ff5555;font-weight:600;white-space:pre-wrap}.p{color:#cfa4ff}</style></head><body><div class="w"><p class="p">[plugin:${escapeXml(plugin)}]</p><p class="m">${escapeXml(message)}</p><p>Internal Server Error (500)</p></div></body></html>`
 }
 
 export const CSS_STYLE_ID = '__vite_explorer_css'
 export const CSS_MESSAGE = 'vite-explorer:css'
+export const NAVIGATE_MESSAGE = 'vite-explorer:navigate'
 
 /** Escucha las actualizaciones de CSS (HMR simulado) sin recargar la página. */
 const HMR_LISTENER = `addEventListener('message',function(e){if(e.data&&e.data.type==='${CSS_MESSAGE}'){var s=document.getElementById('${CSS_STYLE_ID}');if(s)s.textContent=e.data.css}})`
@@ -182,9 +239,19 @@ const HMR_LISTENER = `addEventListener('message',function(e){if(e.data&&e.data.t
  */
 const HASH_LINKS = `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView()})`
 
-/** CSS alcanzable desde index.html, en orden, con sus url() resueltas. */
-export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): string {
-  const { site: root, entry } = servedSite(vfs, mode)
+/**
+ * Un enlace a otra página del sitio navegaría el iframe fuera de la vista previa: se avisa a
+ * la aplicación, que pide la página nueva al servidor simulado.
+ */
+const PAGE_LINKS = `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#'||/^([a-z]+:|\\/\\/)/i.test(h))return;e.preventDefault();parent.postMessage({type:'${NAVIGATE_MESSAGE}',href:h},'*')})`
+
+/** CSS alcanzable desde la página, en orden, con sus url() resueltas. */
+export function previewCss(
+  vfs: ProjectSnapshot,
+  mode: 'dev' | 'preview',
+  page = 'index.html',
+): string {
+  const { site: root, entry } = servedSite(vfs, mode, page)
   const graph = buildModuleGraph(root, entry)
   return graph.order
     .filter((p) => graph.nodes[p]?.kind === 'css')
@@ -204,9 +271,10 @@ export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): strin
 function servedSite(
   vfs: ProjectSnapshot,
   mode: 'dev' | 'preview',
+  page: string,
 ): { site: ProjectSnapshot; entry: string } {
-  if (mode === 'dev') return { site: vfs, entry: 'index.html' }
+  if (mode === 'dev') return { site: vfs, entry: page }
   const base = configBase(vfs)
   const prefix = base === '/' || base === './' ? '' : base.replace(/^\/|\/$/g, '') + '/'
-  return { site: distSite(vfs, base), entry: `${prefix}index.html` }
+  return { site: distSite(vfs, base), entry: `${prefix}${page}` }
 }

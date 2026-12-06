@@ -277,6 +277,8 @@ const HANDLER_ORDER: [string, RegExp][] = [
   ['margin', /^margin(-|$)/],
   ['padding', /^padding(-|$)/],
   ['font', /^font(-|$)|^line-height$/],
+  ['text', /^text-decoration(-|$)|^text-emphasis(-|$)/],
+  ['list', /^list-style(-|$)/],
   ['transition', /^transition(-|$)/],
   ['animation', /^animation(-|$)/],
   ['display', /^display$/],
@@ -327,10 +329,14 @@ export function minifyValue(value: string): string {
 }
 
 function minifySelector(sel: string): string {
-  return sel
-    .replace(/\s*([>+~,])\s*/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return (
+    sel
+      .replace(/\s*([>+~,])\s*/g, '$1')
+      .replace(/\s+/g, ' ')
+      // [atributo="valor"] pierde las comillas si el valor es un identificador válido
+      .replace(/(\[[\w-]+[~|^$*]?=)(["'])(-?[a-zA-Z_][\w-]*)\2(\s*[is])?\]/g, '$1$3$4]')
+      .trim()
+  )
 }
 
 function minifyParams(name: string, params: string, rules: PrefixRules): string {

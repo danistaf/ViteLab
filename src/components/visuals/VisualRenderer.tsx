@@ -20,6 +20,14 @@ import {
 } from './CssVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
+import {
+  ComponentArgs,
+  FriendlyUrls,
+  HtmlIncludes,
+  NavCurrent,
+  PageDuplication,
+  PagesBuild,
+} from './PageVisuals'
 import { PathResolver } from './PathResolver'
 import { ScaffoldTree } from './ScaffoldTree'
 import { ServerCompare } from './ServerCompare'
@@ -61,6 +69,12 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'image-optimizer': ImageOptimizer,
   'format-compare': FormatCompare,
   'srcset-picker': SrcsetPicker,
+  'page-duplication': PageDuplication,
+  'html-includes': HtmlIncludes,
+  'component-args': ComponentArgs,
+  'pages-build': PagesBuild,
+  'friendly-urls': FriendlyUrls,
+  'nav-current': NavCurrent,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

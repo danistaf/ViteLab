@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CSS_MESSAGE, previewCss, previewDocument } from '../engine/preview/previewDocument'
+import {
+  CSS_MESSAGE,
+  NAVIGATE_MESSAGE,
+  previewCss,
+  previewDocument,
+} from '../engine/preview/previewDocument'
+import { configBase } from '../engine/terminal/terminal'
 import { useProjectStore } from '../store/project'
 import styles from './PreviewFrame.module.css'
 
@@ -15,6 +21,7 @@ const HMR_TEXT = {
  * Sin servidor en marcha no muestra nada, como un navegador real.
  * Un cambio de CSS con el servidor de desarrollo se aplica sin recargar (HMR);
  * cualquier otro cambio recarga la página y se pierde lo escrito en ella.
+ * Los enlaces a otras páginas (servicios.html…) piden la página nueva al servidor simulado.
  */
 export function PreviewFrame() {
   const vfs = useProjectStore((s) => s.vfs)
@@ -37,8 +44,31 @@ export function PreviewFrame() {
   }
 
   const mode = server?.kind === 'preview' ? 'preview' : 'dev'
-  const doc = useMemo(() => (server ? previewDocument(docVfs, mode) : null), [docVfs, server, mode])
-  const css = useMemo(() => (server ? previewCss(vfs, mode) : ''), [vfs, server, mode])
+  const base = configBase(vfs)
+  const home = base === './' ? '/' : base
+  // Ruta pedida (con la base) e historial para el botón «atrás»; vuelve al inicio con cada servidor
+  const [nav, setNav] = useState({ server, home, history: [home] })
+  if (nav.server !== server || nav.home !== home) setNav({ server, home, history: [home] })
+  const pathname = nav.history.at(-1) ?? home
+
+  const doc = useMemo(
+    () => (server ? previewDocument(docVfs, mode, pathname) : null),
+    [docVfs, server, mode, pathname],
+  )
+  const page = doc?.page ?? 'index.html'
+  const css = useMemo(() => (server ? previewCss(vfs, mode, page) : ''), [vfs, server, mode, page])
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow) return
+      const data = e.data as { type?: string; href?: string }
+      if (data?.type !== NAVIGATE_MESSAGE || typeof data.href !== 'string') return
+      const url = new URL(data.href, `http://localhost${pathname}`)
+      setNav((n) => ({ ...n, history: [...n.history, url.pathname] }))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [pathname])
 
   useEffect(() => {
     frame.current?.contentWindow?.postMessage({ type: CSS_MESSAGE, css }, '*')
@@ -47,9 +77,20 @@ export function PreviewFrame() {
   return (
     <div className={styles.preview}>
       <div className={styles.urlbar}>
-        <span aria-hidden="true">🌐</span>
-        <span className={styles.url}>
-          {server ? `http://localhost:${server.port}/` : 'sin servidor'}
+        {server && nav.history.length > 1 ? (
+          <button
+            type="button"
+            className={styles.back}
+            aria-label="Volver a la página anterior"
+            onClick={() => setNav((n) => ({ ...n, history: n.history.slice(0, -1) }))}
+          >
+            ←
+          </button>
+        ) : (
+          <span aria-hidden="true">🌐</span>
+        )}
+        <span className={styles.url} aria-label="Dirección de la página">
+          {server ? `http://localhost:${server.port}${pathname}` : 'sin servidor'}
         </span>
         {server && (
           <span className={styles.mode}>

@@ -6,6 +6,7 @@ import type { HmrUpdate, ProjectSnapshot, SimEvent } from '../types'
 import { normalizePath, readText } from '../vfs/vfs'
 import { distSite, normalizeBase, simulateBuild, type BuildOptions } from './build'
 import { buildModuleGraph, lazyModules } from './graph'
+import { htmlPages, includedPartials } from '../html/pages'
 
 export type SimMode = 'dev' | 'build' | 'preview'
 
@@ -27,13 +28,18 @@ export function devRequests(vfs: ProjectSnapshot): SimEvent[] {
  * - CSS importado: actualización en caliente sin recargar (se conserva el estado de la página).
  * - JS que acepta HMR (import.meta.hot.accept) o que tiene un importador que lo acepta: módulo nuevo sin recargar.
  * - Otro JS o index.html: recarga completa de la página.
+ * - Archivo incluido con <load /> (vite-plugin-html-inject) u otra página HTML: recarga completa.
  * - Archivo que la página no usa: nada.
  */
 export function hmrUpdate(vfs: ProjectSnapshot, changedPath: string): HmrUpdate {
   const path = normalizePath(changedPath)
   const graph = buildModuleGraph(vfs)
   const node = graph.nodes[path]
-  if (!node) return graph.publicRefs.includes(path) ? 'full-reload' : 'none'
+  if (!node) {
+    if (graph.publicRefs.includes(path)) return 'full-reload'
+    if (path.endsWith('.html') && htmlPages(vfs).includes(path)) return 'full-reload'
+    return includedPartials(vfs).includes(path) ? 'full-reload' : 'none'
+  }
   if (node.kind === 'html') return 'full-reload'
   if (node.kind === 'css') return 'css'
   if (node.kind === 'asset') return 'full-reload'

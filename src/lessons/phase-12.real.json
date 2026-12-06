@@ -1,0 +1,144 @@
+{
+ "s40": {
+  "sizes": [
+   "✓ 10 modules transformed.",
+   "dist/index.html                     0.92 kB │ gzip: 0.49 kB",
+   "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+   "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+   "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/index-COVedwAi.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-COVedwAi.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/index-89ELDqso.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n      <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n      <h1>Mi web</h1>\n      <p>Aprendiendo Vite paso a paso</p>\n      <nav class=\"menu\" aria-label=\"Principal\">\n        <a href=\"./\">Inicio</a>\n        <a href=\"servicios.html\">Servicios</a>\n        <a href=\"#contacto\">Contacto</a>\n      </nav>\n    </header>\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}\n"
+ },
+ "s41": {
+  "sizes": [
+   "✓ 10 modules transformed.",
+   "dist/index.html                     0.89 kB │ gzip: 0.49 kB",
+   "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+   "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+   "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/index-COVedwAi.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-COVedwAi.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/index-89ELDqso.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}\n"
+ },
+ "s42": {
+  "sizes": [
+   "✓ 10 modules transformed.",
+   "dist/index.html                     0.89 kB │ gzip: 0.49 kB",
+   "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+   "dist/assets/index-D4urTGEn.css      1.17 kB │ gzip: 0.53 kB",
+   "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/index-DFSskgh3.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-DFSskgh3.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/index-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}.servicios{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none;display:grid}.servicio{background:#fff;border-radius:.5rem;padding:1rem;box-shadow:0 1px 3px #0000001a}.servicio h3{color:var(--color-acento);margin:0 0 .5rem}.servicio p{margin:0}\n"
+ },
+ "s43": {
+  "sizes": [
+   "✓ 12 modules transformed.",
+   "dist/index.html                       0.98 kB │ gzip: 0.52 kB",
+   "dist/servicios.html                   1.34 kB │ gzip: 0.65 kB",
+   "dist/assets/logo-CnbgvyuK.png         2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp     2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp     7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp    54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg     75.95 kB",
+   "dist/assets/utilidades-D4urTGEn.css   1.17 kB │ gzip: 0.53 kB",
+   "dist/assets/servicios-CKuxKPzR.js     0.10 kB │ gzip: 0.12 kB",
+   "dist/assets/contacto-BntJDynd.js      0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/utilidades-DKQIxQJk.js    0.76 kB │ gzip: 0.43 kB",
+   "dist/assets/index-BgRA_Xv2.js         2.60 kB │ gzip: 1.34 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-BgRA_Xv2.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n",
+   "servicios.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Servicios · Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/servicios-CKuxKPzR.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main>\n      <h2>Servicios</h2>\n      <ul class=\"servicios\">\n        <li class=\"servicio\">\n  <h3>Diseño web</h3>\n  <p>Páginas claras y rápidas.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Formación</h3>\n  <p>Cursos prácticos de Vite.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Publicación</h3>\n  <p>Tu web en GitHub Pages.</p>\n</li>\n\n      </ul>\n    </main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}.servicios{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none;display:grid}.servicio{background:#fff;border-radius:.5rem;padding:1rem;box-shadow:0 1px 3px #0000001a}.servicio h3{color:var(--color-acento);margin:0 0 .5rem}.servicio p{margin:0}\n"
+ },
+ "s43obj": {
+  "sizes": [
+   "✓ 12 modules transformed.",
+   "dist/index.html                       0.98 kB │ gzip: 0.52 kB",
+   "dist/servicios.html                   1.34 kB │ gzip: 0.65 kB",
+   "dist/assets/logo-CnbgvyuK.png         2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp     2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp     7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp    54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg     75.95 kB",
+   "dist/assets/utilidades-D4urTGEn.css   1.17 kB │ gzip: 0.53 kB",
+   "dist/assets/servicios-CKuxKPzR.js     0.10 kB │ gzip: 0.12 kB",
+   "dist/assets/contacto-BntJDynd.js      0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/utilidades-DKQIxQJk.js    0.76 kB │ gzip: 0.43 kB",
+   "dist/assets/main-BgRA_Xv2.js          2.60 kB │ gzip: 1.34 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/main-BgRA_Xv2.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n",
+   "servicios.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Servicios · Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/servicios-CKuxKPzR.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\">Inicio</a>\n    <a href=\"servicios.html\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main>\n      <h2>Servicios</h2>\n      <ul class=\"servicios\">\n        <li class=\"servicio\">\n  <h3>Diseño web</h3>\n  <p>Páginas claras y rápidas.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Formación</h3>\n  <p>Cursos prácticos de Vite.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Publicación</h3>\n  <p>Tu web en GitHub Pages.</p>\n</li>\n\n      </ul>\n    </main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}.servicios{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none;display:grid}.servicio{background:#fff;border-radius:.5rem;padding:1rem;box-shadow:0 1px 3px #0000001a}.servicio h3{color:var(--color-acento);margin:0 0 .5rem}.servicio p{margin:0}\n"
+ },
+ "s44": {
+  "sizes": [
+   "✓ 12 modules transformed.",
+   "dist/index.html                       0.99 kB │ gzip: 0.51 kB",
+   "dist/servicios/index.html             1.35 kB │ gzip: 0.64 kB",
+   "dist/assets/logo-CnbgvyuK.png         2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp     2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp     7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp    54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg     75.95 kB",
+   "dist/assets/utilidades-D4urTGEn.css   1.17 kB │ gzip: 0.53 kB",
+   "dist/assets/index-CKuxKPzR.js         0.10 kB │ gzip: 0.12 kB",
+   "dist/assets/contacto-BntJDynd.js      0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/utilidades-DKQIxQJk.js    0.76 kB │ gzip: 0.43 kB",
+   "dist/assets/index-BgRA_Xv2.js         2.60 kB │ gzip: 1.34 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-BgRA_Xv2.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"/mi-web/\">Inicio</a>\n    <a href=\"/mi-web/servicios/\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n",
+   "servicios/index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Servicios · Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-CKuxKPzR.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-DKQIxQJk.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-D4urTGEn.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"/mi-web/\">Inicio</a>\n    <a href=\"/mi-web/servicios/\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main>\n      <h2>Servicios</h2>\n      <ul class=\"servicios\">\n        <li class=\"servicio\">\n  <h3>Diseño web</h3>\n  <p>Páginas claras y rápidas.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Formación</h3>\n  <p>Cursos prácticos de Vite.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Publicación</h3>\n  <p>Tu web en GitHub Pages.</p>\n</li>\n\n      </ul>\n    </main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}.servicios{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none;display:grid}.servicio{background:#fff;border-radius:.5rem;padding:1rem;box-shadow:0 1px 3px #0000001a}.servicio h3{color:var(--color-acento);margin:0 0 .5rem}.servicio p{margin:0}\n"
+ },
+ "s45": {
+  "sizes": [
+   "✓ 12 modules transformed.",
+   "dist/index.html                       1.02 kB │ gzip: 0.53 kB",
+   "dist/servicios.html                   1.39 kB │ gzip: 0.66 kB",
+   "dist/assets/logo-CnbgvyuK.png         2.13 kB",
+   "dist/assets/portada-BcBq6zAy.webp     2.88 kB",
+   "dist/assets/portada-DInWpv4J.webp     7.09 kB",
+   "dist/assets/portada-BiMl5oQV.webp    54.69 kB",
+   "dist/assets/portada-CV8ugIAY.jpg     75.95 kB",
+   "dist/assets/utilidades-Dxkdcokh.css   1.25 kB │ gzip: 0.57 kB",
+   "dist/assets/servicios-CZIicWAS.js     0.10 kB │ gzip: 0.12 kB",
+   "dist/assets/contacto-BntJDynd.js      0.23 kB │ gzip: 0.18 kB",
+   "dist/assets/utilidades-zSP1kz61.js    0.76 kB │ gzip: 0.43 kB",
+   "dist/assets/index-CRTEiEGW.js         2.60 kB │ gzip: 1.34 kB"
+  ],
+  "html": {
+   "index.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/index-CRTEiEGW.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-zSP1kz61.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-Dxkdcokh.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\" aria-current=\"page\">Inicio</a>\n    <a href=\"servicios.html\" aria-current=\"false\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main id=\"app\"></main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n",
+   "servicios.html": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/mi-web/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Servicios · Mi web</title>\n    <script type=\"module\" crossorigin src=\"/mi-web/assets/servicios-CZIicWAS.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/mi-web/assets/utilidades-zSP1kz61.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/mi-web/assets/utilidades-Dxkdcokh.css\">\n  </head>\n  <body>\n    <header class=\"cabecera\">\n  <img class=\"logo\" src=\"/mi-web/assets/logo-CnbgvyuK.png\" alt=\"Logo de Mi web\" width=\"64\" height=\"64\" />\n  <h1>Mi web</h1>\n  <p>Aprendiendo Vite paso a paso</p>\n  <nav class=\"menu\" aria-label=\"Principal\">\n    <a href=\"./\" aria-current=\"false\">Inicio</a>\n    <a href=\"servicios.html\" aria-current=\"page\">Servicios</a>\n    <a href=\"#contacto\">Contacto</a>\n  </nav>\n</header>\n\n    <main>\n      <h2>Servicios</h2>\n      <ul class=\"servicios\">\n        <li class=\"servicio\">\n  <h3>Diseño web</h3>\n  <p>Páginas claras y rápidas.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Formación</h3>\n  <p>Cursos prácticos de Vite.</p>\n</li>\n\n        <li class=\"servicio\">\n  <h3>Publicación</h3>\n  <p>Tu web en GitHub Pages.</p>\n</li>\n\n      </ul>\n    </main>\n    <footer class=\"pie\">Hecho con Vite</footer>\n\n  </body>\n</html>\n"
+  },
+  "css": ":root{--color-texto:#1d1b3a;--color-acento:#c2410c;--fondo:#f7f6fb}*{box-sizing:border-box}body{color:var(--color-texto);background:var(--fondo);margin:0;font-family:system-ui,sans-serif;line-height:1.5}.cabecera{color:#fff;background:var(--color-acento);padding:2rem 1.5rem}.cabecera h1{margin:0}.logo{margin-bottom:.5rem;display:block}main{max-width:48rem;margin:0 auto;padding:1.5rem}.pie{text-align:center;color:#fff;background:var(--color-texto);padding:1rem}.menu{background:var(--color-texto);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-user-select:none;user-select:none;border-radius:.5rem;gap:1rem;margin-top:1rem;padding:.5rem 1rem;display:flex}@supports ((-webkit-backdrop-filter:blur(8px)) or (backdrop-filter:blur(8px))){.menu{background:#ffffff26}}.menu a{color:#fff;text-decoration:none}.portada{border-radius:.5rem;width:100%;height:auto;display:block}.servicios{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none;display:grid}.servicio{background:#fff;border-radius:.5rem;padding:1rem;box-shadow:0 1px 3px #0000001a}.servicio h3{color:var(--color-acento);margin:0 0 .5rem}.servicio p{margin:0}.menu a[aria-current=page]{text-underline-offset:.25em;text-decoration:underline}\n"
+ }
+}

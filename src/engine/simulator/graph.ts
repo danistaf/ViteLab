@@ -2,6 +2,7 @@
  * Grafo de módulos: qué archivos alcanza el navegador (o el build) desde index.html
  * siguiendo <script type="module">, <link rel="stylesheet">, import y url() de CSS.
  */
+import { renderHtml } from '../html/pages'
 import type { ProjectSnapshot } from '../types'
 import { dirname, exists, extension, isFile, normalizePath, readText } from '../vfs/vfs'
 
@@ -140,7 +141,8 @@ export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): Mo
   while (queue.length > 0) {
     const from = queue.shift()!
     const node = graph.nodes[from]!
-    const text = readText(vfs, from)
+    // El HTML, como lo recibe el navegador: con los includes ya sustituidos
+    const text = node.kind === 'html' ? renderHtml(vfs, from).html : readText(vfs, from)
     if (text === undefined) continue
     const specs =
       node.kind === 'html'

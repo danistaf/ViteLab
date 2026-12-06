@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 6 dic 2026 (Hito 4, fase 8)
+Última actualización: 6 dic 2026 (Hito 5, fase 12)
 
 ## Hitos
 
@@ -11,11 +11,23 @@
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
-| 5 | Fases 12 y 15 | ⏳ Pendiente |
+| 5 | Fases 12 y 15 | 🔄 En curso (fase 12 aprobada) |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 5: fase 12, lecciones 40 a 45 (aprobada)**
+
+- La lección 40 parte del final de la 27 (las fases 9 a 11 llegan en el Hito 6): se añade servicios.html, que copia la cabecera y el pie. Visual de líneas repetidas entre páginas. En dev se ve, pero vite build solo construye index.html.
+- Lección 41: `npm install -D vite-plugin-html-inject` (1.2.0) y `<load src="src/partials/cabecera.html" />`. Visual de la página escrita frente a la que recibe el navegador. Error real si la ruta del include está mal (500 en dev, build detenido).
+- Lección 42: componente con argumentos (`{=$titulo}`) para las tarjetas de servicios.
+- Lección 43: `input` (opción de nivel superior de vite.config) con las dos páginas; el build crea el fragmento común `utilidades-….js` y su CSS. Visual de qué carga cada página y qué se reutiliza de la caché al navegar.
+- Lección 44 (opcional): `servicios/index.html`, `%BASE_URL%` y tabla de qué responde cada URL en vite preview y en GitHub Pages.
+- Lección 45: `aria-current` en el menú compartido con un argumento por página y `replace: { undefined: 'false' }`.
+- La vista previa navega entre páginas (barra de dirección, botón Volver) y, como Vite, responde con index.html a una página que no existe, con un aviso.
+- Builds de varias páginas comprobados byte a byte con Vite 8.4.1 real (HTML, CSS, JS y tamaños). Validador `file-not-matches`.
+- 340 tests. Lint y build pasan.
 
 **Hito 4: fase 8, lecciones 24 a 27 (aprobada)**
 

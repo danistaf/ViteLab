@@ -137,3 +137,15 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D80 | Si vite.config.js importa un paquete que no está en node_modules, el build se detiene con el error real de Vite («failed to load config…»), con las rutas acortadas. Si el optimizador no encuentra sharp o svgo, el build termina y el plugin avisa del error, como en Vite real. | Son los dos errores típicos de la fase. |
 | D81 | Un import con consulta (`?format=webp`) cuenta como un módulo más; una imagen usada solo con `new URL()` no cuenta. Sin vite-imagetools, la consulta devuelve el archivo original. | Así coinciden la cuenta de módulos y el resultado con los builds reales. |
 
+
+## Hito 5 · Fase 12 (lecciones 40 a 45)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D82 | Los includes se enseñan con vite-plugin-html-inject 1.2.0 (`<load src="…" />`, argumentos `{=$nombre}`), no con un plugin de Handlebars. | No tiene dependencias, la sintaxis es HTML y basta para cabecera, pie y componentes sencillos. |
+| D83 | La lección 40 parte del final de la 27. Cuando lleguen las fases 9 a 11 (Hito 6) se revisará si el inicio debe cambiar. | Las fases 9 a 11 aún no existen y la fase 12 no depende de ellas. |
+| D84 | Varias páginas con la opción `input` de nivel superior en vite.config. La simulación reproduce los nombres reales: con un array, cada entrada toma el nombre del archivo (dos `index` si hay carpetas); con un objeto, la clave. Lo común a varias páginas va a un fragmento con el nombre del primer módulo compartido. | Comprobado con builds reales de Vite 8.4.1 el 6 dic 2026 (`src/lessons/phase-12.real.json`). |
+| D85 | La vista previa navega entre páginas del proyecto. Como el servidor de Vite (dev y preview), una ruta que no existe recibe index.html, y se avisa de que GitHub Pages daría 404. | Es el comportamiento real y el error más habitual al pasar a varias páginas. |
+| D86 | En GitHub Pages solo está documentado que sirve archivos y un 404.html propio. Que `/x` redirija a `/x/` y que `/x` sirva x.html se presentan como comportamiento habitual no documentado. | No afirmar como oficial lo que no lo es. |
+| D87 | El gzip del JS simulado puede diferir en ±0,02 kB del real (otra implementación de deflate). Los tests comparan todo lo demás byte a byte. | La diferencia no cambia nada de lo que se enseña. |
+| D88 | Nuevo validador `file-not-matches:ruta::regex`. | Comprobar que ya no queda la cabecera copiada en una página. |

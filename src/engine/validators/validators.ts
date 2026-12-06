@@ -110,6 +110,23 @@ export const VALIDATORS: Record<string, Validator> = {
       return { ok: false, message }
     }
   },
+  /** Otro archivo existe y no coincide con la expresión regular. Formato: "ruta::regex" */
+  'file-not-matches': ({ vfs }, arg) => {
+    const sep = arg.indexOf('::')
+    const path = arg.slice(0, sep)
+    const content = readText(vfs, path)
+    try {
+      return {
+        ok: content !== undefined && !new RegExp(arg.slice(sep + 2), 'im').test(content),
+        message:
+          content === undefined
+            ? `Falta el archivo ${path}.`
+            : `Todavía queda en ${path} algo que hay que cambiar.`,
+      }
+    } catch {
+      return { ok: false, message: 'Validador mal escrito.' }
+    }
+  },
   /** El paquete está en package.json y en node_modules/ */
   installed: ({ vfs }, arg) => {
     let declared: boolean

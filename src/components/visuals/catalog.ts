@@ -30,6 +30,12 @@ export const VISUAL_IDS = [
   'image-optimizer',
   'format-compare',
   'srcset-picker',
+  'page-duplication',
+  'html-includes',
+  'component-args',
+  'pages-build',
+  'friendly-urls',
+  'nav-current',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]
