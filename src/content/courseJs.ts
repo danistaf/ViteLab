@@ -55,3 +55,11 @@ export const MAIN_JS_L27 =
 /** JS de la página de servicios (fase 12), idéntico al de los builds reales capturados */
 export const SERVICIOS_PAGE_JS =
   "import '../css/style.css'\nimport { anioActual } from './utilidades.js'\n\ndocument.querySelector('.pie').textContent = `© ${anioActual()} Mi web`\n"
+
+/** src/js/main.js del proyecto final (fase 15): Contacto ya es una página, sin import() */
+export const MAIN_JS_L55 =
+  'import \'../css/style.css\'\nimport { saludar, anioActual, formatearPrecio } from \'./utilidades.js\'\nimport portada from \'../assets/images/portada.jpg\'\nimport portadaWebp from \'../assets/images/portada.jpg?w=480;960;1600&format=webp&as=srcset\'\n\ndocument.querySelector(\'#app\').innerHTML = `\n  <picture>\n    <source srcset="${portadaWebp}" sizes="(min-width: 48rem) 48rem, 100vw" type="image/webp" />\n    <img class="portada" src="${portada}" alt="Atardecer sobre unas colinas" width="1600" height="900" />\n  </picture>\n  <h2>${saludar(\'visitante\')}</h2>\n  <p>Este proyecto crece contigo en cada lección.</p>\n`\n\n// Vite sustituye import.meta.env.MODE por "development" o "production"\ndocument.querySelector(\'.pie\').textContent = `© ${anioActual()} Mi web · ${import.meta.env.MODE}`\n\nif (import.meta.env.DEV) {\n  console.log(\'Estás en desarrollo:\', import.meta.url)\n}\n'
+
+/** src/js/pagina-contacto.js (fase 15): el JS de contacto.html */
+export const PAGINA_CONTACTO_JS =
+  "import '../css/style.css'\nimport { anioActual } from './utilidades.js'\nimport { mostrarContacto } from './contacto.js'\n\nmostrarContacto(document.querySelector('#app'))\n\ndocument.querySelector('.pie').textContent = `© ${anioActual()} Mi web`\n"

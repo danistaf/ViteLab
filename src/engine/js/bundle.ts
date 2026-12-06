@@ -9,6 +9,7 @@
  */
 import { IMAGE_JS_BUILDS } from '../../content/imageJsBuilds'
 import { JS_BUILDS } from '../../content/jsBuilds'
+import { FINAL_JS_BUILDS } from '../../content/finalJsBuilds'
 import { PAGES_JS_BUILDS } from '../../content/pagesJsBuilds'
 import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
@@ -99,7 +100,7 @@ export function jsFingerprint(code: string): string {
   )
 }
 
-const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS, ...PAGES_JS_BUILDS]
+const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS, ...PAGES_JS_BUILDS, ...FINAL_JS_BUILDS]
 
 const capturedKeys = new Map<number, string>()
 function captureKey(i: number): string {

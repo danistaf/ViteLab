@@ -668,6 +668,37 @@ function aheadCount(state: GitState, head: string, pushed: string | undefined): 
   return n
 }
 
+export interface PublishState {
+  branch: string
+  /** Archivos con cambios sin guardar en un commit (preparados, modificados o nuevos) */
+  pending: string[]
+  /** Commits de la rama actual que todavía no están en GitHub (el más reciente primero) */
+  unpushed: { id: string; message: string }[]
+  /** Último commit de main en GitHub: el que publica el workflow */
+  published: GitCommit | null
+}
+
+/** Lo que falta por guardar y subir, y lo que hay en GitHub (main). null sin repositorio */
+export function publishState(vfs: ProjectSnapshot): PublishState | null {
+  const state = readGitState(vfs)
+  if (!state) return null
+  const st = gitStatus(vfs, state)
+  const pending = [
+    ...new Set([...st.staged, ...st.unstaged].map((c) => c.path).concat(st.untracked)),
+  ].sort()
+  const unpushed: PublishState['unpushed'] = []
+  let id: string | null = state.heads[state.branch] ?? null
+  const pushed = state.pushed[state.branch]
+  while (id && id !== pushed) {
+    const c = state.commits.find((x) => x.id === id)
+    if (!c) break
+    unpushed.push({ id: c.id, message: c.message })
+    id = c.parent
+  }
+  const published = state.commits.find((c) => c.id === state.pushed.main) ?? null
+  return { branch: state.branch, pending, unpushed, published }
+}
+
 /** ¿Hay repositorio git en el proyecto? */
 export function hasGitRepo(vfs: ProjectSnapshot): boolean {
   return isDir(vfs, '.git')

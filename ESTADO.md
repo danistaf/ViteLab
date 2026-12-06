@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 6 dic 2026 (Hito 5, fase 12)
+Última actualización: 6 dic 2026 (Hito 5, fase 15)
 
 ## Hitos
 
@@ -11,11 +11,20 @@
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
-| 5 | Fases 12 y 15 | 🔄 En curso (fase 12 aprobada) |
-| 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
+| 5 | Fases 12 y 15 | ✅ Aprobado |
+| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 5: fase 15, lecciones 55 a 58 (aprobada)**
+
+- La lección 55 parte del final de la 45 (las fases 13 y 14 llegan en el Hito 6). Contacto pasa a ser una página: contacto.html con la cabecera y el pie como includes, el enlace en el menú compartido con `aria-current` y la página en `input`. main.js ya no usa `import()`; `src/js/pagina-contacto.js` importa contacto.js.
+- Lección 56: repaso del build final con una visual que explica cada archivo de dist/ (minificado, hash, común, optimizado, generado por imagetools, copiado de public/) y lo que descarga cada página. Reto de predecir dónde acaba contacto.js.
+- Lección 57: `git status`, `git add .`, commit con Conventional Commits y `git push`. Visual con la carpeta, el repositorio local y lo publicado en GitHub; antes del push, la web publicada es la de la lección 11.
+- Lección 58: lista de comprobación profesional calculada con el proyecto (base, .gitignore, workflow, input, build, idioma/título/descripción, imágenes, aria-current, 404 propia y publicación). El reto la pone en verde: `<meta name="description">` en cada página, `public/404.html`, commit y push. Validador `checklist`.
+- Builds del proyecto final comprobados byte a byte con Vite 8.4.1 real (tres estados).
+- 369 tests. Lint y build pasan.
 
 **Hito 5: fase 12, lecciones 40 a 45 (aprobada)**
 

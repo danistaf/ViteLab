@@ -3,6 +3,7 @@
  * y el motor ejecuta la función registrada: nunca se evalúa código escrito en la lección.
  * Formato del id: "nombre" o "nombre:argumento".
  */
+import { proChecklist } from '../checklist/checklist'
 import { browserslistQuery, normalizeQuery, processCssModule } from '../css/pipeline'
 import { buildModuleGraph } from '../simulator/graph'
 import type { ProjectSnapshot, ValidatorId } from '../types'
@@ -26,6 +27,15 @@ export type Validator = (input: ValidatorInput, arg: string) => ValidatorResult
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase()
 
 export const VALIDATORS: Record<string, Validator> = {
+  /** La lista de comprobación profesional (lección 58) está en verde. Argumento opcional: ids separados por comas */
+  checklist: ({ vfs }, arg) => {
+    const ids = arg ? arg.split(',').map((s) => s.trim()) : null
+    const failing = proChecklist(vfs).filter((i) => !i.ok && (!ids || ids.includes(i.id)))
+    return {
+      ok: failing.length === 0,
+      message: failing.map((i) => i.detail).join(' '),
+    }
+  },
   exists: ({ content }) => ({ ok: content !== undefined, message: 'El archivo no existe.' }),
   'not-empty': ({ content }) => ({ ok: !!content?.trim(), message: 'El archivo está vacío.' }),
   changed: ({ content, original }) => ({

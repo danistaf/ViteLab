@@ -266,3 +266,21 @@ export function servedPage(
   const found = candidates.find((c) => c.endsWith('.html') && exists(c))
   return found ? { path: found, fallback: false } : { path: 'index.html', fallback: true }
 }
+
+export interface NavLink {
+  href: string
+  text: string
+  /** Valor de aria-current, o null si el enlace no lo lleva */
+  current: string | null
+}
+
+/** Enlaces del menú (<nav class="menu">) de una página, tal como los recibe el navegador */
+export function pageNav(vfs: ProjectSnapshot, page: string): NavLink[] {
+  const html = renderHtml(vfs, page).html
+  const nav = /<nav\b[^>]*class="menu"[^>]*>([\s\S]*?)<\/nav>/i.exec(html)?.[1] ?? ''
+  return [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(([, attrs, text]) => ({
+    href: /\bhref="([^"]*)"/.exec(attrs!)?.[1] ?? '',
+    text: text!.trim(),
+    current: /\baria-current="([^"]*)"/.exec(attrs!)?.[1] ?? null,
+  }))
+}

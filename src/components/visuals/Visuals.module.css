@@ -805,3 +805,11 @@
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
+.imageRows li[data-ok='false'] {
+  border-color: var(--danger);
+}
+
+.imageRows li[data-ok='true'] {
+  border-color: var(--success);
+}

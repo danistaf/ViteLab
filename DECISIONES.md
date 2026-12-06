@@ -149,3 +149,13 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D86 | En GitHub Pages solo está documentado que sirve archivos y un 404.html propio. Que `/x` redirija a `/x/` y que `/x` sirva x.html se presentan como comportamiento habitual no documentado. | No afirmar como oficial lo que no lo es. |
 | D87 | El gzip del JS simulado puede diferir en ±0,02 kB del real (otra implementación de deflate). Los tests comparan todo lo demás byte a byte. | La diferencia no cambia nada de lo que se enseña. |
 | D88 | Nuevo validador `file-not-matches:ruta::regex`. | Comprobar que ya no queda la cabecera copiada en una página. |
+
+## Hito 5 · Fase 15 (lecciones 55 a 58)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D89 | La lección 55 parte del final de la 45. Contacto se convierte en página: main.js pierde el `import()` de la lección 23 y `pagina-contacto.js` importa contacto.js de forma estática. | Una landing multipágina necesita una dirección por sección; así se reutiliza lo de las fases 7 y 12. |
+| D90 | El repositorio simulado se quedó en la lección 11. La lección 57 lo muestra tal cual: lo publicado es aquel commit (sin workflow) y el alumno sube todo el trabajo con un commit. | Es el estado real del proyecto simulado; inventar commits intermedios confundiría. |
+| D91 | La lista de comprobación profesional se calcula con el proyecto (`src/engine/checklist`) y el reto de la 58 usa el validador `checklist`. | El alumno ve cada punto ponerse en verde con su propio trabajo. |
+| D92 | La 404 va en `public/404.html`, con la base escrita a mano en el enlace. | GitHub Pages usa el 404.html de la raíz del sitio; lo de public/ no pasa por Vite. Comprobado en el build real: se copia a dist/ y el informe no lo lista. |
+| D93 | La visual del build compara style.css con el CSS minificado, no el total de HTML y JS. | El HTML de dist/ lleva los includes ya sustituidos y el JS el polyfill de modulepreload: el total puede pesar más que el código escrito, y no sería una comparación justa. |

@@ -36,6 +36,9 @@ export const VISUAL_IDS = [
   'pages-build',
   'friendly-urls',
   'nav-current',
+  'build-audit',
+  'publish-flow',
+  'pro-checklist',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

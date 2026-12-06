@@ -2,7 +2,14 @@
  * Modelos de las visuales de la fase 12 (includes y varias páginas). Funciones puras sobre
  * el proyecto virtual, para poder probarlas sin la interfaz.
  */
-import { htmlInjectOptions, htmlPages, renderHtml, servedPage } from '../../engine/html/pages'
+import {
+  htmlInjectOptions,
+  htmlPages,
+  pageNav,
+  renderHtml,
+  servedPage,
+  type NavLink,
+} from '../../engine/html/pages'
 import { simulateBuild } from '../../engine/simulator/build'
 import { configBase } from '../../engine/terminal/terminal'
 import type { ProjectSnapshot } from '../../engine/types'
@@ -206,22 +213,9 @@ export function urlTable(vfs: ProjectSnapshot): UrlRow[] | null {
   })
 }
 
-export interface NavLink {
-  href: string
-  text: string
-  current: string | null
-}
+export type { NavLink }
 
 /** Lección 45: el menú de cada página tal como lo recibe el navegador */
 export function navByPage(vfs: ProjectSnapshot): { page: string; links: NavLink[] }[] {
-  return projectPages(vfs).map((page) => {
-    const html = renderHtml(vfs, page).html
-    const nav = /<nav\b[^>]*class="menu"[^>]*>([\s\S]*?)<\/nav>/i.exec(html)?.[1] ?? ''
-    const links = [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(([, attrs, text]) => ({
-      href: /\bhref="([^"]*)"/.exec(attrs!)?.[1] ?? '',
-      text: text!.trim(),
-      current: /\baria-current="([^"]*)"/.exec(attrs!)?.[1] ?? null,
-    }))
-    return { page, links }
-  })
+  return projectPages(vfs).map((page) => ({ page, links: pageNav(vfs, page) }))
 }

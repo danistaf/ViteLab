@@ -18,6 +18,7 @@ import {
   SassCompile,
   SupportsCheck,
 } from './CssVisuals'
+import { BuildAudit, ProChecklist, PublishFlow } from './FinalVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import {
@@ -75,6 +76,9 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'pages-build': PagesBuild,
   'friendly-urls': FriendlyUrls,
   'nav-current': NavCurrent,
+  'build-audit': BuildAudit,
+  'publish-flow': PublishFlow,
+  'pro-checklist': ProChecklist,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {
