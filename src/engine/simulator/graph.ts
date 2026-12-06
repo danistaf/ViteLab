@@ -11,6 +11,8 @@ export interface ModuleNode {
   path: string
   kind: ModuleKind
   imports: string[]
+  /** Parte de imports que se cargan con import() (fragmentos aparte en el build) */
+  dynamicImports: string[]
   importers: string[]
 }
 
@@ -79,6 +81,11 @@ export function htmlRefs(html: string): HtmlRef[] {
   return refs
 }
 
+/** Especificadores cargados con import() dinámico */
+export function jsDynamicImports(code: string): string[] {
+  return [...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]!)
+}
+
 export function jsImports(code: string): string[] {
   const specs: string[] = []
   const patterns = [
@@ -105,11 +112,23 @@ export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): Mo
   const queue = [entry]
   const add = (path: string) => {
     if (graph.nodes[path]) return
-    graph.nodes[path] = { path, kind: moduleKind(path), imports: [], importers: [] }
+    graph.nodes[path] = {
+      path,
+      kind: moduleKind(path),
+      imports: [],
+      dynamicImports: [],
+      importers: [],
+    }
     graph.order.push(path)
     queue.push(path)
   }
-  graph.nodes[entry] = { path: entry, kind: 'html', imports: [], importers: [] }
+  graph.nodes[entry] = {
+    path: entry,
+    kind: 'html',
+    imports: [],
+    dynamicImports: [],
+    importers: [],
+  }
   graph.order.push(entry)
 
   while (queue.length > 0) {
@@ -125,6 +144,7 @@ export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): Mo
           : node.kind === 'css'
             ? cssImports(text)
             : []
+    const dynamic = node.kind === 'js' ? jsDynamicImports(text) : []
     for (const spec of specs) {
       const resolved = resolveSpecifier(from, spec)
       if (resolved === null) continue
@@ -139,10 +159,27 @@ export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): Mo
         continue
       }
       if (!node.imports.includes(resolved)) node.imports.push(resolved)
+      if (dynamic.includes(spec) && !node.dynamicImports.includes(resolved)) {
+        node.dynamicImports.push(resolved)
+      }
       add(resolved)
       const target = graph.nodes[resolved]!
       if (!target.importers.includes(from)) target.importers.push(from)
     }
   }
   return graph
+}
+
+/** Módulos que solo se alcanzan a través de un import() dinámico: no se cargan al abrir la página */
+export function lazyModules(graph: ModuleGraph, entry = 'index.html'): Set<string> {
+  const eager = new Set<string>()
+  const visit = (p: string) => {
+    if (eager.has(p)) return
+    eager.add(p)
+    const n = graph.nodes[p]
+    if (!n) return
+    for (const i of n.imports) if (!n.dynamicImports.includes(i)) visit(i)
+  }
+  visit(entry)
+  return new Set(graph.order.filter((p) => !eager.has(p)))
 }

@@ -21,6 +21,11 @@ export const VISUAL_IDS = [
   'sass-compile',
   'css-minify',
   'supports-check',
+  'es-modules',
+  'import-meta-env',
+  'js-minify',
+  'tree-shaking',
+  'lazy-loading',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

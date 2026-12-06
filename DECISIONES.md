@@ -112,3 +112,16 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D67 | El CSS de dist/ termina en salto de línea, como en Vite real. | Los tamaños y hashes coinciden con el build real. |
 | D68 | Las ligaduras tipográficas se desactivan en código, editores y terminal. | Algunas fuentes dibujaban `>=` como `≥` y confundía al leer consultas como `safari >= 15`. |
 | D69 | Las capturas para comprobar salidas se hicieron en una carpeta temporal fuera del proyecto. | No ensucian el repositorio. |
+
+
+## Hito 4 · Fase 7 (lecciones 20 a 23)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D70 | Datos de JavaScript de Vite 8.4.1 comprobados el 6 dic 2026 (vite.dev/config/build-options, guía de migración y builds reales): Rolldown empaqueta, `build.minify` vale `'oxc'`, `import.meta.env` tiene BASE_URL, DEV, MODE, PROD y SSR, y en dev Vite añade `import.meta.env = {…};` al principio de cada módulo que lo usa. | Dato sensible a la versión; está en `src/engine/js/bundle.ts` y en las lecciones 20 a 23. |
+| D71 | El JS de dist/ sale de builds reales capturados (`src/content/jsBuilds.ts`) cuando el código del proyecto coincide, comparando una huella sin comentarios, espacios, punto y coma ni tipo de comillas, y con los nombres importados en orden. Si no coincide, el build genera una aproximación y las visuales lo avisan. | Un minificador real de JS no cabe en el simulador; así lo que ve el alumno en los estados del curso es exacto y lo demás se declara aproximado. |
+| D72 | Cada `import()` crea un fragmento con el nombre del módulo (`contacto-….js`). Los fragmentos de JS se listan de menor a mayor, el build suma un módulo por el ayudante de precarga y las imágenes que solo enlaza index.html no cuentan como módulos. | Es lo que hace Vite 8.4.1: así coinciden la cuenta de módulos y el orden del informe con los reales. |
+| D73 | La lección 23 muestra que `import()` añade 1,6 kB de ayudante a index-….js: con un formulario pequeño no compensa. | Es el dato real del build y enseña cuándo conviene dividir. |
+| D74 | El código del proyecto en la fase 7 vive en `src/content/courseJs.ts`, sin dependencias, para que lo usen las lecciones y las capturas. | Evita importaciones circulares entre lecciones y motor. |
+| D75 | En la vista previa, los enlaces a `#ancla` desplazan la página en lugar de navegar. | En un iframe con srcdoc, el enlace navegaba a la URL de la aplicación y dejaba la vista previa en blanco. |
+

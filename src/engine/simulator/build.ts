@@ -2,12 +2,14 @@
  * Build simulado: reproduce la estructura real de `vite build` para un proyecto
  * HTML/CSS/JS sin framework (nombres nombre-hash.ext, assets en dist/assets,
  * public/ copiado tal cual, imágenes pequeñas incrustadas).
- * El contenido de JS y CSS es una minificación simplificada, no el resultado real.
+ * El CSS reproduce la minificación de Lightning CSS. El JS sale de builds reales
+ * capturados cuando el código coincide y, si no, de una aproximación (src/engine/js).
  */
 import { gzipSync, strToU8 } from 'fflate'
 import { CAPTURED } from '../../content/realOutputs'
 import type { FileEntry, ProjectSnapshot, SimEvent } from '../types'
 import { lightningMinify } from '../css/css'
+import { bundleJs } from '../js/bundle'
 import { cssConfig, processCssModule } from '../css/pipeline'
 import type { CssTarget } from '../css/prefixData'
 import { basename, entrySize, extension, isFile, readText } from '../vfs/vfs'
@@ -39,18 +41,15 @@ export interface BuildResult {
   events: SimEvent[]
   /** Ruta original → ruta en dist (para el comparador antes/después) */
   renamed: Record<string, string>
+  /** El JS de dist/ es una aproximación (el código no coincide con ningún build real capturado) */
+  jsApproximate: boolean
+  /** Fragmentos de JS en dist/: el de entrada primero; lazy si se cargan con import() */
+  jsChunks: { path: string; modules: string[]; lazy: boolean }[]
 }
 
 const TEXT_FORMATS = new Set(['html', 'css', 'js', 'svg', 'json', 'txt', 'xml'])
 
-export function minifyJs(code: string): string {
-  return code
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .split('\n')
-    .map((l) => l.replace(/(^|\s)\/\/.*$/, '').trim())
-    .filter(Boolean)
-    .join('\n')
-}
+export { minifyJs } from '../js/bundle'
 
 /** Minifica como Vite 8 (Lightning CSS), para el objetivo por defecto si no se indica otro */
 export function minifyCss(css: string, target: CssTarget = 'baseline'): string {
@@ -75,6 +74,8 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     warnings: [],
     events: [],
     renamed: {},
+    jsApproximate: false,
+    jsChunks: [],
   }
 
   const html = readText(vfs, 'index.html')
@@ -136,31 +137,34 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   const css = cssConf.cssMinify
     ? minifyCss(cssParts.join('\n'), cssConf.cssTarget)
     : cssParts.join('\n')
-  // JS: los módulos se agrupan en un único fragmento (sin división de código)
-  const js = modules
-    .filter((m) => m.kind === 'js')
-    .map((m) =>
-      minifyJs(rewrite(readText(vfs, m.path) ?? '', m.path))
-        .split('\n')
-        .filter((l) => !/^import\s/.test(l))
-        .join('\n'),
-    )
-    .join('\n')
-
   let cssFile: string | null = null
-  let jsFile: string | null = null
   if (css) {
     cssFile = `assets/index-${contentHash(css)}.css`
     // Vite termina el archivo con un salto de línea
     result.dist[`dist/${cssFile}`] = { kind: 'text', content: `${css}\n` }
+    for (const m of modules.filter((x) => x.kind === 'css')) {
+      result.renamed[m.path] = `dist/${cssFile}`
+    }
   }
-  if (modules.some((m) => m.kind === 'js')) {
-    jsFile = `assets/index-${contentHash(js)}.js`
-    result.dist[`dist/${jsFile}`] = { kind: 'text', content: js }
-  }
-  for (const m of modules) {
-    const target = m.kind === 'css' ? cssFile : m.kind === 'js' ? jsFile : null
-    if (target) result.renamed[m.path] = `dist/${target}`
+
+  // JS: un fragmento de entrada y otro por cada módulo que se carga con import()
+  const bundle = bundleJs(vfs, graph, base, rewrite)
+  let jsFile: string | null = null
+  if (bundle) {
+    result.jsApproximate = bundle.approximate
+    const files: Record<string, string> = {}
+    // Primero los fragmentos dinámicos: la entrada necesita sus nombres con hash
+    for (const chunk of [...bundle.chunks.slice(1), bundle.chunks[0]!]) {
+      const content = chunk.content.replace(/__CHUNK_([\w-]+)__/g, (all, name: string) =>
+        files[name] ? basename(files[name]) : all,
+      )
+      const file = `assets/${chunk.name}-${contentHash(content)}.js`
+      files[chunk.name] = file
+      result.dist[`dist/${file}`] = { kind: 'text', content }
+      for (const p of chunk.modules) result.renamed[p] = `dist/${file}`
+      result.jsChunks.unshift({ path: `dist/${file}`, modules: chunk.modules, lazy: chunk.dynamic })
+    }
+    jsFile = files.index ?? null
   }
 
   // index.html: se quitan las entradas de src y se enlazan los archivos con hash
@@ -215,13 +219,19 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     line('dist/index.html'),
     ...assetLines,
     ...(cssFile ? [line(`dist/${cssFile}`)] : []),
-    ...(jsFile ? [line(`dist/${jsFile}`)] : []),
+    ...result.jsChunks.map((c) => line(c.path)).sort((a, b) => a.bytes - b.bytes),
   ]
   for (const r of [...result.report, ...publicFiles.map(line)]) {
     result.events.push({ type: 'emit', path: r.path, bytes: r.bytes })
   }
-  // Vite cuenta además el index.html procesado y el polyfill de modulepreload
-  result.modules = graph.order.length + (jsFile ? 2 : 1)
+  // Vite no cuenta las imágenes que solo enlaza index.html; sí suma el index.html procesado,
+  // el polyfill de modulepreload y, si hay import(), el ayudante de precarga
+  const counted = graph.order.filter((p) => {
+    const n = graph.nodes[p]!
+    return n.kind !== 'asset' || n.importers.some((i) => graph.nodes[i]?.kind !== 'html')
+  })
+  result.modules =
+    counted.length + (jsFile ? 2 : 1) + (result.jsChunks.some((c) => c.lazy) ? 1 : 0)
   result.ok = true
   return result
 }

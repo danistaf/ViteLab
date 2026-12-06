@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 4, fase 6)
+Última actualización: 6 dic 2026 (Hito 4, fase 7)
 
 ## Hitos
 
@@ -10,14 +10,24 @@
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
-| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fases 4 y 5 aprobadas; fase 6 en revisión; fases 7 y 8 pendientes |
+| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fases 4 a 6 aprobadas; fase 7 en revisión; fase 8 pendiente |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
 
-**Hito 4 (en curso): fase 6, lecciones 15 a 19 (en revisión)**
+**Hito 4 (en curso): fase 7, lecciones 20 a 23 (en revisión)**
+
+- Lección 20: módulos ES con `src/js/utilidades.js`; el reto añade el import que falta. `import.meta.env` (dev frente a build) e `import.meta.url`. La vista previa recibe `import.meta.env` como en Vite y el pie muestra el modo.
+- Lección 21: minificación con Oxc, comparando el build real con `build.minify: false`; reto de predecir cómo queda `import.meta.env.MODE`.
+- Lección 22: tree shaking con un laboratorio de 8 builds reales; quitar un import que no se usa no cambia ni un byte de dist/.
+- Lección 23: `import()` dinámico; el build crea `contacto-….js`, que llega al pulsar «Contacto», y se ve el coste del ayudante de precarga.
+- Motor JS (`src/engine/js`): fragmentos por `import()`, contenido real de Vite 8.4.1 cuando el código coincide con una captura (sin contar comentarios, espacios ni comillas) y aproximación avisada si no. Cuenta de módulos y tamaños iguales a los reales. Validador `not-matches`.
+- Arreglado: en la vista previa, un enlace a `#ancla` dejaba el iframe en blanco.
+- 263 tests. Lint y build pasan.
+
+**Hito 4: fase 6, lecciones 15 a 19 (aprobada)**
 
 - Lección 15: `npm install -D autoprefixer` y `postcss.config.js`; el CSS que sirve `npm run dev` gana `-webkit-user-select` y `-webkit-backdrop-filter`.
 - Lección 16 (sandbox): consultas de Browserslist y `build.cssTarget`, con el CSS real del alumno; el reto añade `"browserslist": ["defaults", "safari >= 15"]` a package.json. Enseña que en Vite 8 Browserslist guía a Autoprefixer y el build sigue a `build.cssTarget`.
@@ -86,7 +96,8 @@
 
 ## Qué falta
 
-- Fases 7 y 8 del Hito 4 (lecciones 20 a 27). La lección 20 sigue mostrando la lección de ejemplo del motor.
+- Fase 8 del Hito 4 (lecciones 24 a 27). La lección 24 sigue mostrando la lección de ejemplo del motor.
+- Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
 - El sandbox limitado de las lecciones 28 y 30 llega con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 

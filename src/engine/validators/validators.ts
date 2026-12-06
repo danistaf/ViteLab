@@ -50,6 +50,17 @@ export const VALIDATORS: Record<string, Validator> = {
       return { ok: false, message }
     }
   },
+  /** No coincide con la expresión regular (flags i y m) */
+  'not-matches': ({ content }, arg) => {
+    try {
+      return {
+        ok: content !== undefined && !new RegExp(arg, 'im').test(content),
+        message: 'Todavía queda algo que hay que cambiar en el archivo.',
+      }
+    } catch {
+      return { ok: false, message: 'Validador mal escrito.' }
+    }
+  },
   /** Estructura del proyecto: rutas que deben existir o no */
   'file-exists': ({ vfs }, arg) => ({ ok: isFile(vfs, arg), message: `Falta el archivo ${arg}.` }),
   'file-missing': ({ vfs }, arg) => ({

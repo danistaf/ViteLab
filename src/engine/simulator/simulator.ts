@@ -5,15 +5,19 @@
 import type { HmrUpdate, ProjectSnapshot, SimEvent } from '../types'
 import { normalizePath, readText } from '../vfs/vfs'
 import { distSite, normalizeBase, simulateBuild, type BuildOptions } from './build'
-import { buildModuleGraph } from './graph'
+import { buildModuleGraph, lazyModules } from './graph'
 
 export type SimMode = 'dev' | 'build' | 'preview'
 
-/** dev: el navegador pide index.html y después cada módulo según lo va importando. */
+/**
+ * dev: el navegador pide index.html y después cada módulo según lo va importando.
+ * Lo que se carga con import() no se pide al abrir la página, sino cuando se ejecuta.
+ */
 export function devRequests(vfs: ProjectSnapshot): SimEvent[] {
   const graph = buildModuleGraph(vfs)
+  const lazy = lazyModules(graph)
   return [
-    ...graph.order.map((path) => ({ type: 'request' as const, path })),
+    ...graph.order.filter((p) => !lazy.has(p)).map((path) => ({ type: 'request' as const, path })),
     ...graph.publicRefs.map((path) => ({ type: 'request' as const, path })),
   ]
 }

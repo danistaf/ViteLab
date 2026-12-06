@@ -18,6 +18,7 @@ import {
   SassCompile,
   SupportsCheck,
 } from './CssVisuals'
+import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import { PathResolver } from './PathResolver'
 import { ScaffoldTree } from './ScaffoldTree'
 import { ServerCompare } from './ServerCompare'
@@ -50,6 +51,11 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'css-minify': CssMinify,
   'supports-check': SupportsCheck,
   'deploy-pipeline': DeployPipeline,
+  'es-modules': EsModules,
+  'import-meta-env': ImportMetaEnv,
+  'js-minify': JsMinify,
+  'tree-shaking': TreeShaking,
+  'lazy-loading': LazyLoading,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

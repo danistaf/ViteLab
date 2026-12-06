@@ -7,6 +7,7 @@
 import type { FileEntry, ProjectSnapshot } from '../types'
 import { basename, entrySize, isFile, normalizePath, readText } from '../vfs/vfs'
 import { processCssModule } from '../css/pipeline'
+import { devEnvPrelude, viteEnv } from '../js/bundle'
 import { distSite } from '../simulator/build'
 import { buildModuleGraph, resolveSpecifier } from '../simulator/graph'
 import { configBase } from '../terminal/terminal'
@@ -71,6 +72,12 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
 
   const css = previewCss(vfs, mode)
 
+  const base = configBase(vfs)
+  const envPrelude =
+    mode === 'dev'
+      ? devEnvPrelude(base)
+      : `import.meta.env = ${JSON.stringify(viteEnv('production', base))};`
+
   // Módulos JS → URLs data:, de las hojas hacia la raíz
   const moduleUrls = new Map<string, string>()
   const toModuleUrl = (path: string, stack: Set<string>): string => {
@@ -93,6 +100,12 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
         return all.replace(spec, toModuleUrl(target, next))
       },
     )
+    code = code.replace(/\bimport\(\s*["']([^"']+)["']\s*\)/g, (all, spec: string) => {
+      const target = locate(vfs, path, spec)
+      return target && /\.m?js$/.test(target)
+        ? `import(${JSON.stringify(toModuleUrl(target, next))})`
+        : all
+    })
     code = code.replace(/\bfrom\s+["']([^"']+)["']/g, (all, spec: string) => {
       const target = locate(vfs, path, spec)
       return target && /\.m?js$/.test(target)
@@ -106,6 +119,8 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
         return target ? `new URL(${JSON.stringify(placeholderImage(target, vfs[target]))})` : all
       },
     )
+    // Como Vite: import.meta.env con los valores del modo (en preview, los del build)
+    if (/\bimport\.meta\.env\b/.test(code)) code = `${envPrelude}${code}`
     const url = `data:text/javascript;charset=utf-8,${encodeURIComponent(code)}`
     moduleUrls.set(path, url)
     return url
@@ -128,7 +143,7 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
       },
     )
 
-  const head = `<style id="${CSS_STYLE_ID}">${css}</style><script>${HMR_LISTENER}</script>`
+  const head = `<style id="${CSS_STYLE_ID}">${css}</style><script>${HMR_LISTENER};${HASH_LINKS}</script>`
   html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${head}</head>`) : head + html
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${scripts}</body>`) : html + scripts
 
@@ -154,6 +169,12 @@ export const CSS_MESSAGE = 'vite-explorer:css'
 
 /** Escucha las actualizaciones de CSS (HMR simulado) sin recargar la página. */
 const HMR_LISTENER = `addEventListener('message',function(e){if(e.data&&e.data.type==='${CSS_MESSAGE}'){var s=document.getElementById('${CSS_STYLE_ID}');if(s)s.textContent=e.data.css}})`
+
+/**
+ * En un iframe con srcdoc, un enlace a #ancla navegaría a la URL de la aplicación y dejaría
+ * la vista previa en blanco: se convierte en un desplazamiento dentro de la página.
+ */
+const HASH_LINKS = `document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView()})`
 
 /** CSS alcanzable desde index.html, en orden, con sus url() resueltas. */
 export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): string {
