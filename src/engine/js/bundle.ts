@@ -7,6 +7,7 @@
  *   espacios), el contenido es el del build real. Si no, se genera una aproximación
  *   (sustituye import.meta.env y quita espacios y comentarios) marcada como aproximada.
  */
+import { IMAGE_JS_BUILDS } from '../../content/imageJsBuilds'
 import { JS_BUILDS } from '../../content/jsBuilds'
 import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
@@ -91,20 +92,17 @@ export function jsFingerprint(code: string): string {
   }
   return out.replace(
     /import\{([^}]*)\}from/g,
-    (_, names: string) =>
-      `import{${names
-        .split(',')
-        .filter(Boolean)
-        .sort()
-        .join(',')}}from`,
+    (_, names: string) => `import{${names.split(',').filter(Boolean).sort().join(',')}}from`,
   )
 }
+
+const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS]
 
 const capturedKeys = new Map<number, string>()
 function captureKey(i: number): string {
   let key = capturedKeys.get(i)
   if (key === undefined) {
-    key = sourcesKey(JS_BUILDS[i]!.sources)
+    key = sourcesKey(CAPTURES[i]!.sources)
     capturedKeys.set(i, key)
   }
   return key
@@ -174,7 +172,7 @@ export function bundleJs(
   const sources = Object.fromEntries(js.map((p) => [p, readText(vfs, p) ?? '']))
   const key = sourcesKey(sources)
   const hasDynamic = chunks.length > 1
-  const captured = JS_BUILDS.find(
+  const captured = CAPTURES.find(
     (b, i) =>
       captureKey(i) === key &&
       (!hasDynamic || b.base === base) &&
@@ -200,11 +198,20 @@ export function bundleJs(
           ? `import(\`./__CHUNK_${chunkName(target)}__\`)`
           : all
       })
-    return minifyJs(code)
-      .split('\n')
-      .filter((l) => !/^import\s/.test(l))
-      .map((l) => l.replace(/^export\s+(default\s+)?/, ''))
-      .join('\n')
+    return (
+      minifyJs(code)
+        .split('\n')
+        // Un recurso importado se convierte en su URL final
+        .map((l) =>
+          l.replace(
+            /^import\s+([\w$]+)\s+from\s+(["'])((?:\/|data:)[^"']*)\2;?$/,
+            'const $1=$2$3$2',
+          ),
+        )
+        .filter((l) => !/^import\s/.test(l))
+        .map((l) => l.replace(/^export\s+(default\s+)?/, ''))
+        .join('\n')
+    )
   }
   for (const chunk of chunks) {
     const body = chunk.modules.map(approximate).filter(Boolean).join('\n')

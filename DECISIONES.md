@@ -125,3 +125,15 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D74 | El código del proyecto en la fase 7 vive en `src/content/courseJs.ts`, sin dependencias, para que lo usen las lecciones y las capturas. | Evita importaciones circulares entre lecciones y motor. |
 | D75 | En la vista previa, los enlaces a `#ancla` desplazan la página en lugar de navegar. | En un iframe con srcdoc, el enlace navegaba a la URL de la aplicación y dejaba la vista previa en blanco. |
 
+
+## Hito 4 · Fase 8 (lecciones 24 a 27)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D76 | Datos de imágenes comprobados el 6 dic 2026 con builds reales de Vite 8.4.1, vite-imagetools 12.0.2 y vite-plugin-image-optimizer 2.0.3 (sharp 0.35.6, svgo 4.1.0): tamaños de dist/, cuenta de módulos, registro del plugin y errores si falta un paquete. Los pesos de cada formato y calidad salen de sharp sobre los mismos archivos. | Dato sensible a la versión; está en `src/content/imageData.ts`, `src/content/imageJsBuilds.ts` y `src/engine/images`. |
+| D77 | La foto del curso es una ilustración propia (atardecer sobre colinas) generada con sharp, con ruido fino para que se comporte como una foto al comprimir. | Sin derechos de terceros y con pesos realistas. |
+| D78 | Solo hay pesos medidos para las imágenes del curso. Con otras imágenes, o con calidades no medidas, el simulador estima (interpola entre calidades medidas) y lo marca como aproximado. | No se inventan cifras como si fueran reales. |
+| D79 | La vista previa usa versiones reales del logo y de la foto (6 y 7 kB) incrustadas como data:. Los recortes del comparador de formatos están en `public/curso/`. | El iframe de la vista previa tiene origen opaco y el navegador no le deja cargar archivos de localhost; las visuales sí pueden usar archivos. |
+| D80 | Si vite.config.js importa un paquete que no está en node_modules, el build se detiene con el error real de Vite («failed to load config…»), con las rutas acortadas. Si el optimizador no encuentra sharp o svgo, el build termina y el plugin avisa del error, como en Vite real. | Son los dos errores típicos de la fase. |
+| D81 | Un import con consulta (`?format=webp`) cuenta como un módulo más; una imagen usada solo con `new URL()` no cuenta. Sin vite-imagetools, la consulta devuelve el archivo original. | Así coinciden la cuenta de módulos y el resultado con los builds reales. |
+

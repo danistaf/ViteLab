@@ -2,6 +2,9 @@
  * Paquetes que se pueden instalar en la terminal simulada (además de los de Vite).
  * Datos REALES capturados el 5 dic 2026 (npm 11.6.2) instalándolos en el proyecto
  * vanilla recién creado, en este orden: autoprefixer y después sass-embedded.
+ * Los de imágenes (fase 8) se capturaron el 6 dic 2026, uno a uno y juntos, sobre el
+ * proyecto con autoprefixer: vite-plugin-image-optimizer, sharp y svgo (27 paquetes juntos)
+ * y vite-imagetools, que comparte sharp.
  */
 import { NODE_MODULES_PACKAGES } from '../../content/realOutputs'
 import type { ProjectSnapshot } from '../types'
@@ -16,6 +19,8 @@ export interface ExtraPackage {
   seconds: number
   /** Carpetas nuevas en node_modules/ */
   dirs: string[]
+  /** Dependencias que también están en esta lista (se instalan con él si faltan) */
+  requires?: string[]
 }
 
 export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
@@ -63,6 +68,51 @@ export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
       'varint',
     ],
   },
+  'vite-plugin-image-optimizer': {
+    version: '^2.0.3',
+    added: 3,
+    funding: 0,
+    seconds: 3,
+    dirs: ['ansi-colors', 'pathe', 'vite-plugin-image-optimizer'],
+  },
+  sharp: {
+    version: '^0.35.6',
+    added: 7,
+    funding: 2,
+    seconds: 3,
+    dirs: ['@emnapi', '@img', 'semver', 'sharp', 'tslib'],
+  },
+  svgo: {
+    version: '^4.1.0',
+    added: 17,
+    funding: 9,
+    seconds: 3,
+    dirs: [
+      'boolbase',
+      'commander',
+      'css-select',
+      'css-tree',
+      'css-what',
+      'csso',
+      'dom-serializer',
+      'domelementtype',
+      'domhandler',
+      'domutils',
+      'entities',
+      'mdn-data',
+      'nth-check',
+      'sax',
+      'svgo',
+    ],
+  },
+  'vite-imagetools': {
+    version: '^12.0.2',
+    added: 5,
+    funding: 0,
+    seconds: 3,
+    dirs: ['@rollup', '@types', 'estree-walker', 'imagetools-core', 'vite-imagetools'],
+    requires: ['sharp'],
+  },
   /** Ya viene con Vite: instalarlo solo lo anota en package.json */
   postcss: { version: '^8.5.34', added: 0, funding: 0, seconds: 1, dirs: [] },
 }
@@ -93,6 +143,16 @@ export function declaredExtras(vfs: ProjectSnapshot): string[] {
   return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter(
     (n) => n in EXTRA_PACKAGES,
   )
+}
+
+/** Los paquetes y las dependencias de la lista que traen consigo */
+function withRequired(names: string[]): string[] {
+  const all = new Set<string>()
+  for (const n of names) {
+    all.add(n)
+    for (const r of EXTRA_PACKAGES[n]?.requires ?? []) all.add(r)
+  }
+  return [...all]
 }
 
 const installed = (vfs: ProjectSnapshot, name: string) =>
@@ -149,15 +209,24 @@ export function npmInstallPackages(
     added += BASE.added
     seconds = BASE.seconds
   }
-  for (const n of declaredExtras(next)) {
+  const wanted = withRequired(declaredExtras(next))
+  let newOnes = 0
+  for (const n of wanted) {
     const extra = EXTRA_PACKAGES[n]!
     if (!fresh && installed(vfs, n)) continue
     for (const d of extra.dirs) next = mkdir(next, `node_modules/${d}`)
     added += extra.added
     seconds = Math.max(seconds, extra.seconds)
+    newOnes++
+  }
+  // Varios paquetes nuevos en una orden tardan algo más (3 s cada uno, 5 s los tres juntos)
+  if (!fresh && newOnes > 1) seconds += newOnes - 1
+  // Sin nada nuevo, npm tarda lo mismo en comprobarlo
+  if (!fresh && newOnes === 0) {
+    seconds = Math.max(1, ...names.map((n) => EXTRA_PACKAGES[n]?.seconds ?? 1))
   }
 
-  const extras = declaredExtras(next).map((n) => EXTRA_PACKAGES[n]!)
+  const extras = withRequired(declaredExtras(next)).map((n) => EXTRA_PACKAGES[n]!)
   const audited = BASE.audited + extras.reduce((s, e) => s + e.added, 0)
   const funding = BASE.funding + extras.reduce((s, e) => s + e.funding, 0)
   return { vfs: next, lines: summary(added, audited, funding, seconds) }

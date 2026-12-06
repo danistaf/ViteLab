@@ -26,6 +26,10 @@ export const VISUAL_IDS = [
   'js-minify',
   'tree-shaking',
   'lazy-loading',
+  'image-sources',
+  'image-optimizer',
+  'format-compare',
+  'srcset-picker',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

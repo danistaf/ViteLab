@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 6 dic 2026 (Hito 4, fase 7)
+Última actualización: 6 dic 2026 (Hito 4, fase 8)
 
 ## Hitos
 
@@ -10,14 +10,23 @@
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
-| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fases 4 a 6 aprobadas; fase 7 en revisión; fase 8 pendiente |
+| 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
 
-**Hito 4 (en curso): fase 7, lecciones 20 a 23 (en revisión)**
+**Hito 4: fase 8, lecciones 24 a 27 (aprobada)**
+
+- Lección 24: la foto `portada.jpg` (1600 × 900, 260 kB) se importa desde main.js; `new URL(…, import.meta.url)` como alternativa; `public/` sin hash frente a `src/` con hash. Visual con el destino en dist/ de cada imagen del proyecto. Vite no optimiza imágenes.
+- Lección 25: `vite-plugin-image-optimizer` con sharp y svgo. Sin opciones es sin pérdida y deja la foto igual («skipped»); con `jpg: { quality: 75 }` baja a 75,95 kB. Visual con tres configuraciones y el registro real del plugin.
+- Lección 26: `vite-imagetools` y `?format=webp` dentro de `<picture>` con el JPEG de respaldo. Comparador con recortes reales en JPEG, WebP y AVIF a calidades 30, 50, 75 y 90.
+- Lección 27: `?w=480;960;1600&format=webp&as=srcset` y `sizes`. Visual con el ancho de la ventana y la densidad de píxeles para ver qué archivo se descarga.
+- Motor de imágenes (`src/engine/images`): plugins leídos de vite.config.js, error real si falta el paquete, salidas de imagetools, optimización y registro del plugin con pesos medidos con sharp. JS de dist/ de los builds reales de la fase. Validador `file-matches`. La vista previa muestra el logo y la foto reales.
+- 298 tests. Lint y build pasan.
+
+**Hito 4: fase 7, lecciones 20 a 23 (aprobada)**
 
 - Lección 20: módulos ES con `src/js/utilidades.js`; el reto añade el import que falta. `import.meta.env` (dev frente a build) e `import.meta.url`. La vista previa recibe `import.meta.env` como en Vite y el pie muestra el modo.
 - Lección 21: minificación con Oxc, comparando el build real con `build.minify: false`; reto de predecir cómo queda `import.meta.env.MODE`.
@@ -96,7 +105,6 @@
 
 ## Qué falta
 
-- Fase 8 del Hito 4 (lecciones 24 a 27). La lección 24 sigue mostrando la lección de ejemplo del motor.
 - Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
 - El sandbox limitado de las lecciones 28 y 30 llega con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.

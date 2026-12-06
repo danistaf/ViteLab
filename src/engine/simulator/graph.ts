@@ -86,15 +86,21 @@ export function jsDynamicImports(code: string): string[] {
   return [...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]!)
 }
 
+const STATIC_IMPORT = /\bimport\s+(?:[\w*{}\s,$]+\s+from\s+)?["']([^"']+)["']/g
+const NEW_URL = /\bnew\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g
+
+/** Especificadores de las sentencias import estáticas (import x from '…' e import '…') */
+export function jsStaticImports(code: string): string[] {
+  return [...code.matchAll(STATIC_IMPORT)].map((m) => m[1]!)
+}
+
+/** Especificadores usados con new URL('…', import.meta.url) */
+export function jsUrlImports(code: string): string[] {
+  return [...code.matchAll(NEW_URL)].map((m) => m[1]!)
+}
+
 export function jsImports(code: string): string[] {
-  const specs: string[] = []
-  const patterns = [
-    /\bimport\s+(?:[\w*{}\s,$]+\s+from\s+)?["']([^"']+)["']/g,
-    /\bimport\(\s*["']([^"']+)["']\s*\)/g,
-    /\bnew\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g,
-  ]
-  for (const re of patterns) for (const m of code.matchAll(re)) specs.push(m[1]!)
-  return specs
+  return [...jsStaticImports(code), ...jsDynamicImports(code), ...jsUrlImports(code)]
 }
 
 export function cssImports(css: string): string[] {

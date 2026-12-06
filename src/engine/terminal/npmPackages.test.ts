@@ -36,6 +36,28 @@ describe('npm install de paquetes (salidas reales)', () => {
     expect(isDir(s.vfs, 'node_modules/sass-embedded')).toBe(true)
   })
 
+  it('las herramientas de imágenes: el trío junto y después vite-imagetools', () => {
+    const a = run(
+      installed,
+      'npm install -D autoprefixer',
+      'npm install -D vite-plugin-image-optimizer sharp svgo',
+    )
+    expect(text(a)).toContain('added 27 packages, and audited 54 packages in 5s')
+    expect(text(a)).toContain('24 packages are looking for funding')
+    const b = runCommand('npm install -D vite-imagetools', a)
+    expect(text(b)).toContain('added 5 packages, and audited 59 packages in 3s')
+    expect(text(b)).toContain('24 packages are looking for funding')
+    const c = runCommand('npm install -D vite-imagetools', b)
+    expect(text(c)).toContain('up to date, audited 59 packages in 3s')
+  })
+
+  it('vite-imagetools solo trae sharp consigo', () => {
+    const a = run(installed, 'npm install -D autoprefixer', 'npm install -D vite-imagetools')
+    expect(text(a)).toContain('added 12 packages, and audited 39 packages in 4s')
+    expect(text(a)).toContain('15 packages are looking for funding')
+    expect(isDir(a.vfs, 'node_modules/sharp')).toBe(true)
+  })
+
   it('repetir la instalación no añade nada', () => {
     const a = run(installed, 'npm install -D autoprefixer', 'npm install -D autoprefixer')
     expect(text(a)).toContain('up to date, audited 27 packages')
@@ -51,6 +73,7 @@ describe('npm install de paquetes (salidas reales)', () => {
   it('un paquete que no está en la simulación muestra los disponibles', () => {
     const r = runCommand('npm install -D tailwindcss', installed)
     expect(r.recognized).toBe(false)
-    expect(text(r)).toContain('Paquetes disponibles: autoprefixer, sass-embedded, postcss')
+    expect(text(r)).toContain('Paquetes disponibles: autoprefixer, sass-embedded')
+    expect(text(r)).toContain('vite-imagetools')
   })
 })

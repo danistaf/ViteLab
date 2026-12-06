@@ -92,6 +92,24 @@ export const VALIDATORS: Record<string, Validator> = {
       message: `dist/ no usa todavía la base ${arg}: vuelve a ejecutar npm run build después de cambiar vite.config.js.`,
     }
   },
+  /** Otro archivo coincide con una expresión regular. Formato: "ruta::regex" */
+  'file-matches': ({ vfs }, arg) => {
+    const sep = arg.indexOf('::')
+    const path = arg.slice(0, sep)
+    const content = readText(vfs, path)
+    const message =
+      content === undefined
+        ? `Falta el archivo ${path}.`
+        : `${path} no tiene todavía el cambio pedido.`
+    try {
+      return {
+        ok: content !== undefined && new RegExp(arg.slice(sep + 2), 'im').test(content),
+        message,
+      }
+    } catch {
+      return { ok: false, message }
+    }
+  },
   /** El paquete está en package.json y en node_modules/ */
   installed: ({ vfs }, arg) => {
     let declared: boolean

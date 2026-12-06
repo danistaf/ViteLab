@@ -19,6 +19,11 @@ export type FileEntry =
       /** Peso comprimido con gzip, si se conoce (solo formatos de texto como SVG) */
       gzipBytes?: number
       alt?: string
+      /** Dimensiones en píxeles, si se conocen */
+      width?: number
+      height?: number
+      /** Clave de su versión real en la app (src/content/previewImages.ts), para la vista previa */
+      preview?: string
     }
   /** Carpeta vacía o generada (node_modules, dist…) */
   | { kind: 'dir' }

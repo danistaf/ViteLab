@@ -2,8 +2,10 @@
  * Documento HTML para la vista previa simulada (iframe con sandbox).
  * No ejecuta Vite: une el HTML, incrusta el CSS alcanzable y convierte cada módulo JS
  * en una URL data: para que el navegador del iframe pueda ejecutarlo.
- * Las imágenes son marcadores (el proyecto virtual solo guarda su peso y formato).
+ * Las imágenes son marcadores (el proyecto virtual solo guarda su peso y formato), salvo
+ * las del curso, que tienen una versión real incrustada (src/content/previewImages.ts).
  */
+import { PREVIEW_IMAGES } from '../../content/previewImages'
 import type { FileEntry, ProjectSnapshot } from '../types'
 import { basename, entrySize, isFile, normalizePath, readText } from '../vfs/vfs'
 import { processCssModule } from '../css/pipeline'
@@ -21,6 +23,10 @@ export interface PreviewDocument {
 export function placeholderImage(path: string, entry: FileEntry | undefined): string {
   if (entry?.kind === 'text' && path.endsWith('.svg')) {
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(entry.content)}`
+  }
+  // Las imágenes del curso tienen una versión real dentro de la app
+  if (entry?.kind === 'image' && entry.preview && PREVIEW_IMAGES[entry.preview]) {
+    return PREVIEW_IMAGES[entry.preview]!
   }
   const label = `${basename(path)} · ${(entrySize(entry) / 1000).toFixed(1)} kB`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="12" fill="#d8d4ea"/><path d="M60 150l60-60 40 40 30-30 70 50z" fill="#9b93c9"/><circle cx="235" cy="65" r="18" fill="#ffd166"/><text x="160" y="185" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#1d1b3a">${escapeXml(label)}</text></svg>`

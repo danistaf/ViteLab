@@ -12,8 +12,28 @@ import { lightningMinify } from '../css/css'
 import { bundleJs } from '../js/bundle'
 import { cssConfig, processCssModule } from '../css/pipeline'
 import type { CssTarget } from '../css/prefixData'
-import { basename, entrySize, extension, isFile, readText } from '../vfs/vfs'
-import { buildModuleGraph, htmlRefs, resolveSpecifier, type BrokenImport } from './graph'
+import {
+  configPlugins,
+  imagetoolsRequest,
+  isImagetoolsQuery,
+  missingDependencyMessage,
+  missingPackageError,
+  OPTIMIZER_TEST,
+  optimizerDependency,
+  type OptimizationError,
+  optimizeImage,
+  optimizerLog,
+  type Optimization,
+} from '../images/images'
+import { basename, entrySize, extension, isDir, isFile, readText } from '../vfs/vfs'
+import {
+  buildModuleGraph,
+  htmlRefs,
+  jsStaticImports,
+  jsUrlImports,
+  resolveSpecifier,
+  type BrokenImport,
+} from './graph'
 import { contentHash } from './hash'
 
 /** Límite por defecto de build.assetsInlineLimit en Vite: 4 KiB */
@@ -45,6 +65,16 @@ export interface BuildResult {
   jsApproximate: boolean
   /** Fragmentos de JS en dist/: el de entrada primero; lazy si se cargan con import() */
   jsChunks: { path: string; modules: string[]; lazy: boolean }[]
+  /** vite.config no se pudo cargar (falta un paquete): el build ni empieza */
+  configError: boolean
+  /** Imágenes generadas por vite-imagetools a partir de una consulta (?format=webp…) */
+  imageVariants: { source: string; query: string; files: string[] }[]
+  /** Lo que hizo vite-plugin-image-optimizer, en el orden de su registro */
+  optimizations: Optimization[]
+  /** Algún peso de imagen es una estimación (no hay medición real para esa imagen) */
+  imagesApproximate: boolean
+  /** Líneas que los plugins escriben después de «✓ built in» */
+  pluginLog: string[]
 }
 
 const TEXT_FORMATS = new Set(['html', 'css', 'js', 'svg', 'json', 'txt', 'xml'])
@@ -76,6 +106,18 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     renamed: {},
     jsApproximate: false,
     jsChunks: [],
+    configError: false,
+    imageVariants: [],
+    optimizations: [],
+    imagesApproximate: false,
+    pluginLog: [],
+  }
+
+  const plugins = configPlugins(vfs)
+  if (plugins.missing.length > 0) {
+    result.configError = true
+    result.errors.push(missingPackageError(plugins.missing[0]!).join('\n'))
+    return result
   }
 
   const html = readText(vfs, 'index.html')
@@ -101,9 +143,40 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   const modules = graph.order.map((p) => graph.nodes[p]!)
   for (const m of modules) result.events.push({ type: 'transform', path: m.path })
 
+  // Cómo llega cada recurso al JS: import sin consulta, import con consulta o new URL()
+  const plainImports = new Set<string>()
+  const urlImports = new Set<string>()
+  const queryImports: { source: string; query: string }[] = []
+  for (const m of modules.filter((x) => x.kind === 'js')) {
+    const code = readText(vfs, m.path) ?? ''
+    for (const spec of jsStaticImports(code)) {
+      const resolved = resolveSpecifier(m.path, spec)
+      if (!resolved) continue
+      const query = /\?([^#]*)/.exec(spec)?.[1] ?? ''
+      if (!query) plainImports.add(resolved)
+      else if (!queryImports.some((q) => q.source === resolved && q.query === query)) {
+        queryImports.push({ source: resolved, query })
+      }
+    }
+    for (const spec of jsUrlImports(code)) {
+      const resolved = resolveSpecifier(m.path, spec)
+      if (resolved) urlImports.add(resolved)
+    }
+  }
+  const viaImagetools = (q: { query: string }) => plugins.imagetools && isImagetoolsQuery(q.query)
+  // Con vite-imagetools, una imagen que solo se importa con consulta no se copia tal cual
+  const onlyVariants = (m: { path: string; importers: string[] }) =>
+    !plainImports.has(m.path) &&
+    !urlImports.has(m.path) &&
+    m.importers.every((i) => graph.nodes[i]?.kind === 'js') &&
+    queryImports.some((q) => q.source === m.path) &&
+    queryImports.filter((q) => q.source === m.path).every(viaImagetools)
+
   // Recursos (imágenes, fuentes…): incrustados si son pequeños, con hash si no
   const assetUrl: Record<string, string> = {}
+  const emittedAssets: string[] = []
   for (const m of modules.filter((x) => x.kind === 'asset')) {
+    if (onlyVariants(m)) continue
     const entry = vfs[m.path]!
     const bytes = entrySize(entry)
     if (bytes < ASSETS_INLINE_LIMIT) {
@@ -115,12 +188,53 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     assetUrl[m.path] = base + hashed
     result.dist[`dist/${hashed}`] = entry
     result.renamed[m.path] = `dist/${hashed}`
+    emittedAssets.push(`dist/${hashed}`)
+  }
+
+  // vite-imagetools genera un archivo por cada salida; sin el plugin, la consulta no hace nada
+  const variantFiles: string[] = []
+  for (const q of queryImports) {
+    const key = `${q.source}?${q.query}`
+    const source = vfs[q.source]
+    const request = viaImagetools(q) && source ? imagetoolsRequest(source, q.query) : null
+    if (!request || source?.kind !== 'image') {
+      if (assetUrl[q.source]) assetUrl[key] = assetUrl[q.source]!
+      continue
+    }
+    const name = basename(q.source).replace(/\.[^.]+$/, '')
+    const files = request.outputs.map((o) => {
+      const file = `assets/${name}-${contentHash(`${q.source}:${o.format}:${o.width}:${o.bytes}`)}.${o.format}`
+      const path = `dist/${file}`
+      if (!result.dist[path]) {
+        result.dist[path] = {
+          ...source,
+          gzipBytes: undefined,
+          format: o.format,
+          bytes: o.bytes,
+          width: o.width,
+          height: o.height,
+        }
+        variantFiles.push(path)
+      }
+      if (o.approximate) result.imagesApproximate = true
+      return { file, width: o.width }
+    })
+    assetUrl[key] = request.srcset
+      ? files.map((f) => `${base}${f.file} ${f.width}w`).join(', ')
+      : base + files[0]!.file
+    result.imageVariants.push({
+      source: q.source,
+      query: q.query,
+      files: files.map((f) => `dist/${f.file}`),
+    })
   }
 
   const rewrite = (text: string, from: string) =>
-    text.replace(/(["'(])(\.{0,2}\/[^"')\s]+)(["')])/g, (all, open, spec, close) => {
+    text.replace(/(["'(])(\.{0,2}\/[^"')\s]+)(["')])/g, (all, open, spec: string, close) => {
       const resolved = resolveSpecifier(from, spec)
-      return resolved && assetUrl[resolved] ? `${open}${assetUrl[resolved]}${close}` : all
+      const query = /\?([^#]*)/.exec(spec)?.[1]
+      const url = resolved && (assetUrl[`${resolved}?${query}`] ?? assetUrl[resolved])
+      return url ? `${open}${url}${close}` : all
     })
 
   // CSS: todo el CSS alcanzable se une en un único archivo
@@ -155,9 +269,20 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     const files: Record<string, string> = {}
     // Primero los fragmentos dinámicos: la entrada necesita sus nombres con hash
     for (const chunk of [...bundle.chunks.slice(1), bundle.chunks[0]!]) {
-      const content = chunk.content.replace(/__CHUNK_([\w-]+)__/g, (all, name: string) =>
-        files[name] ? basename(files[name]) : all,
-      )
+      const content = chunk.content
+        .replace(/__CHUNK_([\w-]+)__/g, (all, name: string) =>
+          files[name] ? basename(files[name]) : all,
+        )
+        .replace(/__ASSET:(.+?)__/g, (all, spec: string) => {
+          // Captura hecha con vite-imagetools: sin el plugin, el código real sería otro
+          if (
+            spec.includes('?') &&
+            !result.imageVariants.some((v) => `${v.source}?${v.query}` === spec)
+          ) {
+            result.jsApproximate = true
+          }
+          return assetUrl[spec] ?? assetUrl[spec.split('?')[0]!] ?? all
+        })
       const file = `assets/${chunk.name}-${contentHash(content)}.js`
       files[chunk.name] = file
       result.dist[`dist/${file}`] = { kind: 'text', content }
@@ -201,6 +326,42 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     }
   }
 
+  // vite-plugin-image-optimizer: recursos del bundle (generateBundle) y después public/ (closeBundle)
+  if (plugins.optimizer) {
+    const targets = [
+      ...emittedAssets,
+      ...variantFiles,
+      ...(plugins.optimizer.includePublic ? publicFiles : []),
+    ].filter((p) => OPTIMIZER_TEST.test(p))
+    const errors: OptimizationError[] = []
+    for (const path of targets) {
+      const entry = result.dist[path]!
+      const dependency = optimizerDependency(path)
+      if (!isDir(vfs, `node_modules/${dependency}`)) {
+        errors.push({
+          name: path.slice('dist/'.length),
+          message: missingDependencyMessage(dependency),
+        })
+        continue
+      }
+      const optimized = optimizeImage(entry, extension(path), plugins.optimizer)
+      if (!optimized || entry.kind !== 'image') continue
+      if (!optimized.exact) result.imagesApproximate = true
+      const skipped = optimized.bytes >= entry.bytes
+      result.optimizations.push({
+        name: path.slice('dist/'.length),
+        oldBytes: entry.bytes,
+        newBytes: optimized.bytes,
+        skipped,
+        approximate: !optimized.exact,
+      })
+      if (!skipped) {
+        result.dist[path] = { ...entry, gzipBytes: undefined, bytes: optimized.bytes }
+      }
+    }
+    result.pluginLog = optimizerLog(plugins.optimizer.logStats ? result.optimizations : [], errors)
+  }
+
   // Informe con el orden de Vite: html, recursos (de menor a mayor), css y js
   const line = (path: string): BuildReportLine => {
     const entry = result.dist[path]!
@@ -226,12 +387,20 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   }
   // Vite no cuenta las imágenes que solo enlaza index.html; sí suma el index.html procesado,
   // el polyfill de modulepreload y, si hay import(), el ayudante de precarga
+  // Tampoco cuenta las que el JS solo usa con new URL(); cada import con consulta es un módulo más
   const counted = graph.order.filter((p) => {
     const n = graph.nodes[p]!
-    return n.kind !== 'asset' || n.importers.some((i) => graph.nodes[i]?.kind !== 'html')
+    return (
+      n.kind !== 'asset' ||
+      plainImports.has(p) ||
+      n.importers.some((i) => graph.nodes[i]?.kind === 'css')
+    )
   })
   result.modules =
-    counted.length + (jsFile ? 2 : 1) + (result.jsChunks.some((c) => c.lazy) ? 1 : 0)
+    counted.length +
+    queryImports.length +
+    (jsFile ? 2 : 1) +
+    (result.jsChunks.some((c) => c.lazy) ? 1 : 0)
   result.ok = true
   return result
 }
@@ -258,6 +427,7 @@ export function formatKb(bytes: number): string {
 
 /** Líneas de terminal con el formato de `vite build` */
 export function formatBuildOutput(result: BuildResult, durationMs: number): string[] {
+  if (result.configError) return result.errors.flatMap((e) => e.split('\n'))
   const head = [`vite v${CAPTURED.vite} building client environment for production...`]
   if (!result.ok) {
     return [
@@ -292,6 +462,7 @@ export function formatBuildOutput(result: BuildResult, durationMs: number): stri
     ...lines,
     '',
     `✓ built in ${durationMs}ms`,
+    ...result.pluginLog,
   ]
 }
 

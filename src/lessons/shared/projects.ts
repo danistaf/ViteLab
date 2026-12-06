@@ -152,7 +152,15 @@ main {
 
 /** Logo del proyecto (lección 5): una imagen PNG mayor de 4 KiB, para que el build le ponga hash */
 export const LOGO_PATH = 'src/assets/images/logo.png'
-export const LOGO = { kind: 'image', format: 'png', bytes: 6214, alt: 'Logo de Mi web' } as const
+export const LOGO = {
+  kind: 'image',
+  format: 'png',
+  bytes: 6214,
+  width: 128,
+  height: 128,
+  alt: 'Logo de Mi web',
+  preview: 'curso/logo.png',
+} as const
 
 /**
  * Hoja de estilos tal como la deja `npm run build` (minificada y con hash en el nombre).
@@ -384,4 +392,35 @@ document.querySelector('#app').innerHTML = \`
     <li class="servicio"><h3>Publicación</h3><p>Tu web en GitHub Pages.</p></li>
   </ul>
 \`
+`
+
+/** Regla para la foto de portada (lección 24): ocupa el ancho disponible sin deformarse */
+export const PORTADA_CSS = `
+.portada {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+`
+
+/** vite.config.js de la lección 25: optimizador de imágenes con JPEG de calidad 75 */
+export const VITE_CONFIG_OPTIMIZER = `import { defineConfig } from 'vite'
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
+
+export default defineConfig({
+  base: '/mi-web/',
+  plugins: [ViteImageOptimizer({ jpg: { quality: 75 } })],
+})
+`
+
+/** vite.config.js de la lección 26: vite-imagetools delante del optimizador */
+export const VITE_CONFIG_IMAGETOOLS = `import { defineConfig } from 'vite'
+import { imagetools } from 'vite-imagetools'
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
+
+export default defineConfig({
+  base: '/mi-web/',
+  plugins: [imagetools(), ViteImageOptimizer({ jpg: { quality: 75 } })],
+})
 `

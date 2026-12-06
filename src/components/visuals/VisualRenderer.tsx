@@ -18,6 +18,7 @@ import {
   SassCompile,
   SupportsCheck,
 } from './CssVisuals'
+import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import { PathResolver } from './PathResolver'
 import { ScaffoldTree } from './ScaffoldTree'
@@ -56,6 +57,10 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'js-minify': JsMinify,
   'tree-shaking': TreeShaking,
   'lazy-loading': LazyLoading,
+  'image-sources': ImageSources,
+  'image-optimizer': ImageOptimizer,
+  'format-compare': FormatCompare,
+  'srcset-picker': SrcsetPicker,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {
