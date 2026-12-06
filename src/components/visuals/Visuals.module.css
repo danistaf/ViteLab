@@ -560,3 +560,108 @@
 .pipeline p {
   margin: 0;
 }
+
+/* Fase 6: CSS */
+.cssFigure {
+  margin: 0;
+  min-width: 0;
+}
+
+.cssOut {
+  margin: 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.cssStack {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cssOut [data-prefixed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.checkList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.supportList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.supportList li {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.supportList li[data-support='no'] {
+  border-left-color: var(--danger);
+}
+
+.supportList li[data-support='partial'] {
+  border-left-color: var(--accent);
+}
+
+.supportList p {
+  margin: 0;
+}
+
+.supportLevel {
+  font-weight: 600;
+}
+
+.cssStack {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cssOut [data-prefixed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.checkList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.network tr[data-support='no'] td:nth-child(2) {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.network tr[data-support='partial'] td:nth-child(2) {
+  color: var(--text);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.cssWrap {
+  white-space: pre-wrap;
+  word-break: break-all;
+}

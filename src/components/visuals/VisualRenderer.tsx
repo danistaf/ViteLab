@@ -11,6 +11,13 @@ import { HmrVsReload } from './HmrVsReload'
 import { ModuleScale } from './ModuleScale'
 import { NetworkPanel } from './NetworkPanel'
 import { PagesBase } from './PagesBase'
+import {
+  BrowserslistSandbox,
+  CssMinify,
+  PostcssPipeline,
+  SassCompile,
+  SupportsCheck,
+} from './CssVisuals'
 import { PathResolver } from './PathResolver'
 import { ScaffoldTree } from './ScaffoldTree'
 import { ServerCompare } from './ServerCompare'
@@ -37,6 +44,11 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'commit-classifier': CommitClassifier,
   'deploy-upload': DeployUpload,
   'pages-base': PagesBase,
+  'postcss-pipeline': PostcssPipeline,
+  'browserslist-sandbox': BrowserslistSandbox,
+  'sass-compile': SassCompile,
+  'css-minify': CssMinify,
+  'supports-check': SupportsCheck,
   'deploy-pipeline': DeployPipeline,
 }
 

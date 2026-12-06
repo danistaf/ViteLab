@@ -7,6 +7,9 @@
 import { gzipSync, strToU8 } from 'fflate'
 import { CAPTURED } from '../../content/realOutputs'
 import type { FileEntry, ProjectSnapshot, SimEvent } from '../types'
+import { lightningMinify } from '../css/css'
+import { cssConfig, processCssModule } from '../css/pipeline'
+import type { CssTarget } from '../css/prefixData'
 import { basename, entrySize, extension, isFile, readText } from '../vfs/vfs'
 import { buildModuleGraph, htmlRefs, resolveSpecifier, type BrokenImport } from './graph'
 import { contentHash } from './hash'
@@ -49,13 +52,9 @@ export function minifyJs(code: string): string {
     .join('\n')
 }
 
-export function minifyCss(css: string): string {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .trim()
+/** Minifica como Vite 8 (Lightning CSS), para el objetivo por defecto si no se indica otro */
+export function minifyCss(css: string, target: CssTarget = 'baseline'): string {
+  return lightningMinify(css, target)
 }
 
 function gzipSize(entry: FileEntry): number | undefined {
@@ -124,10 +123,19 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     })
 
   // CSS: todo el CSS alcanzable se une en un único archivo
-  const css = modules
-    .filter((m) => m.kind === 'css')
-    .map((m) => minifyCss(rewrite(readText(vfs, m.path) ?? '', m.path)))
-    .join('')
+  const cssConf = cssConfig(vfs)
+  const cssParts: string[] = []
+  for (const m of modules.filter((x) => x.kind === 'css')) {
+    const processed = processCssModule(vfs, m.path)
+    if (processed.error) {
+      result.errors.push(processed.error)
+      return result
+    }
+    cssParts.push(rewrite(processed.css, m.path))
+  }
+  const css = cssConf.cssMinify
+    ? minifyCss(cssParts.join('\n'), cssConf.cssTarget)
+    : cssParts.join('\n')
   // JS: los módulos se agrupan en un único fragmento (sin división de código)
   const js = modules
     .filter((m) => m.kind === 'js')
@@ -143,7 +151,8 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   let jsFile: string | null = null
   if (css) {
     cssFile = `assets/index-${contentHash(css)}.css`
-    result.dist[`dist/${cssFile}`] = { kind: 'text', content: css }
+    // Vite termina el archivo con un salto de línea
+    result.dist[`dist/${cssFile}`] = { kind: 'text', content: `${css}\n` }
   }
   if (modules.some((m) => m.kind === 'js')) {
     jsFile = `assets/index-${contentHash(js)}.js`
@@ -241,7 +250,13 @@ export function formatKb(bytes: number): string {
 export function formatBuildOutput(result: BuildResult, durationMs: number): string[] {
   const head = [`vite v${CAPTURED.vite} building client environment for production...`]
   if (!result.ok) {
-    return [...head, 'transforming...', ...result.errors.map((e) => `✗ ${e}`), 'error during build']
+    return [
+      ...head,
+      'transforming...',
+      '✗ Build failed',
+      'error during build:',
+      ...result.errors.flatMap((e) => e.split('\n')),
+    ]
   }
   const nameWidth = Math.max(...result.report.map((r) => r.path.length)) + 2
   const sizeWidth = Math.max(...result.report.map((r) => formatKb(r.bytes).length))

@@ -43,6 +43,16 @@ pre {
   font-family: var(--font-mono);
 }
 
+/* Sin ligaduras: >=, => o != se ven tal como se escriben */
+code,
+kbd,
+pre,
+textarea,
+input,
+[class*='mono'] {
+  font-variant-ligatures: none;
+}
+
 kbd {
   padding: 0 var(--space-1);
   border: 1px solid var(--border);

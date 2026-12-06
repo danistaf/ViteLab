@@ -7,8 +7,6 @@ import {
   CAPTURED,
   DEV_PORT,
   DEV_READY_MS,
-  NODE_MODULES_PACKAGES,
-  NPM_INSTALL_OUTPUT,
   PREVIEW_PORT,
   packageLockStub,
 } from '../../content/realOutputs'
@@ -22,12 +20,12 @@ import {
 } from '../simulator/build'
 import { devRequests, previewRequests } from '../simulator/simulator'
 import { runGit } from './git'
+import { EXTRA_PACKAGES, npmInstallPackages } from './npmPackages'
 import type { ProjectSnapshot, SimEvent } from '../types'
 import {
   isDir,
   isFile,
   listDir,
-  mkdir,
   normalizePath,
   readText,
   remove,
@@ -86,6 +84,8 @@ export const KNOWN_COMMANDS = [
   'ls',
   'cat',
   'npm install',
+  'npm install -D autoprefixer',
+  'npm install -D sass-embedded',
   'npm run dev',
   'npm run build',
   'npm run preview',
@@ -232,8 +232,9 @@ export function runCommand(input: string, ctx: CommandContext): CommandResult {
     return changeDir(rest.length > 0 ? [sub ?? '', ...rest].join(' ') : (sub ?? ''), ctx)
   if (cmd === 'ls' || cmd === 'dir') return listFiles(sub, ctx)
   if (cmd === 'cat' || cmd === 'type') return catFile(sub, ctx)
-  if (cmd === 'npm' && (sub === 'install' || sub === 'i') && rest.length === 0)
-    return npmInstall(ctx)
+  if (cmd === 'npm' && (sub === 'install' || sub === 'i' || sub === 'add')) {
+    return npmInstall(ctx, rest)
+  }
   if (cmd === 'npm' && sub === 'run') return npmRun(rest[0], ctx)
   if (cmd === 'npm' && (sub === 'start' || sub === 'dev' || sub === 'build' || sub === 'preview')) {
     return result(
@@ -426,17 +427,28 @@ function needProject(ctx: CommandContext): CommandResult | null {
   })
 }
 
-function npmInstall(ctx: CommandContext): CommandResult {
+function npmInstall(ctx: CommandContext, args: string[] = []): CommandResult {
   const blocked = needProject(ctx)
   if (blocked) return blocked
-  let vfs = mkdir(ctx.vfs, 'node_modules')
-  vfs = remove(vfs, 'node_modules')
-  for (const pkg of NODE_MODULES_PACKAGES) vfs = mkdir(vfs, `node_modules/${pkg}`)
+  const dev = args.some((a) => a === '-D' || a === '--save-dev')
+  const names = args.filter((a) => !a.startsWith('-'))
+  const unknown = names.filter((n) => !(n in EXTRA_PACKAGES))
+  if (unknown.length > 0) {
+    return result(
+      ctx,
+      [
+        out(`En esta simulación no se puede instalar ${unknown.join(', ')}.`, 'warning'),
+        out(`Paquetes disponibles: ${Object.keys(EXTRA_PACKAGES).join(', ')}`, 'muted'),
+      ],
+      { recognized: false },
+    )
+  }
+  const outcome = npmInstallPackages(ctx.vfs, names, dev)
   const name = ctx.session.projectName ?? DEFAULT_PROJECT_NAME
-  vfs = writeText(vfs, 'package-lock.json', packageLockStub(name))
+  const vfs = writeText(outcome.vfs, 'package-lock.json', packageLockStub(name))
   return result({ ...ctx, vfs }, [
     out(''),
-    ...NPM_INSTALL_OUTPUT.map((t) => out(t, t.startsWith('found') ? 'success' : 'normal')),
+    ...outcome.lines.map((t) => out(t, t.startsWith('found') ? 'success' : 'normal')),
   ])
 }
 

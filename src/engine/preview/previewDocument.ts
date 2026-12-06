@@ -6,6 +6,7 @@
  */
 import type { FileEntry, ProjectSnapshot } from '../types'
 import { basename, entrySize, isFile, normalizePath, readText } from '../vfs/vfs'
+import { processCssModule } from '../css/pipeline'
 import { distSite } from '../simulator/build'
 import { buildModuleGraph, resolveSpecifier } from '../simulator/graph'
 import { configBase } from '../terminal/terminal'
@@ -131,6 +132,12 @@ export function previewDocument(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): 
   html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${head}</head>`) : head + html
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${scripts}</body>`) : html + scripts
 
+  if (mode === 'dev') {
+    for (const p of graph.order.filter((x) => graph.nodes[x]?.kind === 'css')) {
+      const error = processCssModule(vfs, p).error
+      if (error) notes.push(error.replace(/\n/g, ' · '))
+    }
+  }
   if (graph.broken.length > 0) {
     const list = graph.broken
       .map(
@@ -155,7 +162,7 @@ export function previewCss(vfs: ProjectSnapshot, mode: 'dev' | 'preview'): strin
   return graph.order
     .filter((p) => graph.nodes[p]?.kind === 'css')
     .map((p) =>
-      (readText(root, p) ?? '').replace(
+      (mode === 'dev' ? processCssModule(root, p).css : (readText(root, p) ?? '')).replace(
         /url\(\s*["']?([^"')]+?)["']?\s*\)/g,
         (all, spec: string) => {
           const found = locate(root, p, spec)

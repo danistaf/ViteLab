@@ -97,3 +97,18 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D58 | La vista previa de producción y `vite preview` respetan `base`: sirven dist/ bajo `/<base>/`. La visual de la lección 13 simula las peticiones a `alumno.github.io` con el dist/ real del alumno (404 sin base, 200 con ella). Usuario de ejemplo: `alumno`. | El alumno ve el fallo y el arreglo con su propio proyecto. |
 | D59 | Al terminar un reto de ordenar o predecir que tiene acciones en su solución, se aplican al proyecto (la lección 14 crea así `.github/workflows/deploy.yml`). | El proyecto avanza aunque el reto no sea de editar archivos. |
 | D60 | Cada borrador de lección guarda una huella del contenido de la lección. Si la lección cambia (por ejemplo, tras publicar una versión nueva del curso), el borrador se descarta y la lección empieza de cero. | Un borrador antiguo podía dejar el proyecto en un estado que ya no encaja con la lección. |
+
+
+## Hito 4 · Fase 6 (lecciones 15 a 19)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D61 | Datos de CSS de Vite 8.4.1 comprobados el 5 dic 2026 en la documentación y con builds reales: Vite aplica `postcss.config.*` solo, no trae Autoprefixer, `build.cssMinify` es `'lightningcss'` y `build.cssTarget` por defecto es chrome111, edge111, firefox114, safari16.4 e ios16.4. | Dato sensible a la versión; está en `src/engine/css/prefixData.ts` y en las lecciones 15 a 19. |
+| D62 | En Vite 8, Browserslist solo guía a Autoprefixer (en dev y como entrada del build). Los prefijos finales de dist/ los decide Lightning CSS según `build.cssTarget`, que ignora Browserslist. Las lecciones 15, 16 y 18 lo explican así y el sandbox muestra las dos salidas. | Es el comportamiento real y evita enseñar algo que el alumno no verá en su build. |
+| D63 | La minificación simulada reproduce byte a byte la de Lightning CSS en el CSS del curso y en las pruebas capturadas (colores, `#0000`, `.5`, prefijos, anidamiento, `@supports`, respaldos que sobran). Trabaja con un conjunto cerrado de propiedades con prefijo y aproxima el orden de declaraciones por grupos; las que usan `var()` se quedan en su sitio. | Fiel donde el curso lo usa; el resto se marca como simulado. |
+| D64 | Autoprefixer simulado con los datos de Autoprefixer 10.7.1, Browserslist 4.29.6 y caniuse-lite 1.0.30001830, para seis consultas cerradas. Una consulta combinada da la unión de prefijos. El soporte por navegador de la lección 19 sale de la misma versión de caniuse-lite. | Salidas reales capturadas, no inventadas. |
+| D65 | La lección 17 (Sass) es opcional: la lección 18 parte del final de la 16. Sass simulado: variables, anidamiento, mixins y `rgba(#hex, a)`, con los errores reales de variable y de paquete ausente. | Sass no es necesario para seguir el curso. |
+| D66 | `npm install <paquete>` simulado para autoprefixer, sass-embedded y postcss con los números reales de npm; instalar dos veces da «up to date». Un `npm install` sin argumentos sigue contando como instalación limpia. Otro paquete muestra la lista de disponibles. | La terminal no puede instalar cualquier paquete; mejor decirlo claro. |
+| D67 | El CSS de dist/ termina en salto de línea, como en Vite real. | Los tamaños y hashes coinciden con el build real. |
+| D68 | Las ligaduras tipográficas se desactivan en código, editores y terminal. | Algunas fuentes dibujaban `>=` como `≥` y confundía al leer consultas como `safari >= 15`. |
+| D69 | Las capturas para comprobar salidas se hicieron en una carpeta temporal fuera del proyecto. | No ensucian el repositorio. |

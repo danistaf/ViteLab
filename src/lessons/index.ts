@@ -14,6 +14,11 @@ import { lesson11 } from './phase-04/lesson-11'
 import { lesson12 } from './phase-05/lesson-12'
 import { lesson13 } from './phase-05/lesson-13'
 import { lesson14 } from './phase-05/lesson-14'
+import { lesson15 } from './phase-06/lesson-15'
+import { lesson16 } from './phase-06/lesson-16'
+import { lesson17 } from './phase-06/lesson-17'
+import { lesson18 } from './phase-06/lesson-18'
+import { lesson19 } from './phase-06/lesson-19'
 
 /** Lecciones escritas */
 export const LESSON_CONTENT: Lesson[] = [
@@ -31,6 +36,11 @@ export const LESSON_CONTENT: Lesson[] = [
   lesson12,
   lesson13,
   lesson14,
+  lesson15,
+  lesson16,
+  lesson17,
+  lesson18,
+  lesson19,
 ]
 
 /**

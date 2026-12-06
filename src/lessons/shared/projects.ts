@@ -160,7 +160,8 @@ export const LOGO = { kind: 'image', format: 'png', bytes: 6214, alt: 'Logo de M
  */
 export function builtCss(css: string): { filename: string; content: string } {
   const content = minifyCss(css)
-  return { filename: `dist/assets/index-${contentHash(content)}.css`, content }
+  // Vite termina el archivo con un salto de línea
+  return { filename: `dist/assets/index-${contentHash(content)}.css`, content: `${content}\n` }
 }
 
 /** index.html tal como queda al final de la fase 3 (lección 8) */
@@ -237,4 +238,150 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+`
+
+/** Color de acento del proyecto desde la lección 6 */
+export const COURSE_ACCENT = '#c2410c'
+
+/** Estilos del menú (fase 6): un fondo translúcido con desenfoque y enlaces sin selección de texto */
+export const MENU_CSS = `
+.menu {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.15);
+  backdrop-filter: blur(8px);
+  user-select: none;
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+}
+`
+
+/** Menú con un fondo opaco de respaldo y el translúcido solo si hay backdrop-filter (lección 19) */
+export const MENU_CSS_SUPPORTS = `
+.menu {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-texto);
+  backdrop-filter: blur(8px);
+  user-select: none;
+}
+
+@supports (backdrop-filter: blur(8px)) {
+  .menu {
+    background: rgb(255 255 255 / 0.15);
+  }
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+}
+`
+
+/** style.css del proyecto en la fase 6 */
+export const PHASE6_STYLE = courseStyleCss(COURSE_ACCENT) + MENU_CSS
+
+/** postcss.config.js con Autoprefixer (lección 15) */
+export const POSTCSS_CONFIG = `import autoprefixer from 'autoprefixer'
+
+export default {
+  plugins: [autoprefixer],
+}
+`
+
+/**
+ * package.json del proyecto tal como lo deja npm: devDependencies en orden alfabético
+ * y, si se indica, la consulta de Browserslist al final.
+ */
+export function coursePackageJson(
+  devDependencies: Record<string, string>,
+  browserslist?: string[],
+): string {
+  const pkg: Record<string, unknown> = {
+    name: PROJECT_NAME,
+    version: '0.0.0',
+    private: true,
+    type: 'module',
+    scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
+    devDependencies: Object.fromEntries(
+      Object.entries({ vite: '^8.4.0', ...devDependencies }).sort(([a], [b]) => a.localeCompare(b)),
+    ),
+  }
+  if (browserslist) pkg.browserslist = browserslist
+  return `${JSON.stringify(pkg, null, 2)}\n`
+}
+
+/** Hoja de Sass de la lección 17, con el color repetido (antes de usar una variable) */
+export const SERVICIOS_SCSS = `// Tarjetas de servicios, escritas con Sass
+.servicios {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+
+  .servicio {
+    padding: 1rem;
+    border: 2px solid #c2410c;
+    border-radius: 0.5rem;
+
+    h3 {
+      margin: 0 0 0.5rem;
+      color: #c2410c;
+    }
+
+    &:hover {
+      background: rgba(#c2410c, 0.1);
+    }
+  }
+}
+`
+
+/** La misma hoja con una variable para el color (solución de la lección 17) */
+export const SERVICIOS_SCSS_VARIABLE = `// Tarjetas de servicios, escritas con Sass
+$acento: #c2410c;
+
+.servicios {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+
+  .servicio {
+    padding: 1rem;
+    border: 2px solid $acento;
+    border-radius: 0.5rem;
+
+    h3 {
+      margin: 0 0 0.5rem;
+      color: $acento;
+    }
+
+    &:hover {
+      background: rgba($acento, 0.1);
+    }
+  }
+}
+`
+
+/** main.js de la lección 17: carga también la hoja de Sass y pinta los servicios */
+export const SERVICIOS_MAIN_JS = `import '../css/style.css'
+import '../css/servicios.scss'
+
+document.querySelector('#app').innerHTML = \`
+  <h2>Servicios</h2>
+  <ul class="servicios">
+    <li class="servicio"><h3>Diseño web</h3><p>Páginas claras y rápidas.</p></li>
+    <li class="servicio"><h3>Formación</h3><p>Cursos prácticos de Vite.</p></li>
+    <li class="servicio"><h3>Publicación</h3><p>Tu web en GitHub Pages.</p></li>
+  </ul>
+\`
 `

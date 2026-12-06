@@ -16,6 +16,11 @@ export const VISUAL_IDS = [
   'deploy-upload',
   'pages-base',
   'deploy-pipeline',
+  'postcss-pipeline',
+  'browserslist-sandbox',
+  'sass-compile',
+  'css-minify',
+  'supports-check',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

@@ -3,6 +3,7 @@
  * y el motor ejecuta la función registrada: nunca se evalúa código escrito en la lección.
  * Formato del id: "nombre" o "nombre:argumento".
  */
+import { browserslistQuery, normalizeQuery, processCssModule } from '../css/pipeline'
 import { buildModuleGraph } from '../simulator/graph'
 import type { ProjectSnapshot, ValidatorId } from '../types'
 import { isDir, isFile, normalizePath, readText } from '../vfs/vfs'
@@ -80,6 +81,62 @@ export const VALIDATORS: Record<string, Validator> = {
       message: `dist/ no usa todavía la base ${arg}: vuelve a ejecutar npm run build después de cambiar vite.config.js.`,
     }
   },
+  /** El paquete está en package.json y en node_modules/ */
+  installed: ({ vfs }, arg) => {
+    let declared: boolean
+    try {
+      const pkg = JSON.parse(readText(vfs, 'package.json') ?? '{}') as {
+        dependencies?: Record<string, string>
+        devDependencies?: Record<string, string>
+      }
+      declared = arg in { ...pkg.dependencies, ...pkg.devDependencies }
+    } catch {
+      declared = false
+    }
+    return {
+      ok: declared && isDir(vfs, `node_modules/${arg}`),
+      message: `Falta instalar ${arg}: npm install -D ${arg}`,
+    }
+  },
+  /** El CSS que sirve el servidor de desarrollo (tras Sass y PostCSS) contiene el texto */
+  'dev-css-contains': ({ vfs }, arg) => {
+    const graph = buildModuleGraph(vfs)
+    const sheets = graph.order.filter((p) => graph.nodes[p]?.kind === 'css')
+    const results = sheets.map((p) => processCssModule(vfs, p))
+    const error = results.find((r) => r.error)?.error
+    if (error) return { ok: false, message: `El servidor da un error: ${error.split('\n').at(-1)}` }
+    return {
+      ok: results.some((r) => r.css.includes(arg)),
+      message: `El CSS que sirve Vite todavía no tiene ${arg}.`,
+    }
+  },
+  /** La consulta de Browserslist del proyecto (package.json o .browserslistrc) */
+  browserslist: ({ vfs }, arg) => {
+    const query = browserslistQuery(vfs)
+    return {
+      // El orden de las partes no importa: "safari >= 15, defaults" vale igual
+      ok: sameParts(query, normalizeQuery(arg)),
+      message: query
+        ? `La consulta de Browserslist es «${query}», no «${arg}».`
+        : 'No encuentro la consulta de Browserslist: añade "browserslist" a package.json.',
+    }
+  },
+  /** El texto aparece una sola vez en el archivo (por ejemplo, un color sustituido por una variable) */
+  once: ({ content }, arg) => ({
+    ok: (content ?? '').split(arg).length - 1 === 1,
+    message: `${arg} tiene que aparecer una sola vez.`,
+  }),
+}
+
+function sameParts(a: string, b: string): boolean {
+  const parts = (q: string) =>
+    q
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .sort()
+      .join('|')
+  return parts(a) === parts(b)
 }
 
 export function parseValidatorId(id: ValidatorId): { name: string; arg: string } {

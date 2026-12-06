@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 5 dic 2026 (Hito 4, fase 5)
+Última actualización: 5 dic 2026 (Hito 4, fase 6)
 
 ## Hitos
 
@@ -10,14 +10,24 @@
 | 1 | Esqueleto: layout, rutas, estado, progreso, Sin bloqueos, presentador básico | ✅ Aprobado |
 | 2 | Motor: vfs, terminal (fases 1 a 3), árbol, vista previa, evaluador, CompareView | ✅ Aprobado |
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
-| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fase 4 aprobada; fases 4 y 5 aprobadas; fases 6 a 8 pendientes |
+| 4 | Fases 4 a 8 (lecciones 9 a 27) | 🔶 Fases 4 y 5 aprobadas; fase 6 en revisión; fases 7 y 8 pendientes |
 | 5 | Fases 12 y 15 | ⏳ Pendiente |
 | 6 | Fases 9 a 11, 13 y 14 | ⏳ Pendiente |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
 
-**Hito 4 (en curso): fase 5, lecciones 12 a 14 (aprobada)**
+**Hito 4 (en curso): fase 6, lecciones 15 a 19 (en revisión)**
+
+- Lección 15: `npm install -D autoprefixer` y `postcss.config.js`; el CSS que sirve `npm run dev` gana `-webkit-user-select` y `-webkit-backdrop-filter`.
+- Lección 16 (sandbox): consultas de Browserslist y `build.cssTarget`, con el CSS real del alumno; el reto añade `"browserslist": ["defaults", "safari >= 15"]` a package.json. Enseña que en Vite 8 Browserslist guía a Autoprefixer y el build sigue a `build.cssTarget`.
+- Lección 17 (opcional): Sass con `sass-embedded`, variables, anidamiento y el error real si falta el paquete.
+- Lección 18: minificación con Lightning CSS, tamaños con y sin gzip y reto de predecir cómo queda un color.
+- Lección 19: respaldos, `@supports` y soporte por navegador; el reto deja un fondo opaco y el translúcido dentro de `@supports`.
+- Motor CSS (`src/engine/css`): Autoprefixer, Sass y la minificación de Lightning CSS simulados y comprobados byte a byte con Vite 8.4.1 real. `npm install <paquete>` en la terminal para autoprefixer, sass-embedded y postcss. Validadores `installed`, `dev-css-contains`, `browserslist` y `once`.
+- 231 tests. Lint y build pasan.
+
+**Hito 4: fase 5, lecciones 12 a 14 (aprobada)**
 
 - Lección 12: qué se publica (solo dist/), comprobador de qué subir y build + preview antes de subir.
 - Lección 13 (demo estrella): la web publicada en `alumno.github.io/mi-web/` da 404 sin `base`; el alumno crea `vite.config.js` con `base: '/mi-web/'`, vuelve a construir y la tabla de peticiones pasa a verde.
@@ -76,8 +86,8 @@
 
 ## Qué falta
 
-- Fases 6 a 8 del Hito 4 (lecciones 15 a 27).
-- El sandbox limitado (lecciones 16, 28 y 30) llega con sus lecciones.
+- Fases 7 y 8 del Hito 4 (lecciones 20 a 27). La lección 20 sigue mostrando la lección de ejemplo del motor.
+- El sandbox limitado de las lecciones 28 y 30 llega con sus lecciones.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar
