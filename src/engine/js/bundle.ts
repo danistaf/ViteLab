@@ -13,6 +13,7 @@ import { FINAL_JS_BUILDS } from '../../content/finalJsBuilds'
 import { PAGES_JS_BUILDS } from '../../content/pagesJsBuilds'
 import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
+import { ARCHITECTURE_JS_BUILDS } from '../../content/architectureFiles'
 import { CONFIG_JS_BUILDS } from '../../content/configJsBuilds'
 import type { CapturedJsBuild } from '../../content/jsBuilds'
 import { lazyModules, resolveSpecifier, type ModuleGraph } from '../simulator/graph'
@@ -128,6 +129,7 @@ const CAPTURES = [
   ...PAGES_JS_BUILDS,
   ...FINAL_JS_BUILDS,
   ...CONFIG_JS_BUILDS,
+  ...ARCHITECTURE_JS_BUILDS,
 ]
 
 /** El alias que usa el curso en las capturas: '@' → src */

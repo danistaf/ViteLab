@@ -47,6 +47,9 @@ export const VISUAL_IDS = [
   'plugin-pipeline',
   'legacy-build',
   'bundle-map',
+  'architecture-map',
+  'naming-check',
+  'responsibility-check',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

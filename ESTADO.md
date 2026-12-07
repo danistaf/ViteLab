@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 6, fase 10 aprobada)
+Última actualización: 7 dic 2026 (Hito 6, fase 11 aprobada)
 
 ## Hitos
 
@@ -16,6 +16,13 @@
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 6: fase 11, lecciones 37 a 39 (aprobada)**
+
+- La 37 parte del final de la 36. main.js se reparte en `src/js/secciones/` (portada.js, pie.js y contacto.js); el build de ese estado es el real de Vite 8.4.1 (12 módulos, index-….js 3,38 kB, contacto idéntico).
+- Lección 37: arquitectura por capas (entrada, secciones, utilidades) con el mapa de imports del proyecto. Lección 38: convenciones de nombres, con un PieDePagina.js que hay que renombrar y la diferencia real entre Windows (no distingue mayúsculas, capturado) y Linux. Lección 39: responsabilidades, escalabilidad y mantenimiento, con README.md.
+- Tres visuales nuevas que leen el proyecto: architecture-map, naming-check y responsibility-check.
+- 459 tests. Lint y build pasan.
 
 **Hito 6: fase 10, lecciones 33 a 36 (aprobada)**
 

@@ -910,3 +910,22 @@ ul.legend li {
 .treeDep {
   background: color-mix(in srgb, var(--danger) 22%, var(--surface));
 }
+
+/* Fase 11: mapa de la arquitectura */
+.archLayers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+
+.archList {
+  display: grid;
+  gap: 2px;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileButton[data-related='true'] {
+  outline: 1px dashed var(--accent);
+}

@@ -186,3 +186,14 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D107 | rollup-plugin-visualizer se instala de verdad en el proyecto (27 paquetes, real). El build simulado escribe stats.html en la raíz con un contenido reducido que lo dice; el mapa real se ve en la visual. | El informe real es una página de 184 kB generada por el plugin. El informe de la terminal no cambia, como en Vite 8.4.1. |
 | D108 | El mapa del bundle usa los datos raw-data reales de tres builds: el proyecto, con lodash y con lodash-es. El ejemplo de lodash no se aplica al proyecto: el reto de la 36 es de predecir. | El PROMPT pide «datos de ejemplo»; con builds reales, la diferencia (3,34 kB, 74,13 kB y 5,65 kB) es la verdadera. |
 | D109 | La lección de ejemplo de la prueba de App pasa a la 37 (todavía sin contenido). | La 33 ya tiene reto propio. |
+
+## Hito 6 · Fase 11 (lecciones 37 a 39)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D110 | La 37 parte del final de la 36 y reparte main.js en `src/js/secciones/` (portada.js, pie.js y contacto.js movido). El build de ese estado está capturado con Vite 8.4.1 (12 módulos, 3,38 kB). | Es la reorganización natural del proyecto avanzado; con la captura, el JS de dist/ es el real. |
+| D111 | La 38 empieza con un cambio «de un compañero» (PieDePagina.js) que el alumno renombra; al terminar, el proyecto vuelve a ser idéntico al final de la 37. | El reto practica la convención con un caso concreto sin alterar la cadena de estados. |
+| D112 | La simulación distingue mayúsculas en los nombres de archivo, como Linux y GitHub Actions. La lección lo dice y enseña que en Windows el build real es idéntico (capturado). El error exacto de Linux no se cita porque no se ha podido ejecutar. | Es el comportamiento que importa al publicar; no se inventa una salida que no se ha visto. |
+| D113 | Las visuales de la fase (mapa de la arquitectura, revisión de nombres y responsabilidades) se calculan con el proyecto del alumno, leyendo el código, y lo dicen. | Cambian en cuanto el alumno reorganiza o renombra, que es lo que se enseña. |
+| D114 | La 39 añade README.md (no forma parte del build). | Documentar es la parte de mantenimiento que el alumno puede practicar en el proyecto. |
+| D115 | La lección de ejemplo de la prueba de App pasa a la 46 (fase 13, todavía sin contenido). | La 37 ya tiene reto propio. |
