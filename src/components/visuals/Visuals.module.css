@@ -929,3 +929,21 @@ ul.legend li {
 .fileButton[data-related='true'] {
   outline: 1px dashed var(--accent);
 }
+
+/* Fase 13: calidad y automatización */
+.pipeline li[data-state='failed'] {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.pipeline li[data-state='skipped'] {
+  color: var(--text-muted);
+}
+
+.cssOut [data-removed='true'] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.cssOut [data-gap='true'] {
+  color: var(--text-muted);
+}

@@ -21,7 +21,12 @@ export interface ExtraPackage {
   dirs: string[]
   /** Dependencias que también están en esta lista (se instalan con él si faltan) */
   requires?: string[]
+  /** Avisos de npm antes del resumen (reales, con el Node simulado) */
+  warnings?: string[]
 }
+
+/** Paquetes de eslint que piden financiación (42 en total tras instalarlo en el proyecto de la lección 45) */
+const ESLINT_FUNDING = 18
 
 export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
   autoprefixer: {
@@ -181,6 +186,114 @@ export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
       'yargs-parser',
     ],
   },
+  /**
+   * Fase 13 (capturados el 7 dic 2026 sobre el proyecto de la lección 45). eslint, @eslint/js y
+   * globals se instalaron juntos: 79 paquetes nuevos, 77 de ellos de eslint (75 carpetas y 2
+   * copias anidadas). Instalados por separado, los números son un reparto aproximado.
+   */
+  eslint: {
+    version: '^10.16.0',
+    added: 77,
+    funding: ESLINT_FUNDING,
+    seconds: 4,
+    dirs: [
+      '@cacheable/memory',
+      '@cacheable/utils',
+      '@eslint-community/eslint-utils',
+      '@eslint-community/regexpp',
+      '@eslint/config-array',
+      '@eslint/config-helpers',
+      '@eslint/core',
+      '@eslint/object-schema',
+      '@eslint/plugin-kit',
+      '@humanfs/core',
+      '@humanfs/node',
+      '@humanfs/types',
+      '@humanwhocodes/module-importer',
+      '@humanwhocodes/retry',
+      '@isaacs/nonrecursive-glob-match',
+      '@keyv/bigmap',
+      '@keyv/serialize',
+      '@types/esrecurse',
+      '@types/json-schema',
+      'acorn',
+      'acorn-jsx',
+      'ajv',
+      'balanced-match',
+      'brace-expansion',
+      'cacheable',
+      'cross-spawn',
+      'debug',
+      'deep-is',
+      'escape-string-regexp',
+      'eslint',
+      'eslint-scope',
+      'eslint-visitor-keys',
+      'espree',
+      'esquery',
+      'esrecurse',
+      'estraverse',
+      'esutils',
+      'fast-deep-equal',
+      'fast-json-stable-stringify',
+      'fast-levenshtein',
+      'file-entry-cache',
+      'find-up',
+      'flat-cache',
+      'flatted',
+      'glob-parent',
+      'hashery',
+      'hookified',
+      'ignore',
+      'imurmurhash',
+      'is-extglob',
+      'is-glob',
+      'isexe',
+      'json-schema-traverse',
+      'json-stable-stringify-without-jsonify',
+      'keyv',
+      'levn',
+      'locate-path',
+      'minimatch',
+      'ms',
+      'natural-compare',
+      'optionator',
+      'p-limit',
+      'p-locate',
+      'path-exists',
+      'path-key',
+      'prelude-ls',
+      'punycode',
+      'qified',
+      'shebang-command',
+      'shebang-regex',
+      'type-check',
+      'uri-js',
+      'which',
+      'word-wrap',
+      'yocto-queue',
+    ],
+  },
+  '@eslint/js': { version: '^10.0.1', added: 1, funding: 0, seconds: 2, dirs: ['@eslint/js'] },
+  globals: { version: '^17.15.0', added: 1, funding: 0, seconds: 2, dirs: ['globals'] },
+  /** Con --save-exact (-E) se guarda sin ^ */
+  prettier: { version: '^3.10.2', added: 1, funding: 1, seconds: 2, dirs: ['prettier'] },
+  husky: { version: '^9.1.7', added: 1, funding: 1, seconds: 2, dirs: ['husky'] },
+  'lint-staged': {
+    version: '^17.7.0',
+    added: 3,
+    funding: 1,
+    seconds: 2,
+    dirs: ['lint-staged', 'string-argv', 'tinyexec'],
+    // Aviso real: lint-staged 17 pide Node 22.22.1 o más y la terminal simula Node 22.14.0
+    warnings: [
+      'npm warn EBADENGINE Unsupported engine {',
+      "npm warn EBADENGINE   package: 'lint-staged@17.7.0',",
+      "npm warn EBADENGINE   required: { node: '>=22.22.1' },",
+      "npm warn EBADENGINE   current: { node: 'v22.14.0', npm: '11.6.2' }",
+      'npm warn EBADENGINE }',
+    ],
+  },
   /** Ya viene con Vite: instalarlo solo lo anota en package.json */
   postcss: { version: '^8.5.34', added: 0, funding: 0, seconds: 1, dirs: [] },
 }
@@ -229,6 +342,8 @@ const installed = (vfs: ProjectSnapshot, name: string) =>
 export interface InstallOutcome {
   vfs: ProjectSnapshot
   lines: string[]
+  /** Avisos (npm warn …) que se escriben antes del resumen */
+  warnings: string[]
 }
 
 function summary(added: number, audited: number, funding: number, seconds: number): string[] {
@@ -254,6 +369,7 @@ export function npmInstallPackages(
   vfs: ProjectSnapshot,
   names: string[],
   dev: boolean,
+  exact = false,
 ): InstallOutcome {
   let next = vfs
   let added = 0
@@ -265,7 +381,10 @@ export function npmInstallPackages(
     const pkg = readPkg(next)
     const field = dev ? 'devDependencies' : 'dependencies'
     const deps = { ...(pkg[field] ?? {}) }
-    for (const n of names) deps[n] = EXTRA_PACKAGES[n]!.version
+    for (const n of names) {
+      const version = EXTRA_PACKAGES[n]!.version
+      deps[n] = exact ? version.replace(/^[\^~]/, '') : version
+    }
     pkg[field] = sortKeys(deps)
     next = writeText(next, 'package.json', `${JSON.stringify(pkg, null, 2)}\n`)
   }
@@ -279,13 +398,16 @@ export function npmInstallPackages(
   }
   const wanted = withRequired(declaredExtras(next))
   let newOnes = 0
+  const warnings: string[] = []
   for (const n of wanted) {
     const extra = EXTRA_PACKAGES[n]!
     if (!fresh && installed(vfs, n)) continue
+    warnings.push(...(extra.warnings ?? []))
     for (const d of extra.dirs) next = mkdir(next, `node_modules/${d}`)
     added += extra.added
     seconds = Math.max(seconds, extra.seconds)
-    newOnes++
+    // Los paquetes sueltos (@eslint/js, globals) no alargan la instalación
+    if (extra.added > 1) newOnes++
   }
   // Varios paquetes nuevos en una orden tardan algo más (3 s cada uno, 5 s los tres juntos)
   if (!fresh && newOnes > 1) seconds += newOnes - 1
@@ -297,5 +419,5 @@ export function npmInstallPackages(
   const extras = withRequired(declaredExtras(next)).map((n) => EXTRA_PACKAGES[n]!)
   const audited = BASE.audited + extras.reduce((s, e) => s + e.added, 0)
   const funding = BASE.funding + extras.reduce((s, e) => s + e.funding, 0)
-  return { vfs: next, lines: summary(added, audited, funding, seconds) }
+  return { vfs: next, lines: summary(added, audited, funding, seconds), warnings }
 }

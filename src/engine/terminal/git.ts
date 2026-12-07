@@ -36,6 +36,8 @@ export interface GitState {
   pushed: Record<string, string>
   /** Rama local → rama remota que sigue */
   upstream: Record<string, string>
+  /** core.hooksPath (Husky lo pone en .husky/_) */
+  hooksPath?: string
 }
 
 export interface GitLine {
@@ -87,7 +89,20 @@ function globToRegExp(glob: string): RegExp {
 
 /** ¿Ignora .gitignore esta ruta? Admite lo que usa la plantilla: nombres, comodines y carpeta/* */
 export function isIgnored(vfs: ProjectSnapshot, path: string): boolean {
-  const rules = (readText(vfs, '.gitignore') ?? '')
+  if (matchesIgnoreFile(readText(vfs, '.gitignore') ?? '', path)) return true
+  // .gitignore de las subcarpetas (Husky deja uno con * en .husky/_)
+  const parts = path.split('/')
+  for (let i = 1; i < parts.length; i++) {
+    const dir = parts.slice(0, i).join('/')
+    const rules = readText(vfs, `${dir}/.gitignore`)
+    if (rules !== undefined && matchesIgnoreFile(rules, parts.slice(i).join('/'))) return true
+  }
+  return false
+}
+
+/** ¿Ignoran estas reglas (formato .gitignore, también el de .prettierignore) la ruta? */
+export function matchesIgnoreFile(text: string, path: string): boolean {
+  const rules = text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'))

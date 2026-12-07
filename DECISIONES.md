@@ -197,3 +197,17 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D113 | Las visuales de la fase (mapa de la arquitectura, revisión de nombres y responsabilidades) se calculan con el proyecto del alumno, leyendo el código, y lo dicen. | Cambian en cuanto el alumno reorganiza o renombra, que es lo que se enseña. |
 | D114 | La 39 añade README.md (no forma parte del build). | Documentar es la parte de mantenimiento que el alumno puede practicar en el proyecto. |
 | D115 | La lección de ejemplo de la prueba de App pasa a la 46 (fase 13, todavía sin contenido). | La 37 ya tiene reto propio. |
+
+## Hito 6 · Fase 13 (lecciones 46 a 50)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D116 | La fase 13 sigue la cadena avanzada: la 46 parte del final de la 45 (fase 12). | Es el proyecto más completo; la calidad se añade sobre él. |
+| D117 | ESLint se simula con un conjunto cerrado de reglas: no-unused-vars y no-undef (solo para nombres globales del navegador o de Node cuando faltan sus globals). La salida es la del formato stylish real y dist/ se da por limpio. | Son las reglas que enseña la lección y que se han capturado con ESLint 10.16.0; no se ejecuta código del alumno (D95). |
+| D118 | Prettier usa una base de salidas reales generada con Prettier 3.10.2 para cada estado del curso. Si el contenido no está en la base, se aplica un formato aproximado y la terminal lo dice («(Simulación) … aproximado»). | Reproducir Prettier entero no es viable; así el curso es exacto en su recorrido y honesto fuera de él. |
+| D119 | Los milisegundos de prettier --write son simulados; las rutas se muestran como ~/mi-web y la ruta del log de npm se acorta con «…». | Los tiempos y rutas reales dependen del ordenador de la captura. |
+| D120 | Un comando desconocido en un hook termina con código 127 y «command not found»; una orden npm sin script da el error real «Missing script». | Es lo que hace sh en el hook de Husky y npm 11 (capturado). |
+| D121 | lint-staged muestra las tareas de Prettier antes que las de ESLint y el aviso EBADENGINE real al instalarlo. | Es el orden y la salida de las capturas con lint-staged 17.7.0 y Node 22.14.0. |
+| D122 | La lección 50 simula el workflow sobre el commit publicado con git push: los pasos van en orden y el primer fallo deja el resto como omitidos. No es una ejecución real de GitHub Actions y la visual lo dice. | El git del curso es simulado y no hay un GitHub real; se enseña la lógica del workflow. |
+| D123 | El reparto de paquetes de eslint, @eslint/js y globals en npm install es aproximado; el total de la instalación es el real (77 paquetes). | npm instala los tres juntos y la captura solo da el total. |
+| D124 | La lección de ejemplo de la prueba de App pasa a la 51 (fase 14, todavía sin contenido). | La 46 ya tiene reto propio. |

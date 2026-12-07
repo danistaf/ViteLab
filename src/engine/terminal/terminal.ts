@@ -17,6 +17,10 @@ import { formatVitest, runVitest } from '../test/vitest'
 import { formatBuildOutput, hasDist, simulateBuild, type BuildResult } from '../simulator/build'
 import { devRequests, previewRequests } from '../simulator/simulator'
 import { runGit } from './git'
+import { formatEslint, lintFailed, runEslint } from '../quality/eslint'
+import { huskyInit, huskySetup, preCommitCommands } from '../quality/husky'
+import { runLintStaged } from '../quality/lintStaged'
+import { applyWrite, formatCheck, formatWrite, runPrettier } from '../quality/prettier'
 import { EXTRA_PACKAGES, npmInstallPackages } from './npmPackages'
 import type { ProjectSnapshot, SimEvent } from '../types'
 import {
@@ -60,6 +64,8 @@ export interface CommandResult extends CommandContext {
   recognized: boolean
   clear?: boolean
   build?: BuildResult
+  /** Código de salida si el comando falla (1: errores, 2: error grave, 127: no existe) */
+  exitCode?: number
 }
 
 export const DEFAULT_PROJECT_NAME = 'vite-project'
@@ -94,6 +100,18 @@ export const KNOWN_COMMANDS = [
   'npm test',
   'npx vite build --mode',
   'npx vitest run',
+  'npm install -D eslint @eslint/js globals',
+  'npx eslint .',
+  'npm run lint',
+  'npm install -D --save-exact prettier',
+  'npx prettier --check .',
+  'npx prettier --write .',
+  'npm run format',
+  'npm install -D husky',
+  'npx husky init',
+  'npm install -D lint-staged',
+  'npx lint-staged',
+  'git commit --no-verify -m',
   'clear',
   'help',
 ]
@@ -173,6 +191,8 @@ function helpLines(intro?: string): TermLine[] {
     out('  cd <carpeta> · cd .. · ls · cat <archivo>'),
     out('  npm install · npm run dev · npm run build · npm run preview · npm test'),
     out('  npx vite [build|preview] [--mode modo] · npx vitest run'),
+    out('  npx eslint . · npx prettier --check . · npx prettier --write .'),
+    out('  npx husky init · npx lint-staged · npm run lint · npm run format'),
     out('  git init · git status · git add · git commit -m "…" · git log --oneline'),
     out('  git branch · git switch · git merge · git remote add · git push'),
     out('  clear · help'),
@@ -229,6 +249,10 @@ export function runCommand(input: string, ctx: CommandContext): CommandResult {
         ],
         { recognized: false },
       )
+    }
+    if (sub === 'commit') {
+      const hooked = commitWithHook(argv, input, ctx)
+      if (hooked) return hooked
     }
     const r = runGit(argv.slice(1), input, ctx.vfs, ctx.session.projectName ?? DEFAULT_PROJECT_NAME)
     return result(
@@ -447,7 +471,9 @@ function npmInstall(ctx: CommandContext, args: string[] = []): CommandResult {
   const blocked = needProject(ctx)
   if (blocked) return blocked
   const dev = args.some((a) => a === '-D' || a === '--save-dev')
-  const names = args.filter((a) => !a.startsWith('-'))
+  const exact = args.some((a) => a === '-E' || a === '--save-exact')
+  // lint-staged@17.7.0 → lint-staged (la versión del curso es la única simulada)
+  const names = args.filter((a) => !a.startsWith('-')).map((a) => a.replace(/(.)@[^/]*$/, '$1'))
   const unknown = names.filter((n) => !(n in EXTRA_PACKAGES))
   if (unknown.length > 0) {
     return result(
@@ -459,10 +485,13 @@ function npmInstall(ctx: CommandContext, args: string[] = []): CommandResult {
       { recognized: false },
     )
   }
-  const outcome = npmInstallPackages(ctx.vfs, names, dev)
+  const outcome = npmInstallPackages(ctx.vfs, names, dev, exact)
   const name = ctx.session.projectName ?? DEFAULT_PROJECT_NAME
-  const vfs = writeText(outcome.vfs, 'package-lock.json', packageLockStub(name))
+  let vfs = writeText(outcome.vfs, 'package-lock.json', packageLockStub(name))
+  // "prepare": "husky" se ejecuta al instalar (npm no enseña su salida)
+  if (scripts(vfs).prepare === 'husky' && isDir(vfs, 'node_modules/husky')) vfs = huskySetup(vfs)
   return result({ ...ctx, vfs }, [
+    ...outcome.warnings.map((t) => out(t, 'warning')),
     out(''),
     ...outcome.lines.map((t) => out(t, t.startsWith('found') ? 'success' : 'normal')),
   ])
@@ -508,7 +537,17 @@ function npmRun(script: string | undefined, ctx: CommandContext): CommandResult 
     out(`> ${command}`, 'muted'),
     out(''),
   ]
-  return runCli(tokenize(command), ctx, header, script)
+  return runTool(tokenize(command), ctx, header, script)
+}
+
+/** Herramientas de la fase 13 o, si no, vite/vitest */
+function runTool(
+  args: string[],
+  ctx: CommandContext,
+  header: TermLine[],
+  script: string | null,
+): CommandResult {
+  return runQualityTool(args, ctx, header) ?? runCli(args, ctx, header, script)
 }
 
 /** npx vite …, npx vitest … (sin las líneas «> script» de npm) */
@@ -530,7 +569,27 @@ function npx(args: string[], ctx: CommandContext): CommandResult {
       { recognized: false },
     )
   }
-  return runCli(args, ctx, [], null)
+  const quality = QUALITY_BINS[bin ?? '']
+  if (quality && !isDir(ctx.vfs, `node_modules/${bin}`)) {
+    return result(
+      ctx,
+      [
+        out(
+          `${quality} no está instalado en este proyecto. Instálalo con npm install -D ${bin}.`,
+          'warning',
+        ),
+      ],
+      { recognized: false, exitCode: 1 },
+    )
+  }
+  return runTool(args, ctx, [], null)
+}
+
+const QUALITY_BINS: Record<string, string> = {
+  eslint: 'ESLint',
+  prettier: 'Prettier',
+  husky: 'Husky',
+  'lint-staged': 'lint-staged',
 }
 
 export interface ViteCli {
@@ -601,7 +660,9 @@ function runCli(
             ),
           ]
         : []
-    return result(ctx, [...header, ...lines.map((l) => out(l.text, l.tone)), ...note])
+    return result(ctx, [...header, ...lines.map((l) => out(l.text, l.tone)), ...note], {
+      exitCode: run.failed > 0 || run.empty ? 1 : undefined,
+    })
   }
 
   const devMode = cli.mode ?? 'development'
@@ -650,6 +711,7 @@ function runCli(
     return result({ ...ctx, vfs }, [...header, ...notice, ...lines], {
       events: build.events,
       build,
+      exitCode: build.ok ? undefined : 1,
       session: { ...ctx.session, buildMode: build.ok ? buildMode : ctx.session.buildMode },
     })
   }
@@ -736,4 +798,189 @@ function restartLogs(vfs: ProjectSnapshot, previous?: ProjectSnapshot): string[]
     ...before,
     ...hookLogs(vfs, 'serve', 'buildStart', now),
   ]
+}
+
+/* ---------------- Fase 13: ESLint, Prettier, Husky y lint-staged ---------------- */
+
+const projectRoot = (ctx: CommandContext) => `~/${ctx.session.projectName ?? DEFAULT_PROJECT_NAME}`
+
+const qualityTone = (t: string): LineTone =>
+  /^\s+\d+:\d+\s+error/.test(t) ||
+  t.startsWith('✖') ||
+  t.startsWith('Oops') ||
+  t.startsWith('Error')
+    ? 'error'
+    : t.startsWith('[warn]') || t.startsWith('[error]')
+      ? 'warning'
+      : t.startsWith('✔') || t.startsWith('All matched')
+        ? 'success'
+        : t.startsWith('⋯') || t.startsWith('↓') || t.startsWith('→')
+          ? 'muted'
+          : 'normal'
+
+/** eslint, prettier, husky y lint-staged (desde npx o desde un script de npm) */
+function runQualityTool(
+  args: string[],
+  ctx: CommandContext,
+  header: TermLine[],
+): CommandResult | null {
+  const [bin, ...rest] = args
+  const positional = rest.filter((a, i) => !a.startsWith('-') && rest[i - 1] !== '--max-warnings')
+  const flag = (...names: string[]) => rest.some((a) => names.includes(a))
+
+  if (bin === 'eslint') {
+    const run = runEslint(ctx.vfs, positional.length ? positional : ['.'])
+    const lines = formatEslint(run, projectRoot(ctx)).map((t) => out(t, qualityTone(t)))
+    const note =
+      run.kind === 'done' && flag('--fix') && run.problems.length > 0
+        ? [out('(Estos errores no tienen arreglo automático: --fix no los toca.)', 'muted')]
+        : []
+    return result(ctx, [...header, ...lines, ...note], {
+      exitCode: !lintFailed(run) ? undefined : run.kind === 'done' ? 1 : 2,
+    })
+  }
+
+  if (bin === 'prettier') {
+    if (positional.length === 0) {
+      return result(
+        ctx,
+        [
+          ...header,
+          out('Indica qué archivos: npx prettier --check . o npx prettier --write .', 'warning'),
+        ],
+        { recognized: false, exitCode: 2 },
+      )
+    }
+    const run = runPrettier(ctx.vfs, positional)
+    if (run.configError) {
+      return result(
+        ctx,
+        [
+          ...header,
+          out(`[error] Invalid configuration for file ".prettierrc":`, 'error'),
+          out(`[error] ${run.configError}`, 'error'),
+        ],
+        { exitCode: 2 },
+      )
+    }
+    const approximate = run.files.some((f) => !f.exact)
+      ? [
+          out(
+            '(Simulación) Algún archivo no está entre los ejemplos capturados con Prettier real: su formato es aproximado.',
+            'muted',
+          ),
+        ]
+      : []
+    const missing = run.missing.length > 0 ? 2 : undefined
+    if (flag('--write', '-w')) {
+      return result(
+        { ...ctx, vfs: applyWrite(ctx.vfs, run) },
+        [...header, ...formatWrite(run).map((t) => out(t, qualityTone(t))), ...approximate],
+        { exitCode: missing },
+      )
+    }
+    if (flag('--check', '-c', '--list-different', '-l')) {
+      const bad = run.files.some((f) => f.changed)
+      const lines = flag('--check', '-c')
+        ? formatCheck(run)
+        : run.files.filter((f) => f.changed).map((f) => f.path)
+      return result(ctx, [...header, ...lines.map((t) => out(t, qualityTone(t))), ...approximate], {
+        exitCode: missing ?? (bad ? 1 : undefined),
+      })
+    }
+    // Sin --check ni --write, Prettier escribe el resultado en la terminal
+    const text = run.files.map((f) => f.output.replace(/\n$/, '')).join('\n')
+    return result(ctx, [...header, ...text.split('\n').map((t) => out(t)), ...approximate], {
+      exitCode: missing,
+    })
+  }
+
+  if (bin === 'husky') {
+    if (positional[0] === 'init') {
+      const r = huskyInit(ctx.vfs)
+      return result({ ...ctx, vfs: r.vfs }, [...header, ...r.lines.map((t) => out(t, 'error'))], {
+        exitCode: r.ok ? undefined : 1,
+      })
+    }
+    return result({ ...ctx, vfs: huskySetup(ctx.vfs) }, header)
+  }
+
+  if (bin === 'lint-staged') {
+    const r = runLintStaged(ctx.vfs, projectRoot(ctx))
+    return result(
+      { ...ctx, vfs: r.vfs },
+      [...header, ...r.lines.map((t) => out(t, qualityTone(t)))],
+      {
+        exitCode: r.ok ? undefined : 1,
+      },
+    )
+  }
+  return null
+}
+
+/** Una línea de .husky/pre-commit */
+function runHookCommand(line: string, n: number, ctx: CommandContext): CommandResult {
+  const argv = tokenize(line)
+  const [cmd, sub, name] = argv
+  if (cmd === 'npm' && (sub === 'test' || sub === 't' || (sub === 'run' && name))) {
+    const script = sub === 'run' ? name! : 'test'
+    if (!(script in scripts(ctx.vfs))) {
+      return result(
+        ctx,
+        [
+          `npm error Missing script: "${script}"`,
+          'npm error',
+          'npm error To see a list of scripts, run:',
+          'npm error   npm run',
+          'npm error A complete log of this run can be found in: ~/.npm/_logs/…-debug-0.log',
+        ].map((t) => out(t, 'error')),
+        { exitCode: 1 },
+      )
+    }
+  }
+  const r = runCommand(line, { ...ctx, session: { ...ctx.session, server: null } })
+  if (!r.recognized && r.exitCode === undefined) {
+    return result(ctx, [out(`.husky/pre-commit: line ${n}: ${cmd}: command not found`, 'error')], {
+      exitCode: 127,
+    })
+  }
+  // El hook no deja servidores en marcha ni limpia la terminal
+  return { ...r, session: ctx.session, clear: false }
+}
+
+/**
+ * git commit con un hook pre-commit de Husky: antes del commit se ejecutan las órdenes de
+ * .husky/pre-commit; si una falla, Husky lo dice y el commit no se hace (salida real de
+ * Husky 9.1.7). Con --no-verify (-n) Git se salta el hook.
+ */
+function commitWithHook(argv: string[], input: string, ctx: CommandContext): CommandResult | null {
+  if (argv.includes('--no-verify') || argv.includes('-n')) return null
+  if (!/\s-m\s*\S/.test(` ${input}`)) return null
+  const commands = preCommitCommands(ctx.vfs)
+  if (!commands) return null
+  const lines: TermLine[] = []
+  let hookCtx = ctx
+  const all = (readText(ctx.vfs, '.husky/pre-commit') ?? '').split(/\r?\n/)
+  for (const command of commands) {
+    const r = runHookCommand(command, all.findIndex((l) => l.trim() === command) + 1, hookCtx)
+    lines.push(...r.lines)
+    hookCtx = { ...hookCtx, vfs: r.vfs }
+    if (r.exitCode) {
+      lines.push(out(`husky - pre-commit script failed (code ${r.exitCode})`, 'error'))
+      if (r.exitCode === 127) {
+        lines.push(out('husky - command not found in PATH=node_modules/.bin:…', 'error'))
+      }
+      return result({ ...ctx, vfs: hookCtx.vfs }, lines, { exitCode: 1 })
+    }
+  }
+  const g = runGit(
+    argv.slice(1),
+    input,
+    hookCtx.vfs,
+    ctx.session.projectName ?? DEFAULT_PROJECT_NAME,
+  )
+  return result({ ...ctx, vfs: g.vfs }, [...lines, ...g.lines.map((l) => out(l.text, l.tone))], {
+    recognized: g.ok,
+    exitCode: g.ok ? undefined : 1,
+  })
 }

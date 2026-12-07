@@ -11,6 +11,12 @@ import { buildModuleGraph } from '../simulator/graph'
 import { runVitest } from '../test/vitest'
 import type { ProjectSnapshot, ValidatorId } from '../types'
 import { isDir, isFile, normalizePath, readText } from '../vfs/vfs'
+import { checksBeforeBuild, simulateCi } from '../quality/ci'
+import { eslintConfig, runEslint } from '../quality/eslint'
+import { HUSKY_HOOKS_PATH } from '../quality/husky'
+import { lintStagedConfig, stagedMatch } from '../quality/lintStaged'
+import { prettierOptions, runPrettier } from '../quality/prettier'
+import { gitStatus, publishState, readGitState } from '../terminal/git'
 
 export interface ValidatorInput {
   /** Contenido actual del archivo del reto (undefined si no existe) */
@@ -255,6 +261,111 @@ export const VALIDATORS: Record<string, Validator> = {
     message:
       "Importa visualizer de 'rollup-plugin-visualizer' y añade visualizer() a la lista plugins.",
   }),
+  /** ESLint. "config": eslint.config.js del curso; "clean": npm run lint no encuentra nada */
+  eslint: ({ vfs }, arg) => {
+    const config = eslintConfig(vfs)
+    if (!config) return { ok: false, message: 'Falta eslint.config.js en la raíz del proyecto.' }
+    if (arg === 'config') {
+      const missing = [
+        !config.recommended && "extends: ['js/recommended']",
+        !config.browserGlobals && 'languageOptions: { globals: globals.browser }',
+        !config.ignores.includes('dist') && "globalIgnores(['dist'])",
+      ].filter(Boolean)
+      return {
+        ok: missing.length === 0,
+        message: `A eslint.config.js le falta: ${missing.join(', ')}.`,
+      }
+    }
+    const run = runEslint(vfs)
+    if (run.kind !== 'done') {
+      return {
+        ok: false,
+        message: 'ESLint no puede ejecutarse: prueba npx eslint . y lee el error.',
+      }
+    }
+    const first = run.problems[0]
+    return {
+      ok: !first,
+      message: first
+        ? `ESLint encuentra ${run.problems.length} problema${run.problems.length === 1 ? '' : 's'}: ${first.path} ${first.line}:${first.column} ${first.message}.`
+        : '',
+    }
+  },
+  /** Prettier. "course": .prettierrc con el estilo del curso; "clean": --check pasa */
+  prettier: ({ vfs }, arg) => {
+    const { options, source, error } = prettierOptions(vfs)
+    if (error) return { ok: false, message: `.prettierrc no es JSON válido: ${error}` }
+    if (arg === 'course') {
+      return {
+        ok: !!source && !options.semi && options.singleQuote && options.printWidth === 100,
+        message: source
+          ? 'El estilo del curso es "semi": false, "singleQuote": true y "printWidth": 100.'
+          : 'Falta .prettierrc en la raíz del proyecto.',
+      }
+    }
+    const bad = runPrettier(vfs).files.filter((f) => f.changed)
+    return {
+      ok: bad.length === 0,
+      message: `Prettier cambiaría ${bad.map((f) => f.path).join(', ')}: ejecuta npm run format.`,
+    }
+  },
+  /** Husky activo: Git busca los hooks en .husky/_ */
+  husky: ({ vfs }) => {
+    const state = readGitState(vfs)
+    return {
+      ok: state?.hooksPath === HUSKY_HOOKS_PATH && isFile(vfs, `${HUSKY_HOOKS_PATH}/pre-commit`),
+      message: 'Los hooks no están activos: ejecuta npx husky init.',
+    }
+  },
+  /** lint-staged ejecuta la tarea con ese tipo de archivo. Formato: "*.css=prettier --check" */
+  'lint-staged': ({ vfs }, arg) => {
+    const [glob, task] = arg.split('=') as [string, string]
+    const sample = `src/archivo${glob.replace(/^\*/, '')}`
+    const config = lintStagedConfig(vfs)
+    const ok = Object.entries(config ?? {}).some(
+      ([pattern, tasks]) => stagedMatch(pattern, sample) && tasks.some((t) => t.trim() === task),
+    )
+    return {
+      ok,
+      message: config
+        ? `Ningún patrón de "lint-staged" ejecuta ${task} con los archivos ${glob}.`
+        : 'package.json no tiene todavía la clave "lint-staged".',
+    }
+  },
+  /** Todo está guardado en un commit (git status limpio) */
+  'git-clean': ({ vfs }) => {
+    const state = readGitState(vfs)
+    if (!state) return { ok: false, message: 'El proyecto no tiene repositorio Git.' }
+    const st = gitStatus(vfs, state)
+    const pending = st.staged.length + st.unstaged.length + st.untracked.length
+    return {
+      ok: pending === 0,
+      message: st.staged.length
+        ? 'Hay cambios preparados sin commit: el commit no se ha hecho (¿lo ha parado el hook?).'
+        : 'Quedan cambios sin guardar: git add . y git commit -m "…".',
+    }
+  },
+  /** El workflow pasa ESLint y Prettier antes del build. "pushed": también en lo subido a GitHub */
+  'ci-checks': ({ vfs }, arg) => {
+    const local = checksBeforeBuild(vfs)
+    if (!local.lint || !local.format) {
+      return {
+        ok: false,
+        message: `Falta en el workflow, antes de Build: ${[!local.lint && 'npm run lint', !local.format && 'npx prettier --check .'].filter(Boolean).join(' y ')}.`,
+      }
+    }
+    if (arg !== 'pushed') return { ok: true }
+    const tree = publishState(vfs)?.published?.tree
+    const remote = tree ? checksBeforeBuild(tree) : null
+    const run = tree ? simulateCi(tree) : null
+    return {
+      ok: !!remote?.lint && !!remote.format && !!run?.ok,
+      message:
+        !remote?.lint || !remote.format
+          ? 'El cambio todavía no está en GitHub: git add, git commit y git push.'
+          : 'El workflow simulado falla: mira la visual para ver en qué paso.',
+    }
+  },
   /** El texto aparece una sola vez en el archivo (por ejemplo, un color sustituido por una variable) */
   once: ({ content }, arg) => ({
     ok: (content ?? '').split(arg).length - 1 === 1,

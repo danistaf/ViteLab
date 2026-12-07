@@ -50,6 +50,11 @@ export const VISUAL_IDS = [
   'architecture-map',
   'naming-check',
   'responsibility-check',
+  'eslint-report',
+  'prettier-diff',
+  'hook-flow',
+  'staged-tasks',
+  'ci-checks',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

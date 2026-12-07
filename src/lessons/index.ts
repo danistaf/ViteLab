@@ -45,6 +45,11 @@ import { lesson42 } from './phase-12/lesson-42'
 import { lesson43 } from './phase-12/lesson-43'
 import { lesson44 } from './phase-12/lesson-44'
 import { lesson45 } from './phase-12/lesson-45'
+import { lesson46 } from './phase-13/lesson-46'
+import { lesson47 } from './phase-13/lesson-47'
+import { lesson48 } from './phase-13/lesson-48'
+import { lesson49 } from './phase-13/lesson-49'
+import { lesson50 } from './phase-13/lesson-50'
 import { lesson55 } from './phase-15/lesson-55'
 import { lesson56 } from './phase-15/lesson-56'
 import { lesson57 } from './phase-15/lesson-57'
@@ -97,6 +102,11 @@ export const LESSON_CONTENT: Lesson[] = [
   lesson43,
   lesson44,
   lesson45,
+  lesson46,
+  lesson47,
+  lesson48,
+  lesson49,
+  lesson50,
   lesson55,
   lesson56,
   lesson57,

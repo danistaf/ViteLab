@@ -22,6 +22,7 @@ import { BuildAudit, ProChecklist, PublishFlow } from './FinalVisuals'
 import { AliasResolver, ConfigSandbox, EnvSandbox, ProxyFlow, VitestRun } from './ConfigVisuals'
 import { ArchitectureMap, NamingCheck, ResponsibilityCheck } from './ArchitectureVisuals'
 import { BundleMap, LegacyBuild, PluginPipeline } from './PluginVisuals'
+import { CiChecks, EslintReport, HookFlow, PrettierDiff, StagedTasks } from './QualityVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import {
@@ -93,6 +94,11 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'architecture-map': ArchitectureMap,
   'naming-check': NamingCheck,
   'responsibility-check': ResponsibilityCheck,
+  'eslint-report': EslintReport,
+  'prettier-diff': PrettierDiff,
+  'hook-flow': HookFlow,
+  'staged-tasks': StagedTasks,
+  'ci-checks': CiChecks,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

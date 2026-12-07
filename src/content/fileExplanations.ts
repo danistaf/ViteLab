@@ -59,6 +59,34 @@ export const FILE_EXPLANATIONS: FileExplanation[] = [
     text: 'Recursos importados desde el código: Vite los optimiza y les añade hash al hacer build.',
   },
   {
+    test: /^eslint\.config\.(js|mjs)$/,
+    text: 'Configuración de ESLint: qué archivos revisa, con qué reglas y en qué entorno se ejecuta el código.',
+  },
+  {
+    test: /^\.prettierrc(\.json)?$/,
+    text: 'Estilo de Prettier del proyecto (comillas, punto y coma, ancho de línea). Es JSON.',
+  },
+  {
+    test: /^\.prettierignore$/,
+    text: 'Archivos que Prettier no debe tocar, con el formato de .gitignore.',
+  },
+  {
+    test: /^\.husky\/_(\/|$)/,
+    text: 'La crea Husky para Git (core.hooksPath). No se edita ni se sube: su .gitignore la deja fuera.',
+  },
+  {
+    test: /^\.husky\/pre-commit$/,
+    text: 'Hook pre-commit: las órdenes que Git ejecuta antes de cada commit. Si una falla, no hay commit.',
+  },
+  {
+    test: /^\.husky$/,
+    text: 'Hooks de Git compartidos con el equipo (Husky). Cada archivo lleva el nombre de un hook.',
+  },
+  {
+    test: /^\.github\/workflows\/.+\.ya?ml$/,
+    text: 'Workflow de GitHub Actions: los pasos que se ejecutan en GitHub en cada push, en orden.',
+  },
+  {
     test: /\.css$/,
     text: 'Hoja de estilos. En desarrollo, sus cambios se aplican al instante sin recargar (HMR).',
   },

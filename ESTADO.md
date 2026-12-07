@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 6, fase 11 aprobada)
+Última actualización: 7 dic 2026 (Hito 6, fase 13 en revisión)
 
 ## Hitos
 
@@ -12,10 +12,18 @@
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
-| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fase 9 aprobada, fase 10 aprobada) |
+| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fases 9 a 11 aprobadas, fase 13 en revisión) |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 6: fase 13, lecciones 46 a 50 (en revisión)**
+
+- La 46 parte del final de la 45. Herramientas reales capturadas el 7 dic 2026: ESLint 10.16.0 (con @eslint/js y globals), Prettier 3.10.2, Husky 9 y lint-staged 17.7.0.
+- Lección 46: ESLint (configuración plana, no-unused-vars y no-undef, globals.browser e ignores para dist/). Lección 47: Prettier (.prettierrc, --check y --write, con diff). Lección 48: Husky (husky init, hook pre-commit, fallo real «Missing script: test», --no-verify). Lección 49: lint-staged (solo archivos preparados). Lección 50: comprobaciones en el workflow de GitHub Actions antes del build, simuladas sobre el commit publicado.
+- Motor nuevo en `src/engine/quality/`: eslint.ts, prettier.ts (base de salidas reales `src/content/prettierKnowledge.ts` y formato aproximado que lo dice), husky.ts, lintStaged.ts, ci.ts. git respeta los .gitignore anidados y ejecuta el hook pre-commit; los resultados llevan código de salida.
+- Cinco visuales: eslint-report, prettier-diff, hook-flow, staged-tasks y ci-checks.
+- 513 tests (29 de la fase 13). Lint y build pasan.
 
 **Hito 6: fase 11, lecciones 37 a 39 (aprobada)**
 
@@ -156,7 +164,7 @@
 ## Qué falta
 
 - Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
-- Hito 6: fases 10, 11, 13 y 14.
+- Hito 6: fase 14 (lecciones 51 a 54).
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar
