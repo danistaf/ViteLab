@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 6 dic 2026 (Hito 5, fase 15)
+Última actualización: 7 dic 2026 (Hito 6, fase 9 aprobada)
 
 ## Hitos
 
@@ -12,10 +12,22 @@
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
-| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso |
+| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fase 9 aprobada) |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 6: fase 9, lecciones 28 a 32 (aprobada)**
+
+- Las fases avanzadas salen del curso principal: la 28 parte del final de la 27 y la 40 sigue partiendo de la 27, así que la cadena principal no cambia.
+- Lectura de vite.config.js sin ejecutarlo (`src/engine/config/viteConfig.ts`): base (también como ternario con `command` o `mode` dentro de una función), server.port, preview.port, resolve.alias, server.proxy, build.outDir y build.minify.
+- Variables de entorno (`src/engine/config/env.ts`): .env, .env.local, .env.[modo] y .env.[modo].local con su prioridad; solo las VITE_ llegan a import.meta.env, en dev, en el HTML y escritas en el build.
+- Terminal: puertos de la config, `--mode`, `npx vite …`, `npx vitest run`, `npm test`, `npm install -D vitest` y reinicio del servidor al guardar vite.config.js. outDir y minify no se simulan: la terminal lo avisa y la lección enseña la salida real.
+- Simulador de Vitest (`src/engine/test/vitest.ts`) para un conjunto cerrado de pruebas sobre utilidades.js (toBe, toEqual, toMatch, toContain), con el formato real de Vitest 5.1.2.
+- Lección 28: sandbox de vite.config.js y reto del puerto 3000. Lección 29: alias @ (con los errores reales si falta). Lección 30: .env y .env.production. Lección 31: configuración como función de command y modo staging. Lección 32: server.proxy (tres casos reales) y Vitest, con el fallo real del espacio duro de Intl.
+- Cinco visuales nuevas: config-sandbox, alias-resolver, env-sandbox, proxy-flow y vitest-run. Validadores nuevos: alias, config-base, proxy y vitest.
+- Builds, errores, URLs de dev y preview, salidas de Vitest e instalación comprobados con Vite 8.4.1 y Vitest 5.1.2 reales (`src/lessons/phase-09.real.json`).
+- 408 tests. Lint y build pasan.
 
 **Hito 5: fase 15, lecciones 55 a 58 (aprobada)**
 
@@ -127,7 +139,7 @@
 ## Qué falta
 
 - Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
-- El sandbox limitado de las lecciones 28 y 30 llega con sus lecciones.
+- Hito 6: fases 10, 11, 13 y 14.
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar

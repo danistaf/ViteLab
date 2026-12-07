@@ -121,6 +121,32 @@ export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
     seconds: 2,
     dirs: ['vite-plugin-html-inject'],
   },
+  /**
+   * Fase 9: capturado el 6 dic 2026 sobre el proyecto de la lección 27 (19 paquetes, 4 de
+   * ellos con financiación según package-lock.json)
+   */
+  vitest: {
+    version: '^5.1.2',
+    added: 19,
+    funding: 4,
+    seconds: 4,
+    dirs: [
+      '@jridgewell',
+      '@types',
+      '@vitest',
+      'assertion-error',
+      'chai',
+      'es-module-lexer',
+      'expect-type',
+      'magic-string',
+      'obug',
+      'std-env',
+      'tinybench',
+      'tinyexec',
+      'vitest',
+      'why-is-node-running',
+    ],
+  },
   /** Ya viene con Vite: instalarlo solo lo anota en package.json */
   postcss: { version: '^8.5.34', added: 0, funding: 0, seconds: 1, dirs: [] },
 }

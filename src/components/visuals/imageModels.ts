@@ -11,6 +11,7 @@ import {
   jsUrlImports,
   resolveSpecifier,
 } from '../../engine/simulator/graph'
+import { configAliases } from '../../engine/config/viteConfig'
 import { configBase } from '../../engine/terminal/terminal'
 import type { ProjectSnapshot } from '../../engine/types'
 import { entrySize, mkdir, readText, writeText } from '../../engine/vfs/vfs'
@@ -46,11 +47,11 @@ export function imageDestinations(vfs: ProjectSnapshot): {
     if (node.kind !== 'js') continue
     const code = readText(vfs, p) ?? ''
     for (const spec of jsStaticImports(code)) {
-      const r = resolveSpecifier(p, spec)
+      const r = resolveSpecifier(p, spec, configAliases(vfs))
       if (r) add(r, spec.includes('?') ? 'query' : 'import')
     }
     for (const spec of jsUrlImports(code)) {
-      const r = resolveSpecifier(p, spec)
+      const r = resolveSpecifier(p, spec, configAliases(vfs))
       if (r) add(r, 'new-url')
     }
   }

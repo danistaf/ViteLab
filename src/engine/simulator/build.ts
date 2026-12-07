@@ -30,6 +30,7 @@ import { basename, entrySize, extension, isDir, isFile, readText } from '../vfs/
 import {
   buildModuleGraph,
   htmlRefs,
+  isBareSpecifier,
   jsStaticImports,
   jsUrlImports,
   resolveSpecifier,
@@ -37,11 +38,15 @@ import {
   type ModuleGraph,
 } from './graph'
 import { contentHash } from './hash'
+import { configAliases } from '../config/viteConfig'
+import { loadEnv } from '../config/env'
 
 /** Límite por defecto de build.assetsInlineLimit en Vite: 4 KiB */
 export const ASSETS_INLINE_LIMIT = 4096
 
 export interface BuildOptions {
+  /** Modo (--mode): production por defecto. Decide qué archivos .env se leen */
+  mode?: string
   /** Opción base de vite.config (por defecto "/") */
   base?: string
 }
@@ -56,6 +61,8 @@ export interface BuildResult {
   ok: boolean
   dist: ProjectSnapshot
   report: BuildReportLine[]
+  /** Modo del build (production, staging…) */
+  mode: string
   /** "✓ N modules transformed." */
   modules: number
   errors: string[]
@@ -96,9 +103,11 @@ function gzipSize(entry: FileEntry): number | undefined {
 
 /** Simula `vite build`. Puro y determinista. */
 export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}): BuildResult {
+  const mode = options.mode ?? 'production'
   const base = normalizeBase(options.base ?? '/')
   const result: BuildResult = {
     ok: false,
+    mode,
     dist: {},
     report: [],
     modules: 0,
@@ -116,6 +125,7 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   }
 
   const plugins = configPlugins(vfs)
+  const aliases = configAliases(vfs)
   if (plugins.missing.length > 0) {
     result.configError = true
     result.errors.push(missingPackageError(plugins.missing[0]!).join('\n'))
@@ -139,7 +149,7 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     return result
   }
   // Cada página, como la procesa Vite: variables %…% y los <load /> de vite-plugin-html-inject
-  const pages = inputs.map((p) => ({ ...p, rendered: renderHtml(vfs, p.path, 'production') }))
+  const pages = inputs.map((p) => ({ ...p, rendered: renderHtml(vfs, p.path, mode, true) }))
   const failedPage = pages.find((p) => p.rendered.error)
   if (failedPage) {
     result.errors.push(
@@ -155,9 +165,13 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
       b.from.endsWith('.js') ||
       pages.some((p) => p.path === b.from && isEntryRef(p.rendered.html, b)),
   )
-  for (const b of fatal) {
-    result.errors.push(`No se pudo resolver "${b.specifier}" importado desde ${b.from}`)
-  }
+  // Un import sin ruta (alias que falta, paquete sin instalar): Rolldown para en el primero
+  const bare = fatal.find((b) => b.resolved === b.specifier && isBareSpecifier(b.specifier))
+  if (bare) result.errors.push(unresolvedBareMessage(bare))
+  else
+    for (const b of fatal) {
+      result.errors.push(`No se pudo resolver "${b.specifier}" importado desde ${b.from}`)
+    }
   for (const b of graph.broken.filter((x) => !fatal.includes(x))) {
     result.warnings.push(
       `${b.specifier} referenciado en ${b.from} no se encontró al compilar: se deja tal cual para resolverlo en tiempo de ejecución.`,
@@ -175,7 +189,7 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   for (const m of modules.filter((x) => x.kind === 'js')) {
     const code = readText(vfs, m.path) ?? ''
     for (const spec of jsStaticImports(code)) {
-      const resolved = resolveSpecifier(m.path, spec)
+      const resolved = resolveSpecifier(m.path, spec, aliases)
       if (!resolved) continue
       const query = /\?([^#]*)/.exec(spec)?.[1] ?? ''
       if (!query) plainImports.add(resolved)
@@ -184,7 +198,7 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
       }
     }
     for (const spec of jsUrlImports(code)) {
-      const resolved = resolveSpecifier(m.path, spec)
+      const resolved = resolveSpecifier(m.path, spec, aliases)
       if (resolved) urlImports.add(resolved)
     }
   }
@@ -255,12 +269,15 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
   }
 
   const rewrite = (text: string, from: string) =>
-    text.replace(/(["'(])(\.{0,2}\/[^"')\s]+)(["')])/g, (all, open, spec: string, close) => {
-      const resolved = resolveSpecifier(from, spec)
-      const query = /\?([^#]*)/.exec(spec)?.[1]
-      const url = resolved && (assetUrl[`${resolved}?${query}`] ?? assetUrl[resolved])
-      return url ? `${open}${url}${close}` : all
-    })
+    text.replace(
+      /(["'(])((?:\.{0,2}\/|@\/)[^"')\s]+)(["')])/g,
+      (all, open, spec: string, close) => {
+        const resolved = resolveSpecifier(from, spec, aliases)
+        const query = /\?([^#]*)/.exec(spec)?.[1]
+        const url = resolved && (assetUrl[`${resolved}?${query}`] ?? assetUrl[resolved])
+        return url ? `${open}${url}${close}` : all
+      },
+    )
 
   // JS: un fragmento de entrada por página, uno común si hay varias y otro por cada import()
   const bundle = bundleJs(
@@ -268,6 +285,7 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     pages.map((p, i) => ({ name: p.name, page: p.path, graph: graphs[i]! })),
     base,
     rewrite,
+    { mode, vars: loadEnv(vfs, mode).exposed },
   )
   const sharedChunk = bundle?.chunks.find((c) => c.kind === 'shared')
 
@@ -512,6 +530,23 @@ export function normalizeBase(base: string): string {
   return b
 }
 
+/** Error real de Vite 8.4.1 (Rolldown) con un import sin ruta que no se resuelve */
+export function unresolvedBareMessage(b: BrokenImport): string {
+  return [
+    'Build failed with 1 error:',
+    '',
+    `Error: [vite]: Rolldown failed to resolve import "${b.specifier}" from "…/${b.from}".`,
+    'This is most likely unintended because it can break your application at runtime.',
+    'If you do want to externalize this module explicitly add it to',
+    '`build.rolldownOptions.external`',
+  ].join('\n')
+}
+
+/** Error real del servidor de desarrollo (vite:import-analysis) con el mismo import */
+export function devUnresolvedMessage(b: BrokenImport): string {
+  return `Failed to resolve import "${b.specifier}" from "${b.from}". Does the file exist?`
+}
+
 /** Vite trunca a dos decimales en kB (1 kB = 1000 bytes): 8709 → "8.70" */
 export function formatKb(bytes: number): string {
   return (Math.floor(bytes / 10) / 100).toFixed(2)
@@ -520,7 +555,7 @@ export function formatKb(bytes: number): string {
 /** Líneas de terminal con el formato de `vite build` */
 export function formatBuildOutput(result: BuildResult, durationMs: number): string[] {
   if (result.configError) return result.errors.flatMap((e) => e.split('\n'))
-  const head = [`vite v${CAPTURED.vite} building client environment for production...`]
+  const head = [`vite v${CAPTURED.vite} building client environment for ${result.mode}...`]
   if (!result.ok) {
     return [
       ...head,

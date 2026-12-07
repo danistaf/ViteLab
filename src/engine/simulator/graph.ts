@@ -2,9 +2,10 @@
  * Grafo de módulos: qué archivos alcanza el navegador (o el build) desde index.html
  * siguiendo <script type="module">, <link rel="stylesheet">, import y url() de CSS.
  */
+import { applyAlias, configAliases, type Alias } from '../config/viteConfig'
 import { renderHtml } from '../html/pages'
 import type { ProjectSnapshot } from '../types'
-import { dirname, exists, extension, isFile, normalizePath, readText } from '../vfs/vfs'
+import { dirname, exists, extension, isDir, isFile, normalizePath, readText } from '../vfs/vfs'
 
 export type ModuleKind = 'html' | 'js' | 'css' | 'asset'
 
@@ -41,9 +42,12 @@ export function moduleKind(path: string): ModuleKind {
 }
 
 /** Resuelve un especificador relativo o absoluto. Los paquetes (bare) devuelven null. */
-export function resolveSpecifier(from: string, spec: string): string | null {
+export function resolveSpecifier(from: string, spec: string, aliases: Alias[] = []): string | null {
   const clean = spec.split(/[?#]/)[0] ?? ''
   if (/^(https?:|data:|mailto:|tel:|#|\/\/)/.test(clean) || clean === '') return null
+  // resolve.alias de vite.config: '@/js/x.js' → src/js/x.js
+  const aliased = applyAlias(clean, aliases)
+  if (aliased !== null) return aliased
   if (clean.startsWith('/')) return normalizePath(clean)
   if (clean.startsWith('./') || clean.startsWith('../')) {
     return normalizePath(`${dirname(from)}/${clean}`)
@@ -51,6 +55,18 @@ export function resolveSpecifier(from: string, spec: string): string | null {
   // En HTML y CSS una ruta sin ./ también es relativa
   if (moduleKind(from) !== 'js') return normalizePath(`${dirname(from)}/${clean}`)
   return null
+}
+
+/** Import sin ./, ../ ni /: un paquete de node_modules (o un alias) */
+export function isBareSpecifier(spec: string): boolean {
+  return !/^(\.{1,2}\/|\/|[a-z][\w+.-]*:|#)/i.test(spec)
+}
+
+/** El paquete de un import sin ruta está en node_modules/ */
+export function packageInstalled(vfs: ProjectSnapshot, spec: string): boolean {
+  const parts = spec.split('/')
+  const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]!
+  return /^(@[\w.-]+\/)?[\w.-]+$/.test(name) && isDir(vfs, `node_modules/${name}`)
 }
 
 export interface HtmlRef {
@@ -116,6 +132,7 @@ export function cssImports(css: string): string[] {
 export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): ModuleGraph {
   const graph: ModuleGraph = { order: [], nodes: {}, broken: [], publicRefs: [] }
   if (!isFile(vfs, entry)) return graph
+  const aliases = configAliases(vfs)
   const queue = [entry]
   const add = (path: string) => {
     if (graph.nodes[path]) return
@@ -154,8 +171,14 @@ export function buildModuleGraph(vfs: ProjectSnapshot, entry = 'index.html'): Mo
             : []
     const dynamic = node.kind === 'js' ? jsDynamicImports(text) : []
     for (const spec of specs) {
-      const resolved = resolveSpecifier(from, spec)
-      if (resolved === null) continue
+      const resolved = resolveSpecifier(from, spec, aliases)
+      if (resolved === null) {
+        // Un import sin ruta que no es un alias ni un paquete instalado: Vite no lo encuentra
+        if (node.kind === 'js' && isBareSpecifier(spec) && !packageInstalled(vfs, spec)) {
+          graph.broken.push({ from, specifier: spec, resolved: spec })
+        }
+        continue
+      }
       // Las rutas absolutas pueden apuntar a public/
       const publicPath = `public/${resolved}`
       if (spec.startsWith('/') && !exists(vfs, resolved) && isFile(vfs, publicPath)) {

@@ -159,3 +159,18 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D91 | La lista de comprobación profesional se calcula con el proyecto (`src/engine/checklist`) y el reto de la 58 usa el validador `checklist`. | El alumno ve cada punto ponerse en verde con su propio trabajo. |
 | D92 | La 404 va en `public/404.html`, con la base escrita a mano en el enlace. | GitHub Pages usa el 404.html de la raíz del sitio; lo de public/ no pasa por Vite. Comprobado en el build real: se copia a dist/ y el informe no lo lista. |
 | D93 | La visual del build compara style.css con el CSS minificado, no el total de HTML y JS. | El HTML de dist/ lleva los includes ya sustituidos y el JS el polyfill de modulepreload: el total puede pesar más que el código escrito, y no sería una comparación justa. |
+
+## Hito 6 · Fase 9 (lecciones 28 a 32)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D94 | Las fases avanzadas parten del final de la lección del curso principal que les corresponde (9 a 11 de la 27; 13 y 14 de la 45) y no cambian la cadena principal (27→40 y 45→55). | Quien solo sigue el itinerario básico no se encuentra con cambios que no ha hecho. |
+| D95 | vite.config.js se lee sin ejecutarlo y solo se entiende un conjunto cerrado de opciones; con una función, solo ternarios con `command` o `mode`. | Ejecutar código del alumno no es seguro ni determinista; estas son las opciones que enseña el curso. |
+| D96 | build.outDir y build.minify no se simulan. La terminal lo avisa y el sandbox de la lección 28 enseña las salidas reales; la combinación de las dos se deduce de los dos builds reales y se marca así. | Simularlas bien exigiría otro minificador y otra carpeta de salida en todo el motor, para dos opciones que se enseñan pero no se usan después. |
+| D97 | Para comparar con las capturas, un import con alias cuenta como su ruta relativa, y las capturas guardan el modo y las variables VITE_ con que se hicieron. | Comprobado con Vite 8.4.1: el build con @ es idéntico al de rutas relativas; MODE y VITE_ quedan escritos en el JS. |
+| D98 | Vitest se simula para un conjunto cerrado: expect(función(literales)).toBe/toEqual/toMatch/toContain sobre las funciones de utilidades.js tal como las escribe el curso. Lo demás se explica en lugar de ejecutarse. Los tiempos son los de la captura. | No se ejecuta código del alumno (D95); el fallo del espacio duro es el momento didáctico de la lección. |
+| D99 | En la terminal, el bloque «Failed Tests» de Vitest va antes del resumen. | Así lo muestra Vitest en una terminal: el bloque sale por stderr y el resumen al final. |
+| D100 | El proxy se enseña con una visual de los tres casos reales (sin proxy, sin API y con API), sin simular peticiones desde la vista previa. | El proyecto del curso no tiene API; inventarla añadiría un servidor ficticio solo para una lección. |
+| D101 | Al guardar vite.config.js con dev en marcha, la terminal muestra el reinicio real y aplica el puerto y la base nuevos. | Es lo que hace Vite 8.4.1 (capturado) y evita confusión en el reto del puerto. |
+| D102 | `npm install -D vitest` añade 19 paquetes (real); los totales de audited y funding se calculan con la tabla de paquetes, como en las fases anteriores. | La captura se hizo en una carpeta con otros paquetes, así que sus totales no son los del proyecto del curso. |
+

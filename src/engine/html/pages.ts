@@ -10,6 +10,8 @@
  *   en `input`. En dev, el servidor entrega cualquier .html del proyecto.
  * Reproduce el código del plugin y builds reales de Vite 8.4.1 (6 dic 2026).
  */
+import { configBaseFor } from '../config/viteConfig'
+import { loadEnv } from '../config/env'
 import type { ProjectSnapshot } from '../types'
 import { dirname, isDir, isFile, normalizePath, readText } from '../vfs/vfs'
 
@@ -21,15 +23,6 @@ function configText(vfs: ProjectSnapshot): string {
 
 function withoutImports(code: string): string {
   return code.replace(/^\s*import\s.*$/gm, '')
-}
-
-/** Base de vite.config ("/" por defecto), con barras al principio y al final */
-function configBaseUrl(vfs: ProjectSnapshot): string {
-  let b = /\bbase\s*:\s*["'`]([^"'`]*)["'`]/.exec(configText(vfs))?.[1]?.trim() || '/'
-  if (b === './' || b === '.') return './'
-  if (!b.startsWith('/')) b = `/${b}`
-  if (!b.endsWith('/')) b = `${b}/`
-  return b
 }
 
 export interface InjectOptions {
@@ -52,15 +45,24 @@ export function htmlInjectOptions(vfs: ProjectSnapshot): InjectOptions | null {
   return undef === undefined ? {} : { replaceUndefined: undef }
 }
 
-export type HtmlMode = 'development' | 'production'
+export type HtmlMode = 'development' | 'production' | (string & {})
 
-/** Como Vite: %BASE_URL%, %MODE%, %DEV%, %PROD% y %SSR% en el HTML */
-export function replaceHtmlEnv(html: string, vfs: ProjectSnapshot, mode: HtmlMode): string {
+/**
+ * Como Vite: %BASE_URL%, %MODE%, %DEV%, %PROD%, %SSR% y las variables VITE_ del modo en el
+ * HTML. build: es un build (por defecto, cualquier modo que no sea development).
+ */
+export function replaceHtmlEnv(
+  html: string,
+  vfs: ProjectSnapshot,
+  mode: HtmlMode,
+  build = mode !== 'development',
+): string {
   const env: Record<string, string> = {
-    BASE_URL: configBaseUrl(vfs),
+    ...loadEnv(vfs, mode).exposed,
+    BASE_URL: configBaseFor(vfs, { command: build ? 'build' : 'serve', mode }),
     MODE: mode,
-    DEV: String(mode === 'development'),
-    PROD: String(mode === 'production'),
+    DEV: String(!build),
+    PROD: String(build),
     SSR: 'false',
   }
   return html.replace(/%(\S+?)%/g, (text, key: string) => env[key] ?? text)
@@ -93,14 +95,15 @@ export function renderHtml(
   vfs: ProjectSnapshot,
   path: string,
   mode: HtmlMode = 'development',
+  build = mode !== 'development',
 ): RenderedHtml {
   const source = readText(vfs, path)
   if (source === undefined) return { html: '', partials: [], error: `No existe ${path}` }
   const options = htmlInjectOptions(vfs)
-  if (!options) return { html: replaceHtmlEnv(source, vfs, mode), partials: [] }
+  if (!options) return { html: replaceHtmlEnv(source, vfs, mode, build), partials: [] }
   const partials: string[] = []
   const render = (code: string, from: string, depth: number): string => {
-    code = replaceHtmlEnv(code, vfs, mode)
+    code = replaceHtmlEnv(code, vfs, mode, build)
     if (depth > 20) throw new Error('injectHTML: demasiados includes anidados')
     for (const match of [...code.matchAll(TAG)]) {
       const [tag, rawAttrs] = match

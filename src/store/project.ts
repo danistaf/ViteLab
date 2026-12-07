@@ -7,6 +7,7 @@ import { applyActions } from '../engine/actions'
 import { hmrUpdate } from '../engine/simulator/simulator'
 import type { BuildResult } from '../engine/simulator/build'
 import {
+  devConfigRestart,
   promptFor,
   runCommand,
   sessionFor,
@@ -118,9 +119,17 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
     const s = get()
     const vfs = writeText(s.vfs, path, content)
     const devRunning = s.session.server?.kind === 'dev'
+    // Como Vite: un cambio en vite.config.js reinicia el servidor de desarrollo
+    const restart =
+      /^vite\.config\.[jt]s$/.test(path) &&
+      s.vfs[path]?.kind === 'text' &&
+      s.vfs[path].content !== content
+        ? devConfigRestart(vfs, s.session)
+        : null
     set({
       vfs,
       hmr: devRunning ? { id: ++counter, path, update: hmrUpdate(vfs, path) } : s.hmr,
+      ...(restart ? { session: restart.session, lines: [...s.lines, ...restart.lines] } : {}),
     })
   },
 

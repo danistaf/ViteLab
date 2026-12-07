@@ -39,6 +39,11 @@ export const VISUAL_IDS = [
   'build-audit',
   'publish-flow',
   'pro-checklist',
+  'config-sandbox',
+  'alias-resolver',
+  'env-sandbox',
+  'proxy-flow',
+  'vitest-run',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

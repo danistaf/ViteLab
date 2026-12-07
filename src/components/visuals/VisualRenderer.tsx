@@ -19,6 +19,7 @@ import {
   SupportsCheck,
 } from './CssVisuals'
 import { BuildAudit, ProChecklist, PublishFlow } from './FinalVisuals'
+import { AliasResolver, ConfigSandbox, EnvSandbox, ProxyFlow, VitestRun } from './ConfigVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import {
@@ -79,6 +80,11 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'build-audit': BuildAudit,
   'publish-flow': PublishFlow,
   'pro-checklist': ProChecklist,
+  'config-sandbox': ConfigSandbox,
+  'alias-resolver': AliasResolver,
+  'env-sandbox': EnvSandbox,
+  'proxy-flow': ProxyFlow,
+  'vitest-run': VitestRun,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

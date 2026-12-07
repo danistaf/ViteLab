@@ -9,9 +9,11 @@ import { PREVIEW_IMAGES } from '../../content/previewImages'
 import type { FileEntry, ProjectSnapshot } from '../types'
 import { basename, entrySize, isFile, normalizePath, readText } from '../vfs/vfs'
 import { processCssModule } from '../css/pipeline'
+import { loadEnv } from '../config/env'
+import { configAliases } from '../config/viteConfig'
 import { devEnvPrelude, viteEnv } from '../js/bundle'
-import { distSite } from '../simulator/build'
-import { buildModuleGraph, resolveSpecifier } from '../simulator/graph'
+import { devUnresolvedMessage, distSite } from '../simulator/build'
+import { buildModuleGraph, isBareSpecifier, resolveSpecifier } from '../simulator/graph'
 import { configBase } from '../terminal/terminal'
 import { htmlPages, renderHtml, servedPage } from '../html/pages'
 
@@ -47,7 +49,7 @@ function escapeXml(s: string): string {
 
 /** Busca un recurso: primero en el proyecto, después en public/ si la ruta es absoluta. */
 function locate(vfs: ProjectSnapshot, from: string, spec: string): string | null {
-  const resolved = resolveSpecifier(from, spec)
+  const resolved = resolveSpecifier(from, spec, configAliases(vfs))
   if (resolved === null) return null
   if (isFile(vfs, resolved)) return resolved
   if (spec.startsWith('/') && isFile(vfs, `public/${resolved}`)) return `public/${resolved}`
@@ -61,8 +63,9 @@ export function resolvePreviewPage(
   vfs: ProjectSnapshot,
   mode: 'dev' | 'preview',
   pathname: string,
+  envMode?: string,
 ): { page: string; fallback: boolean; outsideBase: boolean } {
-  const base = configBase(vfs)
+  const base = serverBase(vfs, mode, envMode)
   const prefix = base === './' ? '/' : base
   const outsideBase = !`${pathname}/`.startsWith(prefix)
   const route = outsideBase ? '' : pathname.slice(prefix.length)
@@ -77,20 +80,25 @@ export function resolvePreviewPage(
  * @param mode dev: renderiza el código fuente. preview: usa el HTML y el CSS de dist/
  *   (el JS de dist/ es una simulación, así que se ejecutan los módulos de origen).
  * @param pathname ruta pedida, con la base (por defecto, la página principal)
+ * @param envMode modo de Vite (--mode): development en dev y production en preview si no se indica
  */
 export function previewDocument(
   vfs: ProjectSnapshot,
   mode: 'dev' | 'preview',
   pathname?: string,
+  envMode?: string,
 ): PreviewDocument {
   const notes: string[] = []
-  const base = configBase(vfs)
-  const resolved = resolvePreviewPage(vfs, mode, pathname ?? (base === './' ? '/' : base))
+  const viteMode = envMode ?? (mode === 'dev' ? 'development' : 'production')
+  const base = serverBase(vfs, mode, viteMode)
+  const resolved = resolvePreviewPage(vfs, mode, pathname ?? (base === './' ? '/' : base), viteMode)
   const page = resolved.page
   const fallback = resolved.fallback
   const htmlPath = mode === 'preview' ? `dist/${page}` : page
   const rendered =
-    mode === 'dev' ? renderHtml(vfs, page) : { html: readText(vfs, htmlPath) ?? '', partials: [] }
+    mode === 'dev'
+      ? renderHtml(vfs, page, viteMode, false)
+      : { html: readText(vfs, htmlPath) ?? '', partials: [] }
   if (!isFile(vfs, htmlPath)) {
     return {
       html: '',
@@ -120,7 +128,7 @@ export function previewDocument(
   }
 
   // Para preview, dist/ actúa como raíz (con public/ ya copiado dentro), bajo la base si la hay
-  const { site, entry } = servedSite(vfs, mode, page)
+  const { site, entry } = servedSite(vfs, mode, page, viteMode)
   const graph = buildModuleGraph(site, entry)
   const devGraph = mode === 'preview' ? buildModuleGraph(vfs, page) : graph
 
@@ -129,12 +137,28 @@ export function previewDocument(
     return found && IMAGE.test(found) ? placeholderImage(found, site[found]) : null
   }
 
-  const css = previewCss(vfs, mode, page)
+  // Un import sin ruta que no se resuelve (alias que falta…): error 500 de vite:import-analysis
+  const bare =
+    mode === 'dev'
+      ? graph.broken.find((b) => b.resolved === b.specifier && isBareSpecifier(b.specifier))
+      : undefined
+  if (bare) {
+    const message = devUnresolvedMessage(bare)
+    return {
+      html: errorOverlay('vite:import-analysis', message),
+      notes: [`500 · [vite] Internal server error: ${message}`],
+      page,
+      fallback,
+    }
+  }
 
+  const css = previewCss(vfs, mode, page, viteMode)
+
+  const vars = loadEnv(vfs, viteMode).exposed
   const envPrelude =
     mode === 'dev'
-      ? devEnvPrelude(base)
-      : `import.meta.env = ${JSON.stringify(viteEnv('production', base))};`
+      ? devEnvPrelude(base, vars, viteMode)
+      : `import.meta.env = ${JSON.stringify(viteEnv(viteMode, base, vars, false))};`
 
   // Módulos JS → URLs data:, de las hojas hacia la raíz
   const moduleUrls = new Map<string, string>()
@@ -250,8 +274,9 @@ export function previewCss(
   vfs: ProjectSnapshot,
   mode: 'dev' | 'preview',
   page = 'index.html',
+  envMode?: string,
 ): string {
-  const { site: root, entry } = servedSite(vfs, mode, page)
+  const { site: root, entry } = servedSite(vfs, mode, page, envMode)
   const graph = buildModuleGraph(root, entry)
   return graph.order
     .filter((p) => graph.nodes[p]?.kind === 'css')
@@ -272,9 +297,19 @@ function servedSite(
   vfs: ProjectSnapshot,
   mode: 'dev' | 'preview',
   page: string,
+  envMode?: string,
 ): { site: ProjectSnapshot; entry: string } {
   if (mode === 'dev') return { site: vfs, entry: page }
-  const base = configBase(vfs)
+  const base = serverBase(vfs, mode, envMode)
   const prefix = base === '/' || base === './' ? '' : base.replace(/^\/|\/$/g, '') + '/'
   return { site: distSite(vfs, base), entry: `${prefix}${page}` }
+}
+
+/** La base con la que sirve el servidor: la de dev (command serve) o la del build (preview) */
+export function serverBase(
+  vfs: ProjectSnapshot,
+  mode: 'dev' | 'preview',
+  envMode?: string,
+): string {
+  return mode === 'dev' ? configBase(vfs, 'serve', envMode) : configBase(vfs, 'build', envMode)
 }

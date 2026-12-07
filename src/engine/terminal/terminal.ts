@@ -3,21 +3,17 @@
  * determinista (copiada de una ejecución real, ver content/realOutputs.ts) y un efecto
  * sobre el proyecto virtual. Un comando desconocido muestra ayuda, nunca un error técnico.
  */
-import {
-  CAPTURED,
-  DEV_PORT,
-  DEV_READY_MS,
-  PREVIEW_PORT,
-  packageLockStub,
-} from '../../content/realOutputs'
+import { CAPTURED, DEV_READY_MS, packageLockStub } from '../../content/realOutputs'
 import { VANILLA_TEMPLATE } from '../../content/viteTemplate'
 import {
-  formatBuildOutput,
-  hasDist,
-  normalizeBase,
-  simulateBuild,
-  type BuildResult,
-} from '../simulator/build'
+  configBaseFor,
+  previewPort,
+  serverPort,
+  unsimulatedBuildOptions,
+  type ViteCommand,
+} from '../config/viteConfig'
+import { formatVitest, runVitest } from '../test/vitest'
+import { formatBuildOutput, hasDist, simulateBuild, type BuildResult } from '../simulator/build'
 import { devRequests, previewRequests } from '../simulator/simulator'
 import { runGit } from './git'
 import { EXTRA_PACKAGES, npmInstallPackages } from './npmPackages'
@@ -45,7 +41,10 @@ export interface TerminalSession {
   location: 'home' | 'project'
   projectName: string | null
   /** Servidor en marcha (dev o preview): bloquea la terminal hasta pararlo */
-  server: { kind: 'dev' | 'preview'; port: number } | null
+  /** mode: el de --mode (o el del último build, para preview) */
+  server: { kind: 'dev' | 'preview'; port: number; mode?: string } | null
+  /** Modo del último build correcto (vite build --mode …) */
+  buildMode?: string
 }
 
 export interface CommandContext {
@@ -90,6 +89,10 @@ export const KNOWN_COMMANDS = [
   'npm run dev',
   'npm run build',
   'npm run preview',
+  'npm install -D vitest',
+  'npm test',
+  'npx vite build --mode',
+  'npx vitest run',
   'clear',
   'help',
 ]
@@ -131,11 +134,19 @@ function scripts(vfs: ProjectSnapshot): Record<string, string> {
   }
 }
 
-/** Lee `base` de vite.config.js / .ts si existe (simulación: solo un literal de texto). */
-export function configBase(vfs: ProjectSnapshot): string {
-  const config = readText(vfs, 'vite.config.js') ?? readText(vfs, 'vite.config.ts') ?? ''
-  const match = /\bbase\s*:\s*["'`]([^"'`]*)["'`]/.exec(config)
-  return normalizeBase(match?.[1] ?? '/')
+/**
+ * La opción base de vite.config.js / .ts. Por defecto, la del build; con una función
+ * ({ command }) => …, en dev puede ser otra.
+ */
+export function configBase(
+  vfs: ProjectSnapshot,
+  command: ViteCommand = 'build',
+  mode?: string,
+): string {
+  return configBaseFor(vfs, {
+    command,
+    mode: mode ?? (command === 'build' ? 'production' : 'development'),
+  })
 }
 
 export function tokenize(input: string): string[] {
@@ -159,7 +170,8 @@ function helpLines(intro?: string): TermLine[] {
     out('  node -v · npm -v · git --version'),
     out('  npm create vite@latest [nombre] -- --template vanilla'),
     out('  cd <carpeta> · cd .. · ls · cat <archivo>'),
-    out('  npm install · npm run dev · npm run build · npm run preview'),
+    out('  npm install · npm run dev · npm run build · npm run preview · npm test'),
+    out('  npx vite [build|preview] [--mode modo] · npx vitest run'),
     out('  git init · git status · git add · git commit -m "…" · git log --oneline'),
     out('  git branch · git switch · git merge · git remote add · git push'),
     out('  clear · help'),
@@ -237,6 +249,8 @@ export function runCommand(input: string, ctx: CommandContext): CommandResult {
     return npmInstall(ctx, rest)
   }
   if (cmd === 'npm' && sub === 'run') return npmRun(rest[0], ctx)
+  if (cmd === 'npm' && (sub === 'test' || sub === 't')) return npmRun('test', ctx)
+  if (cmd === 'npx' && sub) return npx([sub, ...rest], ctx)
   if (cmd === 'npm' && (sub === 'start' || sub === 'dev' || sub === 'build' || sub === 'preview')) {
     return result(
       ctx,
@@ -472,13 +486,14 @@ function npmRun(script: string | undefined, ctx: CommandContext): CommandResult 
       { recognized: false },
     )
   }
+  const command = available[script]!
   if (!isDir(ctx.vfs, 'node_modules')) {
     return result(
       ctx,
       [
-        out(`> ${available[script]}`, 'muted'),
+        out(`> ${command}`, 'muted'),
         out(
-          `"${available[script]?.split(' ')[0]}" no se reconoce: faltan las dependencias. Ejecuta antes npm install.`,
+          `"${command.split(' ')[0]}" no se reconoce: faltan las dependencias. Ejecuta antes npm install.`,
           'warning',
         ),
       ],
@@ -489,81 +504,205 @@ function npmRun(script: string | undefined, ctx: CommandContext): CommandResult 
   const header = [
     out(''),
     out(`> ${name}@0.0.0 ${script}`, 'muted'),
-    out(`> ${available[script]}`, 'muted'),
+    out(`> ${command}`, 'muted'),
     out(''),
   ]
-  const base = configBase(ctx.vfs)
-  const urlBase = base === './' ? '/' : base
+  return runCli(tokenize(command), ctx, header, script)
+}
 
-  if (script === 'dev') {
+/** npx vite …, npx vitest … (sin las líneas «> script» de npm) */
+function npx(args: string[], ctx: CommandContext): CommandResult {
+  const blocked = needProject(ctx)
+  if (blocked) return blocked
+  const bin = args[0]
+  if ((bin === 'vite' || bin === 'vitest') && !isDir(ctx.vfs, `node_modules/${bin}`)) {
+    return result(
+      ctx,
+      [
+        out(
+          bin === 'vite'
+            ? 'Vite no está instalado en este proyecto. Ejecuta antes npm install.'
+            : 'Vitest no está instalado en este proyecto. Instálalo con npm install -D vitest.',
+          'warning',
+        ),
+      ],
+      { recognized: false },
+    )
+  }
+  return runCli(args, ctx, [], null)
+}
+
+export interface ViteCli {
+  tool: 'vite' | 'vitest'
+  /** dev, build o preview (vite); run o watch (vitest) */
+  action: 'dev' | 'build' | 'preview' | 'run' | 'watch'
+  mode?: string
+}
+
+/** Entiende una orden de vite o vitest: «vite build --mode staging», «vitest run»… */
+export function parseViteCli(args: string[]): ViteCli | null {
+  const [bin, ...rest] = args
+  const modeAt = rest.findIndex((a) => a === '--mode' || a === '-m')
+  const inline = rest.find((a) => a.startsWith('--mode='))
+  const mode = modeAt >= 0 ? rest[modeAt + 1] : inline?.slice('--mode='.length)
+  const positional = rest.filter((a, i) => !a.startsWith('-') && (modeAt < 0 || i !== modeAt + 1))
+  const sub = positional[0]
+  if (bin === 'vite') {
+    if (!sub || sub === 'dev' || sub === 'serve') return { tool: 'vite', action: 'dev', mode }
+    if (sub === 'build' || sub === 'preview') return { tool: 'vite', action: sub, mode }
+    return null
+  }
+  if (bin === 'vitest') {
+    if (sub === 'run' || rest.includes('--run')) return { tool: 'vitest', action: 'run', mode }
+    if (!sub || sub === 'watch' || sub === 'dev') return { tool: 'vitest', action: 'watch', mode }
+    return null
+  }
+  return null
+}
+
+const toneFor = (t: string): LineTone =>
+  t.startsWith('✓')
+    ? 'success'
+    : t.startsWith('✗') || t.startsWith('error')
+      ? 'error'
+      : t.startsWith('⚠')
+        ? 'warning'
+        : 'normal'
+
+function runCli(
+  args: string[],
+  ctx: CommandContext,
+  header: TermLine[],
+  script: string | null,
+): CommandResult {
+  const cli = parseViteCli(args)
+  if (!cli) {
+    return result(ctx, [
+      ...header,
+      out(
+        script
+          ? `(El script "${script}" no se simula en esta lección.)`
+          : `(La simulación no entiende "${args.join(' ')}".)`,
+        'muted',
+      ),
+    ])
+  }
+
+  if (cli.tool === 'vitest') {
+    const run = runVitest(ctx.vfs)
+    const lines = formatVitest(ctx.vfs, run, `~/${ctx.session.projectName ?? DEFAULT_PROJECT_NAME}`)
+    const note =
+      cli.action === 'watch'
+        ? [
+            out(
+              '(Simulación) Sin run, Vitest se queda vigilando los archivos y repite las pruebas al guardar. Aquí se ejecutan una vez, como con vitest run.',
+              'muted',
+            ),
+          ]
+        : []
+    return result(ctx, [...header, ...lines.map((l) => out(l.text, l.tone)), ...note])
+  }
+
+  const devMode = cli.mode ?? 'development'
+  const buildMode = cli.mode ?? 'production'
+
+  if (cli.action === 'dev') {
+    const port = serverPort(ctx.vfs)
+    const base = configBase(ctx.vfs, 'serve', devMode)
     return result(
       ctx,
       [
         ...header,
         out(`  VITE v${CAPTURED.vite}  ready in ${DEV_READY_MS} ms`, 'success'),
         out(''),
-        out(`  ➜  Local:   http://localhost:${DEV_PORT}${urlBase}`, 'accent'),
+        out(`  ➜  Local:   http://localhost:${port}${base === './' ? '/' : base}`, 'accent'),
         out('  ➜  Network: use --host to expose', 'muted'),
         out('  ➜  press h + enter to show help', 'muted'),
       ],
       {
-        session: { ...ctx.session, server: { kind: 'dev', port: DEV_PORT } },
+        session: { ...ctx.session, server: { kind: 'dev', port, mode: devMode } },
         events: devRequests(ctx.vfs),
       },
     )
   }
 
-  if (script === 'build') {
-    const build = simulateBuild(ctx.vfs, { base })
+  if (cli.action === 'build') {
+    const base = configBase(ctx.vfs, 'build', buildMode)
+    const build = simulateBuild(ctx.vfs, { base, mode: buildMode })
     const duration = 60 + build.modules * 7
-    const lines = formatBuildOutput(build, duration).map((t) =>
-      out(
-        t,
-        t.startsWith('✓')
-          ? 'success'
-          : t.startsWith('✗') || t.startsWith('error')
-            ? 'error'
-            : t.startsWith('⚠')
-              ? 'warning'
-              : 'normal',
-      ),
-    )
+    const unsimulated = unsimulatedBuildOptions(ctx.vfs)
+    const notice = unsimulated.length
+      ? [
+          out(
+            `(Simulación) ${unsimulated.join(' y ')} no se aplica${unsimulated.length > 1 ? 'n' : ''} aquí: el resultado es el de la configuración por defecto. La salida real con ${unsimulated.length > 1 ? 'estas opciones' : 'esta opción'} está en la lección.`,
+            'warning',
+          ),
+        ]
+      : []
+    const lines = formatBuildOutput(build, duration).map((t) => out(t, toneFor(t)))
     let vfs = remove(ctx.vfs, 'dist')
     if (build.ok)
       for (const [path, entry] of Object.entries(build.dist)) vfs = writeFile(vfs, path, entry)
-    return result({ ...ctx, vfs }, [...header, ...lines], { events: build.events, build })
+    return result({ ...ctx, vfs }, [...header, ...notice, ...lines], {
+      events: build.events,
+      build,
+      session: { ...ctx.session, buildMode: build.ok ? buildMode : ctx.session.buildMode },
+    })
   }
 
-  if (script === 'preview') {
-    if (!hasDist(ctx.vfs)) {
-      return result(
-        ctx,
-        [
-          ...header,
-          out(
-            'No hay carpeta dist/: preview sirve el resultado del build. Ejecuta antes npm run build.',
-            'warning',
-          ),
-        ],
-        { recognized: false },
-      )
-    }
+  // preview: sirve dist/ con la base del build
+  if (!hasDist(ctx.vfs)) {
     return result(
       ctx,
       [
         ...header,
-        out(`  ➜  Local:   http://localhost:${PREVIEW_PORT}${urlBase}`, 'accent'),
-        out('  ➜  Network: use --host to expose', 'muted'),
+        out(
+          'No hay carpeta dist/: preview sirve el resultado del build. Ejecuta antes npm run build.',
+          'warning',
+        ),
       ],
-      {
-        session: { ...ctx.session, server: { kind: 'preview', port: PREVIEW_PORT } },
-        events: previewRequests(ctx.vfs, base),
-      },
+      { recognized: false },
     )
   }
+  const mode = cli.mode ?? ctx.session.buildMode ?? 'production'
+  const base = configBase(ctx.vfs, 'build', mode)
+  const port = previewPort(ctx.vfs)
+  return result(
+    ctx,
+    [
+      ...header,
+      out(`  ➜  Local:   http://localhost:${port}${base === './' ? '/' : base}`, 'accent'),
+      out('  ➜  Network: use --host to expose', 'muted'),
+    ],
+    {
+      session: { ...ctx.session, server: { kind: 'preview', port, mode } },
+      events: previewRequests(ctx.vfs, base),
+    },
+  )
+}
 
-  return result(ctx, [
-    ...header,
-    out(`(El script "${script}" no se simula en esta lección.)`, 'muted'),
-  ])
+/**
+ * Con el servidor de desarrollo en marcha, guardar vite.config.js lo reinicia
+ * (salida real de Vite 8.4.1, 6 dic 2026): el puerto y la base nuevos se aplican al momento.
+ */
+export function devConfigRestart(
+  vfs: ProjectSnapshot,
+  session: TerminalSession,
+  now = new Date(),
+): { lines: TermLine[]; session: TerminalSession } | null {
+  if (session.server?.kind !== 'dev') return null
+  const time = now.toTimeString().slice(0, 8)
+  const mode = session.server.mode ?? 'development'
+  const port = serverPort(vfs)
+  const base = configBase(vfs, 'serve', mode)
+  return {
+    lines: [
+      out(`${time} [vite] vite.config.js changed, restarting server...`, 'muted'),
+      out(`${time} [vite] server restarted.`, 'success'),
+      out(''),
+      out(`  ➜  Local:   http://localhost:${port}${base === './' ? '/' : base}`, 'accent'),
+      out('  ➜  Network: use --host to expose', 'muted'),
+    ],
+    session: { ...session, server: { ...session.server, port } },
+  }
 }

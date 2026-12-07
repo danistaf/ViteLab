@@ -5,7 +5,9 @@
  */
 import { proChecklist } from '../checklist/checklist'
 import { browserslistQuery, normalizeQuery, processCssModule } from '../css/pipeline'
+import { configAliases, configBaseFor, serverProxy, type ViteCommand } from '../config/viteConfig'
 import { buildModuleGraph } from '../simulator/graph'
+import { runVitest } from '../test/vitest'
 import type { ProjectSnapshot, ValidatorId } from '../types'
 import { isDir, isFile, normalizePath, readText } from '../vfs/vfs'
 
@@ -175,6 +177,61 @@ export const VALIDATORS: Record<string, Validator> = {
       message: query
         ? `La consulta de Browserslist es «${query}», no «${arg}».`
         : 'No encuentro la consulta de Browserslist: añade "browserslist" a package.json.',
+    }
+  },
+  /** vite.config tiene el alias indicado. Formato: "@=src" */
+  alias: ({ vfs }, arg) => {
+    const [find, target] = arg.split('=')
+    const alias = configAliases(vfs).find((a) => a.find === find)
+    return {
+      ok: alias !== undefined && alias.replacement === target,
+      message: alias
+        ? `El alias '${find}' apunta a ${alias.replacement || 'la raíz'}/, no a ${target}/.`
+        : `vite.config.js no tiene todavía el alias '${find}' dentro de resolve.alias.`,
+    }
+  },
+  /** La base que calcula vite.config para cada comando. Formato: "serve=/;build=/mi-web/" */
+  'config-base': ({ vfs }, arg) => {
+    const wanted = arg.split(';').map((p) => p.split('=') as [ViteCommand, string])
+    const wrong = wanted.find(
+      ([command, base]) =>
+        configBaseFor(vfs, {
+          command,
+          mode: command === 'build' ? 'production' : 'development',
+        }) !== base,
+    )
+    return {
+      ok: wrong === undefined,
+      message: wrong
+        ? `Con command '${wrong[0]}', la base tiene que ser '${wrong[1]}' y ahora es '${configBaseFor(vfs, { command: wrong[0], mode: wrong[0] === 'build' ? 'production' : 'development' })}'.`
+        : '',
+    }
+  },
+  /** Las pruebas de Vitest (simuladas) pasan todas. Argumento: cuántas como mínimo */
+  vitest: ({ vfs }, arg) => {
+    const run = runVitest(vfs)
+    const min = Number(arg) || 1
+    const message = run.empty
+      ? 'Todavía no hay ningún archivo de prueba (.test.js).'
+      : run.unsupported.length > 0
+        ? run.unsupported[0]!
+        : run.failed > 0
+          ? `Falla${run.failed === 1 ? '' : 'n'} ${run.failed} prueba${run.failed === 1 ? '' : 's'}: ejecuta npm test para ver por qué.`
+          : `Hay ${run.passed} prueba${run.passed === 1 ? '' : 's'}; hacen falta al menos ${min}.`
+    return {
+      ok: !run.empty && run.unsupported.length === 0 && run.failed === 0 && run.passed >= min,
+      message,
+    }
+  },
+  /** server.proxy envía el prefijo al destino. Formato: "/api=http://localhost:3001" */
+  proxy: ({ vfs }, arg) => {
+    const i = arg.indexOf('=')
+    const rule = serverProxy(vfs).find((r) => r.prefix === arg.slice(0, i))
+    return {
+      ok: rule !== undefined && rule.target.replace(/\/$/, '') === arg.slice(i + 1),
+      message: rule
+        ? `${rule.prefix} va a ${rule.target}, no a ${arg.slice(i + 1)}.`
+        : `vite.config.js no tiene todavía ${arg.slice(0, i)} dentro de server.proxy.`,
     }
   },
   /** El texto aparece una sola vez en el archivo (por ejemplo, un color sustituido por una variable) */

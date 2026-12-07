@@ -4,8 +4,8 @@ import {
   NAVIGATE_MESSAGE,
   previewCss,
   previewDocument,
+  serverBase,
 } from '../engine/preview/previewDocument'
-import { configBase } from '../engine/terminal/terminal'
 import { useProjectStore } from '../store/project'
 import styles from './PreviewFrame.module.css'
 
@@ -44,7 +44,8 @@ export function PreviewFrame() {
   }
 
   const mode = server?.kind === 'preview' ? 'preview' : 'dev'
-  const base = configBase(vfs)
+  const envMode = server?.mode
+  const base = serverBase(vfs, mode, envMode)
   const home = base === './' ? '/' : base
   // Ruta pedida (con la base) e historial para el botón «atrás»; vuelve al inicio con cada servidor
   const [nav, setNav] = useState({ server, home, history: [home] })
@@ -52,11 +53,14 @@ export function PreviewFrame() {
   const pathname = nav.history.at(-1) ?? home
 
   const doc = useMemo(
-    () => (server ? previewDocument(docVfs, mode, pathname) : null),
-    [docVfs, server, mode, pathname],
+    () => (server ? previewDocument(docVfs, mode, pathname, envMode) : null),
+    [docVfs, server, mode, pathname, envMode],
   )
   const page = doc?.page ?? 'index.html'
-  const css = useMemo(() => (server ? previewCss(vfs, mode, page) : ''), [vfs, server, mode, page])
+  const css = useMemo(
+    () => (server ? previewCss(vfs, mode, page, envMode) : ''),
+    [vfs, server, mode, page, envMode],
+  )
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

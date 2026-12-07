@@ -20,6 +20,10 @@ import {
 export interface CapturedJsBuild {
   /** Código de origen de cada módulo JS (rutas del proyecto) */
   sources: Record<string, string>
+  /** Modo del build (production si no se indica) */
+  mode?: string
+  /** Variables VITE_ que tenía el build (sus valores quedan escritos en el JS) */
+  env?: Record<string, string>
   /** Solo cuenta si hay fragmentos dinámicos: el ayudante de precarga incluye la base */
   base?: string
   /** Contenido de cada fragmento; el primero es el de entrada (index) */

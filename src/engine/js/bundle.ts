@@ -13,24 +13,46 @@ import { FINAL_JS_BUILDS } from '../../content/finalJsBuilds'
 import { PAGES_JS_BUILDS } from '../../content/pagesJsBuilds'
 import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
+import { CONFIG_JS_BUILDS } from '../../content/configJsBuilds'
+import type { CapturedJsBuild } from '../../content/jsBuilds'
 import { lazyModules, resolveSpecifier, type ModuleGraph } from '../simulator/graph'
+import { applyAlias, configAliases, type Alias } from '../config/viteConfig'
 
-export type ViteMode = 'development' | 'production'
+export type ViteMode = 'development' | 'production' | (string & {})
 
-/** import.meta.env tal como lo define Vite (sin variables VITE_ propias) */
-export function viteEnv(mode: ViteMode, base: string): Record<string, string | boolean> {
-  return {
+/**
+ * import.meta.env tal como lo define Vite: las claves fijas y las variables VITE_ del modo,
+ * en orden alfabético (salida real de Vite 8.4.1). DEV es true en el servidor de desarrollo
+ * aunque el modo sea otro; en un build, PROD es true también con --mode staging.
+ */
+export function viteEnv(
+  mode: ViteMode,
+  base: string,
+  vars: Record<string, string> = {},
+  dev = mode === 'development',
+): Record<string, string | boolean> {
+  const env: Record<string, string | boolean> = {
+    ...vars,
     BASE_URL: base,
-    DEV: mode === 'development',
+    DEV: dev,
     MODE: mode,
-    PROD: mode === 'production',
+    PROD: !dev,
     SSR: false,
   }
+  return Object.fromEntries(
+    Object.keys(env)
+      .sort()
+      .map((k) => [k, env[k]!]),
+  )
 }
 
 /** Lo que Vite añade al principio de cada módulo en dev (salida real de Vite 8.4.1) */
-export function devEnvPrelude(base: string): string {
-  const env = viteEnv('development', base)
+export function devEnvPrelude(
+  base: string,
+  vars: Record<string, string> = {},
+  mode: ViteMode = 'development',
+): string {
+  const env = viteEnv(mode, base, vars, true)
   const body = Object.entries(env)
     .map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`)
     .join(', ')
@@ -100,25 +122,70 @@ export function jsFingerprint(code: string): string {
   )
 }
 
-const CAPTURES = [...JS_BUILDS, ...IMAGE_JS_BUILDS, ...PAGES_JS_BUILDS, ...FINAL_JS_BUILDS]
+const CAPTURES = [
+  ...JS_BUILDS,
+  ...IMAGE_JS_BUILDS,
+  ...PAGES_JS_BUILDS,
+  ...FINAL_JS_BUILDS,
+  ...CONFIG_JS_BUILDS,
+]
+
+/** El alias que usa el curso en las capturas: '@' → src */
+const COURSE_ALIASES: Alias[] = [{ find: '@', replacement: 'src' }]
 
 const capturedKeys = new Map<number, string>()
 function captureKey(i: number): string {
   let key = capturedKeys.get(i)
   if (key === undefined) {
-    key = sourcesKey(CAPTURES[i]!.sources)
+    key = sourcesKey(CAPTURES[i]!.sources, COURSE_ALIASES)
     capturedKeys.set(i, key)
   }
   return key
 }
 
-function sourcesKey(sources: Record<string, string>): string {
+/**
+ * Clave para comparar con las capturas. Un import con alias ('@/js/x.js') cuenta como su ruta
+ * relativa ('./x.js'): Rolldown genera el mismo código (comprobado con Vite 8.4.1).
+ */
+function sourcesKey(sources: Record<string, string>, aliases: Alias[]): string {
   return JSON.stringify(
     Object.keys(sources)
       .sort()
-      .map((p) => [p, jsFingerprint(sources[p]!)]),
+      .map((p) => [p, jsFingerprint(unalias(sources[p]!, p, aliases))]),
   )
 }
+
+/** Cambia los imports con alias por la ruta relativa equivalente */
+export function unalias(code: string, from: string, aliases: Alias[]): string {
+  if (aliases.length === 0) return code
+  const fromDir = from.split('/').slice(0, -1)
+  return code.replace(
+    /(\bimport\s*(?:[\w*{}\s,$]+\s+from\s*)?\(?\s*)(["'])([^"'\n]+)\2/g,
+    (all, head: string, q: string, spec: string) => {
+      const target = applyAlias(spec.split(/[?#]/)[0]!, aliases)
+      if (target === null) return all
+      const to = target.split('/')
+      let i = 0
+      while (i < fromDir.length && i < to.length - 1 && fromDir[i] === to[i]) i++
+      const up = fromDir.length - i
+      const rel = [...Array<string>(up).fill('..'), ...to.slice(i)].join('/')
+      const suffix = spec.slice(spec.split(/[?#]/)[0]!.length)
+      return `${head}${q}${up === 0 ? `./${rel}` : rel}${suffix}${q}`
+    },
+  )
+}
+
+/** Variables VITE_ que usa el código (sus valores quedan escritos en el build) */
+function usedEnvVars(sources: Record<string, string>): string[] {
+  const names = new Set<string>()
+  for (const code of Object.values(sources)) {
+    for (const m of code.matchAll(/\bimport\.meta\.env\.(VITE_\w+)/g)) names.add(m[1]!)
+  }
+  return [...names].sort()
+}
+
+const usesEnv = (sources: Record<string, string>) =>
+  Object.values(sources).some((c) => /\bimport\.meta\.env\b/.test(c))
 
 /** El polyfill de modulepreload que Vite pone al principio del fragmento de entrada */
 const CAPTURED_ENTRY = JS_BUILDS[0]!.chunks[0]!.content
@@ -142,12 +209,22 @@ export interface BundleEntry {
  * - cada módulo que solo se carga con import() va en un fragmento aparte.
  * null si ninguna página carga JS.
  */
+export interface BundleOptions {
+  /** Modo del build: production por defecto, staging con --mode staging… */
+  mode?: string
+  /** Variables VITE_ de los archivos .env del modo */
+  vars?: Record<string, string>
+}
+
 export function bundleJs(
   vfs: ProjectSnapshot,
   entries: BundleEntry[],
   base: string,
   rewrite: (code: string, from: string) => string = (c) => c,
+  options: BundleOptions = {},
 ): JsBundle | null {
+  const mode = options.mode ?? 'production'
+  const vars = options.vars ?? {}
   const lazy = new Set<string>()
   const lazySets = entries.map((e) => lazyModules(e.graph, e.page))
   const nodes: ModuleGraph['nodes'] = {}
@@ -220,11 +297,17 @@ export function bundleJs(
 
   // ¿Coincide con un build real capturado?
   const sources = Object.fromEntries(js.map((p) => [p, readText(vfs, p) ?? '']))
-  const key = sourcesKey(sources)
+  const key = sourcesKey(sources, configAliases(vfs))
   const hasDynamic = dynamicRoots.length > 0
+  // MODE y las variables VITE_ quedan escritos en el JS: tienen que coincidir con la captura
+  const envMatches = (b: CapturedJsBuild) =>
+    !usesEnv(sources) ||
+    ((b.mode ?? 'production') === mode &&
+      usedEnvVars(sources).every((k) => (b.env ?? {})[k] === vars[k]))
   const captured = CAPTURES.find(
     (b, i) =>
       captureKey(i) === key &&
+      envMatches(b) &&
       (!hasDynamic || b.base === base) &&
       b.chunks.length === chunks.length &&
       // El nombre de una entrada (index, main…) no cambia su contenido: nadie la importa
@@ -235,7 +318,7 @@ export function bundleJs(
     return { chunks, approximate: false }
   }
 
-  const env = viteEnv('production', base)
+  const env = viteEnv(mode, base, vars, false)
   const sharedChunk = chunks.find((c) => c.kind === 'shared')
   const approximate = (path: string) => {
     let code = rewrite(readText(vfs, path) ?? '', path)
@@ -245,7 +328,7 @@ export function bundleJs(
       )
       .replace(/\bimport\.meta\.env\b/g, JSON.stringify(env))
       .replace(/\bimport\(\s*["']([^"']+)["']\s*\)/g, (all, spec: string) => {
-        const target = resolveSpecifier(path, spec)
+        const target = resolveSpecifier(path, spec, configAliases(vfs))
         return target && dynamicRoots.includes(target)
           ? `import(\`./__CHUNK_${chunkName(target)}__\`)`
           : all

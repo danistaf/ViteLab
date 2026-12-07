@@ -1,0 +1,136 @@
+{
+  "base27": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.48 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "dist/assets/index-COVedwAi.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "outdir": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "docs/index.html                     0.88 kB │ gzip: 0.48 kB",
+    "docs/assets/logo-CnbgvyuK.png       2.13 kB",
+    "docs/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "docs/assets/portada-DInWpv4J.webp   7.09 kB",
+    "docs/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "docs/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "docs/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "docs/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "docs/assets/index-COVedwAi.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "nominify": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.48 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-pA6mWLNN.css      1.18 kB │ gzip: 0.48 kB",
+    "dist/assets/contacto-EAUzMCla.js    0.29 kB │ gzip: 0.21 kB",
+    "dist/assets/index-DezzNhio.js       6.07 kB │ gzip: 2.34 kB"
+  ],
+  "alias": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.48 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "dist/assets/index-COVedwAi.js       3.30 kB │ gzip: 1.60 kB"
+  ],
+  "env": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.47 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "dist/assets/index-Dxhc9riE.js       3.34 kB │ gzip: 1.63 kB"
+  ],
+  "cfgBuild": [
+    "vite v8.4.1 building client environment for production...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.47 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "dist/assets/index-Dxhc9riE.js       3.34 kB │ gzip: 1.63 kB"
+  ],
+  "staging": [
+    "vite v8.4.1 building client environment for staging...",
+    "✓ 10 modules transformed.",
+    "dist/index.html                     0.88 kB │ gzip: 0.48 kB",
+    "dist/assets/logo-CnbgvyuK.png       2.13 kB",
+    "dist/assets/portada-BcBq6zAy.webp   2.88 kB",
+    "dist/assets/portada-DInWpv4J.webp   7.09 kB",
+    "dist/assets/portada-BiMl5oQV.webp  54.69 kB",
+    "dist/assets/portada-CV8ugIAY.jpg   75.95 kB",
+    "dist/assets/index-89ELDqso.css      0.89 kB │ gzip: 0.42 kB",
+    "dist/assets/contacto-BntJDynd.js    0.23 kB │ gzip: 0.18 kB",
+    "dist/assets/index-DoqtbFVd.js       3.33 kB │ gzip: 1.63 kB"
+  ],
+  "noalias": [
+    "Error: [vite]: Rolldown failed to resolve import \"@/css/style.css\" from \"src/js/main.js\".",
+    "This is most likely unintended because it can break your application at runtime.",
+    "If you do want to externalize this module explicitly add it to",
+    "`build.rolldownOptions.external`"
+  ],
+  "noaliasDev": [
+    "18:11:51 [vite] Internal server error: Failed to resolve import \"@/css/style.css\" from \"src/js/main.js\". Does the file exist?",
+    "  Plugin: vite:import-analysis"
+  ],
+  "dev28": ["  VITE v8.4.1  ready in 437 ms", "  ➜  Local:   http://localhost:3000/mi-web/"],
+  "cfgDev": ["  VITE v8.4.1  ready in 443 ms", "  ➜  Local:   http://localhost:3000/"],
+  "envDevPrelude": "import.meta.env = {\"BASE_URL\": \"/mi-web/\", \"DEV\": true, \"MODE\": \"development\", \"PROD\": false, \"SSR\": false, \"VITE_NOMBRE_WEB\": \"Mi web\"};",
+  "proxyNone": {
+    "/api/mensaje {}": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!doctype html>\n<html lang=\"es\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Mi web</title>\n  </head>\n  <body>\n    <header class=\"cabecera\">\n      <img class=\"logo\" src=\"/src/assets/images/logo.pn"
+    },
+    "/api/mensaje {\"accept\":\"application/json\"}": {
+      "status": 404,
+      "type": null,
+      "body": ""
+    }
+  },
+  "proxyNoApi": {
+    "/api/mensaje": {
+      "status": 502,
+      "body": ""
+    }
+  },
+  "proxyErr": ["18:12:26 [vite] http proxy error: /api/mensaje", "AggregateError [ECONNREFUSED]: "],
+  "proxyApi": {
+    "/api/mensaje {}": {
+      "status": 200,
+      "type": "application/json",
+      "body": "{\"mensaje\":\"Hola desde la API\",\"ruta\":\"/api/mensaje\"}"
+    }
+  },
+  "vitestFail": "FAIL 1\n\n RUN  v5.1.2 C:/Users/danro/AppData/Local/Temp/claude/s/640289383923/scratchpad/p9\n\n ❯ src/js/utilidades.test.js (2 tests | 1 failed) 28ms\n   ❯ utilidades (2)\n     × formatea el precio en euros 24ms\n\n Test Files  1 failed (1)\n      Tests  1 failed | 1 passed (2)\n   Start at  18:12:30\n   Duration  384ms (transform 44%, tests 27%, import 20%, worker 9%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/js/utilidades.test.js > utilidades > formatea el precio en euros\nAssertionError: expected '49,00 €' to be '49,00 €' // Object.is equality\n\nExpected: \"49,00 €\"\nReceived: \"49,00 €\"\n\n ❯ src/js/utilidades.test.js:10:33\n      8|\n      9|   it('formatea el precio en euros', () => {\n     10|     expect(formatearPrecio(49)).toBe('49,00 €')\n       |                                 ^\n     11|   })\n     12| })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n",
+  "vitestPass": "\n RUN  v5.1.2 C:/Users/danro/AppData/Local/Temp/claude/s/640289383923/scratchpad/p9\n\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  18:12:33\n   Duration  363ms (transform 42%, tests 25%, import 23%, worker 10%)\n\n",
+  "vitestMatchers": "FAIL 1\n\n RUN  v5.1.2 C:/Users/danro/AppData/Local/Temp/claude/s/640289383923/scratchpad/p9\n\n ❯ src/js/utilidades.test.js (4 tests | 3 failed) 32ms\n   ❯ formatos (4)\n     × toMatch falla 6ms\n     × toEqual falla 4ms\n     × toContain falla 20ms\n\n Test Files  1 failed (1)\n      Tests  3 failed | 1 passed (4)\n   Start at  18:14:01\n   Duration  396ms (transform 43%, tests 29%, import 19%, worker 8%)\n\n\n--stderr--\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/js/utilidades.test.js > formatos > toMatch falla\nAssertionError: expected 'Hola, Ana' to match /^Adiós/\n\n- Expected:\n/^Adiós/\n\n+ Received:\n\"Hola, Ana\"\n\n ❯ src/js/utilidades.test.js:6:28\n      4| describe('formatos', () => {\n      5|   it('toMatch falla', () => {\n      6|     expect(saludar('Ana')).toMatch(/^Adiós/)\n       |                            ^\n      7|   })\n      8|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/js/utilidades.test.js > formatos > toEqual falla\nAssertionError: expected 2026 to deeply equal 1999\n\n- Expected\n+ Received\n\n- 1999\n+ 2026\n\n ❯ src/js/utilidades.test.js:10:26\n      8|\n      9|   it('toEqual falla', () => {\n     10|     expect(anioActual()).toEqual(1999)\n       |                          ^\n     11|   })\n     12|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  src/js/utilidades.test.js > formatos > toContain falla\nAssertionError: expected '5,00 €' to contain '$'\n\nExpected: \"$\"\nReceived: \"5,00 €\"\n\n ❯ src/js/utilidades.test.js:14:32\n     12|\n     13|   it('toContain falla', () => {\n     14|     expect(formatearPrecio(5)).toContain('$')\n       |                                ^\n     15|   })\n     16|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "vitestNone": "FAIL 1\n\n RUN  v5.1.2 C:/Users/danro/AppData/Local/Temp/claude/s/640289383923/scratchpad/p9\n\n\n--stderr--\nNo test files found, exiting with code 1\n\ninclude: **/*.{test,spec}.?(c|m)[jt]s?(x)\nexclude:  **/node_modules/**, **/.git/**\n\n"
+}

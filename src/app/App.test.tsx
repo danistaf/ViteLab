@@ -111,7 +111,7 @@ describe('esqueleto de la aplicación', () => {
   it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/28')
+    await renderAt('/leccion/33')
     const terminal = screen.getByRole('textbox', { name: '~ $' })
     for (const cmd of [
       'npm create vite@latest mi-web -- --template vanilla',
@@ -140,21 +140,21 @@ describe('esqueleto de la aplicación', () => {
     await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
 
     expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
-    expect(useProgressStore.getState().completed).toEqual([28])
-    expect(useProgressStore.getState().metrics['28']?.attempts).toBe(3)
-    expect(screen.getByRole('link', { name: /Desbloqueada: lección 29/ })).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([33])
+    expect(useProgressStore.getState().metrics['33']?.attempts).toBe(3)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 34/ })).toBeInTheDocument()
   })
 
   it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/28')
+    await renderAt('/leccion/33')
     for (let i = 0; i < 4; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
     expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
-    expect(useProgressStore.getState().metrics['28']?.hintsUsed).toBe(3)
+    expect(useProgressStore.getState().metrics['33']?.hintsUsed).toBe(3)
   })
 
   it('el panel Proyecto crea, mueve y borra archivos (lección 4)', async () => {
