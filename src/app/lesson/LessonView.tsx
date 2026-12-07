@@ -13,7 +13,7 @@ import type { AttemptState } from '../../engine/evaluator/evaluator'
 import { nextLessonId, previousLessonId } from '../../engine/lessons/unlock'
 import { resolveSnapshot } from '../../engine/snapshots/resolve'
 import type { Lesson } from '../../engine/types'
-import { lessonById } from '../../lessons'
+import { loadedLesson } from '../../lessons/registry'
 import { contentHash } from '../../engine/simulator/hash'
 import { useDraftsStore, type ChallengeDraft, type QuizDraft } from '../../store/lessonDrafts'
 import { useProgressStore } from '../../store/progress'
@@ -58,8 +58,8 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
   const { completeLesson, recordAttempt, recordHint } = useProgressStore.getState()
   const loadProject = useProjectStore((s) => s.load)
 
-  const start = useMemo(() => resolveSnapshot(lesson.startState, lessonById), [lesson])
-  const end = useMemo(() => resolveSnapshot(lesson.endState, lessonById), [lesson])
+  const start = useMemo(() => resolveSnapshot(lesson.startState, loadedLesson), [lesson])
+  const end = useMemo(() => resolveSnapshot(lesson.endState, loadedLesson), [lesson])
 
   // Al entrar en la lección se carga su instantánea de inicio o, si la había empezado,
   // el proyecto y la terminal tal como los dejó el alumno

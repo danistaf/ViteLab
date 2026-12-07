@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { getOutline, getPhase } from '../../content/curriculum'
 import { firstPendingLessonId, isUnlocked } from '../../engine/lessons/unlock'
-import { getLessonContent } from '../../lessons'
+import { loadedLesson } from '../../lessons/registry'
 import { useProgressStore } from '../../store/progress'
 import { selectFree, useSettingsStore } from '../../store/settings'
 import { LessonView } from '../lesson/LessonView'
@@ -42,8 +42,18 @@ export function LessonPage() {
     )
   }
 
-  const lesson = getLessonContent(id)
-  if (!lesson) return null
+  const lesson = loadedLesson(id)
+  if (!lesson) {
+    return (
+      <div className={styles.page}>
+        <h1>No se pudo cargar la lección {id}</h1>
+        <p>Comprueba la conexión y vuelve a intentarlo.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reintentar
+        </button>
+      </div>
+    )
+  }
 
   return (
     <LessonView

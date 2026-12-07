@@ -14,6 +14,9 @@ async function renderAt(path: string) {
   // Las lecciones se cargan bajo demanda (lazy)
   await waitFor(() => expect(router.state.initialized).toBe(true), { timeout: 5000 })
   await screen.findByRole('contentinfo', {}, { timeout: 5000 })
+  await waitFor(() => expect(screen.queryByText('Cargando la lección…')).toBeNull(), {
+    timeout: 5000,
+  })
   return router
 }
 
@@ -75,7 +78,7 @@ describe('esqueleto de la aplicación', () => {
 
     await user.click(screen.getByRole('button', { name: /Lección siguiente/ }))
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Requisitos y entorno' }),
+      await screen.findByRole('heading', { level: 1, name: 'Requisitos y entorno' }),
     ).toBeInTheDocument()
   })
 
@@ -219,5 +222,20 @@ describe('esqueleto de la aplicación', () => {
   it('una lección inexistente muestra un mensaje amable', async () => {
     await renderAt('/leccion/99')
     expect(screen.getByRole('heading', { name: 'Esa lección no existe' })).toBeInTheDocument()
+  })
+
+  it('la timeline recorre el proyecto con el teclado', async () => {
+    const user = userEvent.setup()
+    await renderAt('/timeline')
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Proyecto recién creado' }),
+    ).toBeInTheDocument()
+    const stops = screen.getByRole('list', { name: 'Paradas del proyecto' })
+    within(stops).getAllByRole('button')[0]?.focus()
+    await user.keyboard('{End}')
+    expect(screen.getByRole('heading', { level: 2, name: 'Proyecto final' })).toBeInTheDocument()
+    expect(within(stops).getByRole('button', { name: /Proyecto final/ })).toHaveFocus()
+    expect(screen.getByText(/Cambios desde la lección 45/)).toBeInTheDocument()
+    expect(screen.getAllByText('contacto.html').length).toBeGreaterThan(0)
   })
 })

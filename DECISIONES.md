@@ -226,3 +226,14 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D132 | La animación de CLS de la lección 54 es ilustrativa. Los valores medidos son los de Lighthouse (CLS 0 y, en otra ejecución, 0,066). | El salto real en localhost depende del momento en que llega la imagen. |
 | D133 | El vfs admite archivos binarios (kind 'binary') para los .gz y .br; el editor y cat muestran una descripción. | Los comprimidos no son texto. |
 | D134 | Los totales audited y funding de npm install se calculan (precedente D102). | La captura da la salida de un proyecto concreto. |
+
+## Hito 7 · Parte 1 (timeline y carga por fase)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D135 | El Hito 7 se entrega en cuatro partes con revisión: timeline y carga por fase; accesibilidad; rendimiento y pruebas; despliegue. | Es el mismo ritmo que los hitos 4 a 6. |
+| D136 | Cada fase es un fragmento (`phase-XX/index.ts` cargado con `import.meta.glob`). La ruta de la lección lo descarga en un loader antes de mostrarla, junto con las fases a las que apuntan sus instantáneas. | Las instantáneas encadenan lecciones: abrir la 58 necesita las anteriores. Aun así, las páginas de inicio, fases y progreso ya no cargan ninguna lección. |
+| D137 | `src/lessons/index.ts` sigue cargando todo de golpe, pero solo lo usan los tests. | Los tests recorren todas las lecciones de forma síncrona. |
+| D138 | Los minutos estimados se copian en el índice del curso y un test vigila que coincidan con las notas de presentador. | La página de Fases los suma sin descargar las lecciones. |
+| D139 | La timeline usa 13 paradas (lecciones 3, 4, 8, 14, 19, 23, 27, 45 y 58 del núcleo; 32, 39, 50 y 54 avanzadas). Cada parada avanzada se compara con la parada de la que sale. | PROMPT.md pone de ejemplo 1, 4, 14, 27 y 58; la 1 y la 2 no tienen proyecto, así que se empieza en la 3, y se añaden paradas para que cada fase importante tenga la suya. |
+| D140 | La timeline oculta node_modules/, dist/, .git/ y .husky/_/, y su vista previa es la de npm run dev. | Es lo que genera una herramienta, no el código del alumno. |

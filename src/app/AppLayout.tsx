@@ -36,6 +36,7 @@ export function AppLayout() {
         <nav className={styles.nav} aria-label="Principal">
           <NavLink to="/fases">Fases</NavLink>
           <NavLink to="/progreso">Progreso</NavLink>
+          <NavLink to="/timeline">Timeline</NavLink>
           <NavLink to="/acerca">Acerca de</NavLink>
         </nav>
         <div className={styles.controls}>

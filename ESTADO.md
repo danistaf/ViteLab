@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 6 aprobado)
+Última actualización: 7 dic 2026 (Hito 7, parte 1 aprobada)
 
 ## Hitos
 
@@ -13,9 +13,16 @@
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
 | 6 | Fases 9 a 11, 13 y 14 | ✅ Aprobado |
-| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
+| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (parte 1 aprobada) |
 
 ## Qué está hecho
+
+**Hito 7, parte 1: timeline y carga por fase (aprobada)**
+
+- Las lecciones se descargan por fase (`src/lessons/registry.ts`, un fragmento por fase con `import.meta.glob`). Al abrir una lección se cargan también las fases a las que apuntan sus instantáneas. El build ya no avisa de fragmentos de más de 500 kB: el principal pasa de 862 kB a 337 kB.
+- Los minutos de cada lección están en el índice del curso, para que la página de Fases no tenga que cargar las lecciones; un test comprueba que coinciden con las notas de presentador.
+- Timeline del proyecto (`#/timeline`, enlazada en la barra superior): 13 paradas, 9 del itinerario núcleo y 4 desvíos avanzados. Cada una muestra el árbol de archivos (sin node_modules, dist ni .git), el contenido del archivo elegido, los cambios respecto a la parada anterior de su camino y la vista previa. Se recorre con las flechas, Inicio y Fin.
+- 559 tests. Lint y build pasan.
 
 **Hito 6: fase 14, lecciones 51 a 54 (aprobada)**
 
@@ -173,8 +180,9 @@
 
 ## Qué falta
 
-- Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
-- Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
+- Hito 7, parte 2: accesibilidad, teclado y móvil.
+- Hito 7, parte 3: rendimiento y pruebas.
+- Hito 7, parte 4: despliegue en GitHub Pages (falta decidir el nombre del repositorio).
 
 ## Cómo arrancar
 
