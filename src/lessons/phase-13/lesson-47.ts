@@ -24,7 +24,7 @@ export const lesson47: Lesson = {
   id: 47,
   phase: 13,
   title: 'Prettier',
-  track: 'core',
+  track: 'advanced',
   objective:
     'Dejar que Prettier dé el mismo formato a todo el proyecto, para no discutir de espacios ni de comillas.',
   steps: [

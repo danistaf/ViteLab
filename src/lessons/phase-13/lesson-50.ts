@@ -19,7 +19,7 @@ export const lesson50: Lesson = {
   id: 50,
   phase: 13,
   title: 'Comprobaciones en integración continua',
-  track: 'core',
+  track: 'advanced',
   objective:
     'Repetir ESLint y Prettier en GitHub Actions antes del build, para que nada sin revisar llegue a la web publicada.',
   steps: [

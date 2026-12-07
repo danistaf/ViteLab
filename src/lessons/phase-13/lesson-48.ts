@@ -21,7 +21,7 @@ export const lesson48: Lesson = {
   id: 48,
   phase: 13,
   title: 'Husky y hooks de Git',
-  track: 'core',
+  track: 'advanced',
   objective:
     'Hacer que Git pase ESLint antes de cada commit, para que un error no llegue nunca al repositorio.',
   steps: [

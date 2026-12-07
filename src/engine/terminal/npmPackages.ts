@@ -294,6 +294,14 @@ export const EXTRA_PACKAGES: Record<string, ExtraPackage> = {
       'npm warn EBADENGINE }',
     ],
   },
+  /** Real (7 dic 2026): «added 2 packages» (el plugin y tar-mini; @rollup/pluginutils ya estaba) */
+  'vite-plugin-compression2': {
+    version: '^2.5.4',
+    added: 2,
+    funding: 0,
+    seconds: 2,
+    dirs: ['tar-mini', 'vite-plugin-compression2'],
+  },
   /** Ya viene con Vite: instalarlo solo lo anota en package.json */
   postcss: { version: '^8.5.34', added: 0, funding: 0, seconds: 1, dirs: [] },
 }

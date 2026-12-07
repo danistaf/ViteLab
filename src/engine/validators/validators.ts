@@ -17,6 +17,8 @@ import { HUSKY_HOOKS_PATH } from '../quality/husky'
 import { lintStagedConfig, stagedMatch } from '../quality/lintStaged'
 import { prettierOptions, runPrettier } from '../quality/prettier'
 import { gitStatus, publishState, readGitState } from '../terminal/git'
+import { compressionOptions, EXTENSION } from '../perf/compression'
+import { CONTRAST_MIN, perfChecks } from '../perf/lighthouse'
 
 export interface ValidatorInput {
   /** Contenido actual del archivo del reto (undefined si no existe) */
@@ -364,6 +366,46 @@ export const VALIDATORS: Record<string, Validator> = {
         !remote?.lint || !remote.format
           ? 'El cambio todavía no está en GitHub: git add, git commit y git push.'
           : 'El workflow simulado falla: mira la visual para ver en qué paso.',
+    }
+  },
+  /** compression() de vite-plugin-compression2 está en la lista plugins de vite.config */
+  compression: ({ vfs }) => ({
+    ok: compressionOptions(vfs) !== null,
+    message:
+      "Falta compression() en vite.config.js: import { compression } from 'vite-plugin-compression2' y compression() en plugins.",
+  }),
+  /** dist/ tiene index.html comprimido con el algoritmo (gzip o brotli) */
+  compressed: ({ vfs }, arg) => {
+    const ext = arg === 'gzip' ? EXTENSION.gzip : EXTENSION.brotliCompress
+    return {
+      ok: vfs[`dist/index.html${ext}`]?.kind === 'binary',
+      message: `En dist/ no está index.html${ext}: haz npm run build con el plugin configurado.`,
+    }
+  },
+  /** Comprobaciones de Lighthouse del curso: seo (meta description), accessibility (contraste) */
+  lighthouse: ({ vfs }, arg) => {
+    const c = perfChecks(vfs)
+    if (arg === 'seo')
+      return {
+        ok: c.missingDescription.length === 0,
+        message: `Falta <meta name="description" content="…" /> en ${c.missingDescription.join(' y ')}.`,
+      }
+    return {
+      ok: c.contrastOk,
+      message: `El texto del menú tiene un contraste de ${c.contrast?.ratio.toFixed(2)}:1 sobre su fondo; Lighthouse pide al menos ${CONTRAST_MIN}:1.`,
+    }
+  },
+  /** Core Web Vitals del curso: cls (todas las <img> con width y height), lcp (fetchpriority en la portada) */
+  cwv: ({ vfs }, arg) => {
+    const c = perfChecks(vfs)
+    if (arg === 'cls')
+      return {
+        ok: c.unsized.length === 0,
+        message: `Hay imágenes sin width y height: ${c.unsized.map((t) => `${t.file} (línea ${t.line})`).join(', ')}.`,
+      }
+    return {
+      ok: c.lcpPriority,
+      message: 'La imagen de portada todavía no lleva fetchpriority="high".',
     }
   },
   /** El texto aparece una sola vez en el archivo (por ejemplo, un color sustituido por una variable) */

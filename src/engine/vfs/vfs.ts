@@ -126,7 +126,7 @@ export function applyPatch(
 export function entrySize(entry: FileEntry | undefined): number {
   if (!entry) return 0
   if (entry.kind === 'text') return encoder.encode(entry.content).length
-  if (entry.kind === 'image') return entry.bytes
+  if (entry.kind === 'image' || entry.kind === 'binary') return entry.bytes
   return 0
 }
 

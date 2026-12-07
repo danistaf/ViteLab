@@ -108,10 +108,10 @@ describe('esqueleto de la aplicación', () => {
     expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
   })
 
-  it('ciclo completo con la lección de ejemplo: terminal, reto, verificación y desbloqueo', async () => {
+  it('ciclo completo de una lección (la 3): terminal, reto, verificación y desbloqueo', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/51')
+    await renderAt('/leccion/3')
     const terminal = screen.getByRole('textbox', { name: '~ $' })
     for (const cmd of [
       'npm create vite@latest mi-web -- --template vanilla',
@@ -126,35 +126,38 @@ describe('esqueleto de la aplicación', () => {
     expect(screen.getByTitle('Vista previa del proyecto')).toBeInTheDocument()
     expect(screen.getByText('http://localhost:5173/')).toBeInTheDocument()
 
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 3; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/¡Correcto! A la primera/)).toBeInTheDocument()
 
-    await user.click(
-      screen.getByRole('radio', { name: 'La carpeta node_modules/ y package-lock.json' }),
-    )
-    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
-    await user.click(screen.getByRole('button', { name: 'Siguiente pregunta →' }))
-    await user.click(screen.getByRole('radio', { name: 'El color cambia sin recargar la página' }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+    for (const answer of [
+      'En la raíz del proyecto',
+      'No funciona: antes hay que entrar en la carpeta (cd mi-web) e instalar (npm install)',
+      'node_modules/ y package-lock.json',
+    ]) {
+      await user.click(screen.getByRole('radio', { name: answer }))
+      await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+      const next = screen.queryByRole('button', { name: 'Siguiente pregunta →' })
+      if (next) await user.click(next)
+    }
 
     expect(screen.getByText(/Misión completada/)).toBeInTheDocument()
-    expect(useProgressStore.getState().completed).toEqual([51])
-    expect(useProgressStore.getState().metrics['51']?.attempts).toBe(3)
-    expect(screen.getByRole('link', { name: /Desbloqueada: lección 52/ })).toBeInTheDocument()
+    expect(useProgressStore.getState().completed).toEqual([3])
+    expect(useProgressStore.getState().metrics['3']?.attempts).toBe(4)
+    expect(screen.getByRole('link', { name: /Desbloqueada: lección 4/ })).toBeInTheDocument()
   })
 
   it('tres fallos muestran las pistas y la solución, y la lección queda para repasar', async () => {
     const user = userEvent.setup()
     useSettingsStore.setState({ noLocks: true })
-    await renderAt('/leccion/51')
-    for (let i = 0; i < 4; i++)
+    await renderAt('/leccion/3')
+    for (let i = 0; i < 3; i++)
       await user.click(screen.getByRole('button', { name: 'Siguiente →' }))
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(screen.getByText(/Pista 3:/)).toBeInTheDocument()
     expect(screen.getByText(/Solución razonada:/)).toBeInTheDocument()
-    expect(useProgressStore.getState().metrics['51']?.hintsUsed).toBe(3)
+    expect(useProgressStore.getState().metrics['3']?.hintsUsed).toBe(3)
   })
 
   it('el panel Proyecto crea, mueve y borra archivos (lección 4)', async () => {

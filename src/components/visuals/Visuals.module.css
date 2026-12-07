@@ -947,3 +947,77 @@ ul.legend li {
 .cssOut [data-gap='true'] {
   color: var(--text-muted);
 }
+
+/* Fase 14: listas con estado, pesos comprimidos y el salto de la portada (CLS) */
+.statusList li[data-ok='true']::before {
+  content: '✓ ';
+  color: var(--success);
+}
+
+.statusList li[data-ok='false']::before {
+  content: '✗ ';
+  color: var(--danger);
+}
+
+.urlTable td[data-source='estimate'] {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.urlTable td[data-ok='true'] {
+  color: var(--success);
+}
+
+.clsMock {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  height: 9rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f7f6fb;
+  color: #1d1b3a;
+  overflow: hidden;
+}
+
+.clsImage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  max-height: 5.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed #8b87a8;
+  font-size: var(--text-xs);
+}
+
+.clsImage[data-loaded='true'] {
+  border-style: solid;
+  background: linear-gradient(160deg, #f3a35c, #c2410c 60%, #5b2a86);
+  color: #fff;
+}
+
+.clsText {
+  font-weight: 600;
+}
+
+.clsText[data-moving='true'] {
+  animation: cls-jump 400ms ease-out;
+}
+
+@keyframes cls-jump {
+  from {
+    transform: translateY(-5.5rem);
+    background: color-mix(in srgb, var(--danger) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clsText[data-moving='true'] {
+    animation: none;
+  }
+}
+
+.statusList li[data-ok='false'] {
+  color: var(--text);
+}

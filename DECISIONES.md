@@ -211,3 +211,18 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D122 | La lección 50 simula el workflow sobre el commit publicado con git push: los pasos van en orden y el primer fallo deja el resto como omitidos. No es una ejecución real de GitHub Actions y la visual lo dice. | El git del curso es simulado y no hay un GitHub real; se enseña la lógica del workflow. |
 | D123 | El reparto de paquetes de eslint, @eslint/js y globals en npm install es aproximado; el total de la instalación es el real (77 paquetes). | npm instala los tres juntos y la captura solo da el total. |
 | D124 | La lección de ejemplo de la prueba de App pasa a la 51 (fase 14, todavía sin contenido). | La 46 ya tiene reto propio. |
+
+## Hito 6 · Fase 14 (lecciones 51 a 54)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D125 | La compresión usa una base de tamaños reales calculados con zlib de Node (gzip nivel 9 y brotli calidad 11, los valores por defecto de vite-plugin-compression2 2.5.4). Fuera de la base se calcula gzip en el navegador y brotli se estima, y la terminal lo dice. | Los tamaños del curso son exactos en su recorrido; los .br de HTML con hash pueden variar unos bytes porque el hash cambia lo que se comprime. |
+| D126 | El informe del build ordena los HTML junto a los assets por tamaño, y el nombre de cada JS depende del CSS asociado. | Es lo que hacen los builds reales de Vite 8 (capturados); cambiar style.css renombra index, utilidades y servicios. |
+| D127 | Los JS de los estados de las fases 13 y 14 son builds reales capturados. | Desde la lección 46 eran aproximados. |
+| D128 | Las lecciones 46 a 50 pasan a la ruta avanzada y la prueba de App usa la lección 3. | Coincide con el índice del curso; ya no quedan lecciones sin contenido. |
+| D129 | Lighthouse se ejecutó de verdad sobre localhost en seis estados del proyecto. La visual muestra la ejecución que corresponde a las comprobaciones del alumno; con otra combinación da una estimación y lo dice. | No se puede ejecutar Lighthouse dentro del curso. |
+| D130 | La meta description de la lección 53 se acortó tras medir para que cumpla el printWidth de Prettier. | La auditoría solo comprueba que exista y no esté vacía. |
+| D131 | El modelo de caché sigue las cabeceras reales de GitHub Pages (max-age=600, ETag y 304, solo gzip). La visita tras un deploy compara dos builds simulados. | Son las cabeceras capturadas con curl; vite preview no comprime ni cachea igual. |
+| D132 | La animación de CLS de la lección 54 es ilustrativa. Los valores medidos son los de Lighthouse (CLS 0 y, en otra ejecución, 0,066). | El salto real en localhost depende del momento en que llega la imagen. |
+| D133 | El vfs admite archivos binarios (kind 'binary') para los .gz y .br; el editor y cat muestran una descripción. | Los comprimidos no son texto. |
+| D134 | Los totales audited y funding de npm install se calculan (precedente D102). | La captura da la salida de un proyecto concreto. |

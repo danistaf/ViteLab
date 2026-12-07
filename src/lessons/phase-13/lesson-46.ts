@@ -25,7 +25,7 @@ export const lesson46: Lesson = {
   id: 46,
   phase: 13,
   title: 'ESLint',
-  track: 'core',
+  track: 'advanced',
   objective:
     'Instalar y configurar ESLint para que revise el JavaScript del proyecto y encuentre errores antes de que lleguen al navegador.',
   steps: [

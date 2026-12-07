@@ -30,6 +30,8 @@ export function FileEditor({ path, entry, isDir, onChange }: FileEditorProps) {
         <p className={styles.image}>
           🖼 Imagen {entry.format.toUpperCase()} de {(entry.bytes / 1000).toFixed(2)} kB
         </p>
+      ) : entry?.kind === 'binary' ? (
+        <p className={styles.image}>📦 {entry.description}</p>
       ) : entry?.kind === 'text' ? (
         <CodeArea
           key={path}

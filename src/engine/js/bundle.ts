@@ -15,6 +15,7 @@ import type { ProjectSnapshot } from '../types'
 import { basename, readText } from '../vfs/vfs'
 import { ARCHITECTURE_JS_BUILDS } from '../../content/architectureFiles'
 import { CONFIG_JS_BUILDS } from '../../content/configJsBuilds'
+import { PERF_JS_BUILDS } from '../../content/perfJsBuilds'
 import type { CapturedJsBuild } from '../../content/jsBuilds'
 import { lazyModules, resolveSpecifier, type ModuleGraph } from '../simulator/graph'
 import { applyAlias, configAliases, type Alias } from '../config/viteConfig'
@@ -130,6 +131,7 @@ const CAPTURES = [
   ...FINAL_JS_BUILDS,
   ...CONFIG_JS_BUILDS,
   ...ARCHITECTURE_JS_BUILDS,
+  ...PERF_JS_BUILDS,
 ]
 
 /** El alias que usa el curso en las capturas: '@' → src */

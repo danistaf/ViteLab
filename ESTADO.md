@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 6, fase 13 en revisión)
+Última actualización: 7 dic 2026 (Hito 6 aprobado)
 
 ## Hitos
 
@@ -12,12 +12,22 @@
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
-| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fases 9 a 11 aprobadas, fase 13 en revisión) |
+| 6 | Fases 9 a 11, 13 y 14 | ✅ Aprobado |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
 
-**Hito 6: fase 13, lecciones 46 a 50 (en revisión)**
+**Hito 6: fase 14, lecciones 51 a 54 (aprobada)**
+
+- La 51 parte del final de la 50. Capturas reales del 7 dic 2026: vite-plugin-compression2 2.5.4, cabeceras de GitHub Pages (curl a pages.github.com) y Lighthouse 13.7.0 sobre vite preview, en móvil y escritorio.
+- Lección 51: compresión gzip y brotli con vite-plugin-compression2 (tamaños reales con zlib, threshold y archivos de public/). Lección 52: caché (max-age=600 de Pages, ETag y 304, nombres con hash; reto de predicción). Lección 53: Lighthouse (cinco categorías; se corrigen la meta description y el contraste del menú, 4,05:1). Lección 54: Core Web Vitals (umbrales, width y height en la portada, fetchpriority="high").
+- Motor nuevo en `src/engine/perf/`: compression.ts, cache.ts y lighthouse.ts. Archivos binarios en el vfs (.gz y .br).
+- El build simulado ordena los HTML junto a los assets por tamaño y el hash de cada JS depende de su CSS, como en Vite real. Los JS desde la lección 46 son ahora builds reales capturados.
+- Cuatro visuales: compression-sizes, cache-visits, lighthouse-report y web-vitals.
+- Las 58 lecciones están escritas.
+- 547 tests (14 de la fase 14). Lint y build pasan.
+
+**Hito 6: fase 13, lecciones 46 a 50 (aprobada)**
 
 - La 46 parte del final de la 45. Herramientas reales capturadas el 7 dic 2026: ESLint 10.16.0 (con @eslint/js y globals), Prettier 3.10.2, Husky 9 y lint-staged 17.7.0.
 - Lección 46: ESLint (configuración plana, no-unused-vars y no-undef, globals.browser e ignores para dist/). Lección 47: Prettier (.prettierrc, --check y --write, con diff). Lección 48: Husky (husky init, hook pre-commit, fallo real «Missing script: test», --no-verify). Lección 49: lint-staged (solo archivos preparados). Lección 50: comprobaciones en el workflow de GitHub Actions antes del build, simuladas sobre el commit publicado.
@@ -164,7 +174,6 @@
 ## Qué falta
 
 - Carga de lecciones bajo demanda por fase (Hito 7): el fragmento principal de la aplicación ya pasa de 500 kB y el build lo avisa.
-- Hito 6: fase 14 (lecciones 51 a 54).
 - Catálogo de visuales animadas de los pasos (`Step.visual`): llega con las lecciones.
 
 ## Cómo arrancar

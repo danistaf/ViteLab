@@ -3,6 +3,7 @@
  * determinista (copiada de una ejecución real, ver content/realOutputs.ts) y un efecto
  * sobre el proyecto virtual. Un comando desconocido muestra ayuda, nunca un error técnico.
  */
+import { compressionOptions } from '../perf/compression'
 import { CAPTURED, DEV_READY_MS, packageLockStub } from '../../content/realOutputs'
 import { hookLogs, inlinePlugins } from '../config/plugins'
 import { VANILLA_TEMPLATE } from '../../content/viteTemplate'
@@ -451,6 +452,8 @@ function catFile(path: string | undefined, ctx: CommandContext): CommandResult {
     return result(ctx, [
       out(`(${p} es una imagen ${entry.format.toUpperCase()} de ${entry.bytes} bytes)`, 'muted'),
     ])
+  if (entry.kind === 'binary')
+    return result(ctx, [out(`(${p}: ${entry.description}, ${entry.bytes} bytes)`, 'muted')])
   return result(
     ctx,
     entry.content.split('\n').map((t) => out(t)),
@@ -702,6 +705,21 @@ function runCli(
           ),
         ]
       : []
+    const compression = compressionOptions(ctx.vfs)
+    if (compression?.unsupported.length)
+      notice.push(
+        out(
+          `(Simulación) De compression() solo se simulan algorithms ('gzip' y 'brotliCompress') y threshold; se ignora: ${compression.unsupported.join(', ')}.`,
+          'warning',
+        ),
+      )
+    if (build.compressionApproximate)
+      notice.push(
+        out(
+          '(Simulación) Algún tamaño .gz o .br es aproximado: ese contenido no se ha medido con el compresor real.',
+          'warning',
+        ),
+      )
     const lines = formatBuildOutput(build, duration).map((t) => out(t, toneFor(t)))
     let vfs = remove(ctx.vfs, 'dist')
     if (build.ok)

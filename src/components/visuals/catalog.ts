@@ -55,6 +55,10 @@ export const VISUAL_IDS = [
   'hook-flow',
   'staged-tasks',
   'ci-checks',
+  'compression-sizes',
+  'cache-visits',
+  'lighthouse-report',
+  'web-vitals',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

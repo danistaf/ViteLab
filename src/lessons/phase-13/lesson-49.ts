@@ -22,7 +22,7 @@ export const lesson49: Lesson = {
   id: 49,
   phase: 13,
   title: 'lint-staged',
-  track: 'core',
+  track: 'advanced',
   objective:
     'Revisar en cada commit solo los archivos que entran en él, con ESLint y Prettier, para que el hook sea rápido.',
   steps: [

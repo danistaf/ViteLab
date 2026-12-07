@@ -48,6 +48,13 @@ import {
 import { contentHash } from './hash'
 import { configAliases } from '../config/viteConfig'
 import { loadEnv } from '../config/env'
+import {
+  compressedEntry,
+  compressFiles,
+  compressionOptions,
+  publicCompressionLog,
+  type CompressedFile,
+} from '../perf/compression'
 
 /** Límite por defecto de build.assetsInlineLimit en Vite: 4 KiB */
 export const ASSETS_INLINE_LIMIT = 4096
@@ -96,6 +103,12 @@ export interface BuildResult {
   hookLog: Partial<Record<LoggedHook, string[]>>
   /** Archivos que el build escribe fuera de dist/ (el informe de rollup-plugin-visualizer) */
   rootFiles: ProjectSnapshot
+  /** Archivos .gz y .br de vite-plugin-compression2, en orden de escritura */
+  compressed: CompressedFile[]
+  /** Líneas del plugin para los archivos de public/, justo antes de «✓ built in» */
+  compressionLog: string[]
+  /** Algún tamaño comprimido es una estimación (contenido fuera de la base del curso) */
+  compressionApproximate: boolean
 }
 
 const TEXT_FORMATS = new Set(['html', 'css', 'js', 'svg', 'json', 'txt', 'xml'])
@@ -136,6 +149,9 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     pluginLog: [],
     hookLog: {},
     rootFiles: {},
+    compressed: [],
+    compressionLog: [],
+    compressionApproximate: false,
   }
 
   const plugins = configPlugins(vfs)
@@ -375,7 +391,13 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
           }
           return assetUrl[spec] ?? assetUrl[spec.split('?')[0]!] ?? all
         })
-      const file = `assets/${chunk.name}-${contentHash(content)}.js`
+      // El hash del fragmento también depende del CSS que lleva asociado (mismo nombre): en
+      // Vite 8.4.1, cambiar solo style.css cambia el nombre del JS que lo importa (capturado)
+      const ownCss = cssFiles
+        .filter((c) => basename(c.file).startsWith(`${chunk.name}-`))
+        .map((c) => c.file)
+        .join('|')
+      const file = `assets/${chunk.name}-${contentHash(ownCss ? `${content}\n${ownCss}` : content)}.js`
       if (chunk.kind !== 'entry') byName[chunk.name] = file
       chunkFiles.set(chunk, file)
       result.dist[`dist/${file}`] = { kind: 'text', content }
@@ -470,7 +492,22 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     result.pluginLog = optimizerLog(plugins.optimizer.logStats ? result.optimizations : [], errors)
   }
 
-  // Informe con el orden de Vite: html, recursos (de menor a mayor), css y js
+  // vite-plugin-compression2: primero lo del bundle (sale en el informe), después public/
+  const compression = compressionOptions(vfs)
+  if (compression) {
+    const bundleFiles = Object.keys(result.dist).filter((p) => !publicFiles.includes(p))
+    const fromBundle = compressFiles(result.dist, bundleFiles, compression)
+    const fromPublic = compressFiles(result.dist, publicFiles, compression)
+    result.compressed = [...fromBundle, ...fromPublic]
+    for (const f of result.compressed) result.dist[f.path] = compressedEntry(f)
+    result.compressionLog = publicCompressionLog(fromPublic)
+    result.compressionApproximate = result.compressed.some((f) => f.approximate)
+  }
+  const compressedPublic = new Set(
+    result.compressed.filter((f) => publicFiles.includes(f.source)).map((f) => f.path),
+  )
+
+  // Informe con el orden de Vite: html y recursos juntos (de menor a mayor), css y js
   const line = (path: string): BuildReportLine => {
     const entry = result.dist[path]!
     const format = extension(path)
@@ -480,13 +517,20 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
       gzipBytes: TEXT_FORMATS.has(format) ? gzipSize(entry) : undefined,
     }
   }
-  const assetLines = Object.keys(result.dist)
-    .filter((p) => p.startsWith('dist/assets/') && !/\.(css|js)$/.test(p))
-    .map(line)
-    .sort((a, b) => a.bytes - b.bytes)
+  const pagePaths = pages.map((p) => `dist/${p.path}`)
   const bySize = (a: BuildReportLine, b: BuildReportLine) => a.bytes - b.bytes
+  const assetLines = Object.keys(result.dist)
+    .filter(
+      (p) =>
+        pagePaths.includes(p) ||
+        (!publicFiles.includes(p) &&
+          !compressedPublic.has(p) &&
+          (p.startsWith('dist/assets/') || /\.(gz|br)$/.test(p)) &&
+          !/\.(css|js)$/.test(p)),
+    )
+    .map(line)
+    .sort(bySize)
   result.report = [
-    ...pages.map((p) => line(`dist/${p.path}`)).sort(bySize),
     ...assetLines,
     ...cssFiles.map((c) => line(`dist/${c.file}`)).sort(bySize),
     ...result.jsChunks.map((c) => line(c.path)).sort(bySize),
@@ -621,9 +665,16 @@ export function formatBuildOutput(result: BuildResult, durationMs: number): stri
     'computing gzip size...',
     ...lines,
     '',
-    `✓ built in ${durationMs}ms`,
-    ...hook('closeBundle'),
-    ...result.pluginLog,
+    // vite-plugin-compression2 retiene «✓ built in» y lo escribe después de sus líneas
+    ...(result.compressed.length > 0
+      ? [
+          ...result.pluginLog,
+          ...(result.pluginLog.length > 0 ? ['', ''] : []),
+          ...result.compressionLog,
+          `✓ built in ${durationMs}ms`,
+          ...hook('closeBundle'),
+        ]
+      : [`✓ built in ${durationMs}ms`, ...hook('closeBundle'), ...result.pluginLog]),
   ]
 }
 

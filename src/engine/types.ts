@@ -27,6 +27,8 @@ export type FileEntry =
     }
   /** Carpeta vacía o generada (node_modules, dist…) */
   | { kind: 'dir' }
+  /** Archivo binario que no se muestra (por ejemplo, un .gz o un .br de dist/) */
+  | { kind: 'binary'; bytes: number; description: string }
 
 /** Ruta → archivo */
 export type ProjectSnapshot = Record<string, FileEntry>

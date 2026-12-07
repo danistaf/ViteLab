@@ -23,6 +23,7 @@ import { AliasResolver, ConfigSandbox, EnvSandbox, ProxyFlow, VitestRun } from '
 import { ArchitectureMap, NamingCheck, ResponsibilityCheck } from './ArchitectureVisuals'
 import { BundleMap, LegacyBuild, PluginPipeline } from './PluginVisuals'
 import { CiChecks, EslintReport, HookFlow, PrettierDiff, StagedTasks } from './QualityVisuals'
+import { CacheVisits, CompressionSizes, LighthouseReport, WebVitals } from './PerfVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import {
@@ -99,6 +100,10 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'hook-flow': HookFlow,
   'staged-tasks': StagedTasks,
   'ci-checks': CiChecks,
+  'compression-sizes': CompressionSizes,
+  'cache-visits': CacheVisits,
+  'lighthouse-report': LighthouseReport,
+  'web-vitals': WebVitals,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {
