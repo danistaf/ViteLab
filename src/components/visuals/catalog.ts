@@ -44,6 +44,9 @@ export const VISUAL_IDS = [
   'env-sandbox',
   'proxy-flow',
   'vitest-run',
+  'plugin-pipeline',
+  'legacy-build',
+  'bundle-map',
 ] as const
 
 export type KnownVisualId = (typeof VISUAL_IDS)[number]

@@ -174,3 +174,15 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D101 | Al guardar vite.config.js con dev en marcha, la terminal muestra el reinicio real y aplica el puerto y la base nuevos. | Es lo que hace Vite 8.4.1 (capturado) y evita confusión en el reto del puerto. |
 | D102 | `npm install -D vitest` añade 19 paquetes (real); los totales de audited y funding se calculan con la tabla de paquetes, como en las fases anteriores. | La captura se hizo en una carpeta con otros paquetes, así que sus totales no son los del proyecto del curso. |
 
+
+## Hito 6 · Fase 10 (lecciones 33 a 36)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D103 | La fase 10 sigue la cadena de la fase 9: la 33 parte del final de la 32. | El proyecto avanzado ya tiene la configuración en forma de función, el alias y Vitest; los plugins se añaden a ese vite.config.js. |
+| D104 | Los plugins escritos en vite.config.js se leen sin ejecutarlos: un objeto con `name` en la lista plugins y, en cada hook (config, configResolved, configureServer, buildStart, buildEnd, generateBundle, writeBundle, closeBundle), los `console.log` con texto fijo. La terminal los escribe en el momento real. | Mismo criterio que D95. El orden y los mensajes están capturados con Vite 8.4.1, también el reinicio (closeBundle del plugin anterior dos veces). |
+| D105 | La tubería de hooks se enseña con el orden real capturado, no con el de la documentación. Los hooks de cada plugin del curso son los de sus objetos reales; los de rollup-plugin-visualizer no se capturaron y no se muestran. | No se inventa nada; el orden real tiene detalles útiles (buildStart también en dev, load que imagetools no deja pasar). |
+| D106 | @vitejs/plugin-legacy se enseña con un build real y no se instala en el proyecto. | Con el browserslist del curso (defaults, safari >= 15) no hace falta; simularlo exigiría un segundo build entero en el motor. |
+| D107 | rollup-plugin-visualizer se instala de verdad en el proyecto (27 paquetes, real). El build simulado escribe stats.html en la raíz con un contenido reducido que lo dice; el mapa real se ve en la visual. | El informe real es una página de 184 kB generada por el plugin. El informe de la terminal no cambia, como en Vite 8.4.1. |
+| D108 | El mapa del bundle usa los datos raw-data reales de tres builds: el proyecto, con lodash y con lodash-es. El ejemplo de lodash no se aplica al proyecto: el reto de la 36 es de predecir. | El PROMPT pide «datos de ejemplo»; con builds reales, la diferencia (3,34 kB, 74,13 kB y 5,65 kB) es la verdadera. |
+| D109 | La lección de ejemplo de la prueba de App pasa a la 37 (todavía sin contenido). | La 33 ya tiene reto propio. |

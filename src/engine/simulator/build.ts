@@ -6,6 +6,14 @@
  * capturados cuando el código coincide y, si no, de una aproximación (src/engine/js).
  */
 import { gzipSync, strToU8 } from 'fflate'
+import {
+  LOGGED_HOOKS,
+  hookLogs,
+  inlinePlugins,
+  visualizerOptions,
+  visualizerReport,
+  type LoggedHook,
+} from '../config/plugins'
 import { CAPTURED } from '../../content/realOutputs'
 import type { FileEntry, ProjectSnapshot, SimEvent } from '../types'
 import { lightningMinify } from '../css/css'
@@ -84,6 +92,10 @@ export interface BuildResult {
   imagesApproximate: boolean
   /** Líneas que los plugins escriben después de «✓ built in» */
   pluginLog: string[]
+  /** console.log de los plugins escritos en vite.config.js, por hook */
+  hookLog: Partial<Record<LoggedHook, string[]>>
+  /** Archivos que el build escribe fuera de dist/ (el informe de rollup-plugin-visualizer) */
+  rootFiles: ProjectSnapshot
 }
 
 const TEXT_FORMATS = new Set(['html', 'css', 'js', 'svg', 'json', 'txt', 'xml'])
@@ -122,6 +134,8 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     optimizations: [],
     imagesApproximate: false,
     pluginLog: [],
+    hookLog: {},
+    rootFiles: {},
   }
 
   const plugins = configPlugins(vfs)
@@ -130,6 +144,12 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     result.configError = true
     result.errors.push(missingPackageError(plugins.missing[0]!).join('\n'))
     return result
+  }
+
+  const inline = inlinePlugins(vfs)
+  for (const hook of LOGGED_HOOKS) {
+    const logs = hookLogs(vfs, 'build', hook, inline)
+    if (logs.length) result.hookLog[hook] = logs
   }
 
   const inputs = buildInputs(vfs)
@@ -490,6 +510,10 @@ export function simulateBuild(vfs: ProjectSnapshot, options: BuildOptions = {}):
     queryImports.length +
     (bundle ? 2 : 1) +
     (result.jsChunks.some((c) => c.lazy) ? 1 : 0)
+  const visualizer = visualizerOptions(vfs)
+  if (visualizer) {
+    result.rootFiles[visualizer.filename] = { kind: 'text', content: visualizerReport(visualizer) }
+  }
   result.ok = true
   return result
 }
@@ -555,7 +579,13 @@ export function formatKb(bytes: number): string {
 /** Líneas de terminal con el formato de `vite build` */
 export function formatBuildOutput(result: BuildResult, durationMs: number): string[] {
   if (result.configError) return result.errors.flatMap((e) => e.split('\n'))
-  const head = [`vite v${CAPTURED.vite} building client environment for ${result.mode}...`]
+  const hook = (h: LoggedHook) => result.hookLog[h] ?? []
+  const head = [
+    ...hook('config'),
+    ...hook('configResolved'),
+    `vite v${CAPTURED.vite} building client environment for ${result.mode}...`,
+    ...hook('buildStart'),
+  ]
   if (!result.ok) {
     return [
       ...head,
@@ -582,13 +612,17 @@ export function formatBuildOutput(result: BuildResult, durationMs: number): stri
   return [
     ...head,
     'transforming...',
+    ...hook('buildEnd'),
     `✓ ${result.modules} modules transformed.`,
     ...result.warnings.map((w) => `⚠ ${w}`),
     'rendering chunks...',
+    ...hook('generateBundle'),
+    ...hook('writeBundle'),
     'computing gzip size...',
     ...lines,
     '',
     `✓ built in ${durationMs}ms`,
+    ...hook('closeBundle'),
     ...result.pluginLog,
   ]
 }

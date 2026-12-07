@@ -843,3 +843,70 @@
   border-color: var(--danger);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
+
+/* Fase 10: tubería de hooks y mapa del bundle */
+.hookLog {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+ul.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.treemap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 60;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.treeCell {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 1px solid var(--surface);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.treeCell[aria-pressed='true'] {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
+
+.treeCell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.treeOwn {
+  background: var(--success-soft);
+}
+
+.treeVite {
+  background: var(--accent-soft);
+}
+
+.treeDep {
+  background: color-mix(in srgb, var(--danger) 22%, var(--surface));
+}

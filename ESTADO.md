@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 6, fase 9 aprobada)
+Última actualización: 7 dic 2026 (Hito 6, fase 10 aprobada)
 
 ## Hitos
 
@@ -12,10 +12,20 @@
 | 3 | Lecciones 1 a 8 | ✅ Aprobado |
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
-| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fase 9 aprobada) |
+| 6 | Fases 9 a 11, 13 y 14 | 🔄 En curso (fase 9 aprobada, fase 10 aprobada) |
 | 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ⏳ Pendiente |
 
 ## Qué está hecho
+
+**Hito 6: fase 10, lecciones 33 a 36 (aprobada)**
+
+- La 33 parte del final de la 32 (cadena avanzada).
+- Plugins propios en vite.config.js (`src/engine/config/plugins.ts`): se leen sin ejecutarlos y sus console.log salen en la terminal en el orden real de Vite 8.4.1, en build, al arrancar dev y al reiniciar el servidor.
+- rollup-plugin-visualizer 7.3.0: `npm install -D rollup-plugin-visualizer` (27 paquetes, real) y `visualizer()` en plugins; el build escribe stats.html en la raíz (contenido reducido, marcado como simulado).
+- Lección 33: qué es un plugin, tubería de hooks de build y de dev, enforce y apply, y el reto de escribir el plugin aviso. Lección 34: plugins oficiales, @vitejs/plugin-legacy con su build real (no se instala) y cómo elegir un plugin. Lección 35: el visualizador y stats.html en .gitignore. Lección 36: mapa del bundle y el ejemplo real de lodash (74,13 kB) frente a lodash-es (5,65 kB).
+- Tres visuales nuevas: plugin-pipeline, legacy-build y bundle-map (treemap accesible con teclado). Validadores nuevos: plugin-log y visualizer.
+- Salidas comprobadas con Vite 8.4.1 real (`src/lessons/phase-10.real.json` y `src/content/pluginFiles.ts`).
+- 438 tests. Lint y build pasan.
 
 **Hito 6: fase 9, lecciones 28 a 32 (aprobada)**
 

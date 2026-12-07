@@ -5,6 +5,7 @@
  */
 import { proChecklist } from '../checklist/checklist'
 import { browserslistQuery, normalizeQuery, processCssModule } from '../css/pipeline'
+import { inlinePlugins, visualizerOptions } from '../config/plugins'
 import { configAliases, configBaseFor, serverProxy, type ViteCommand } from '../config/viteConfig'
 import { buildModuleGraph } from '../simulator/graph'
 import { runVitest } from '../test/vitest'
@@ -234,6 +235,26 @@ export const VALIDATORS: Record<string, Validator> = {
         : `vite.config.js no tiene todavía ${arg.slice(0, i)} dentro de server.proxy.`,
     }
   },
+  /** Un plugin de vite.config.js (en la lista plugins) escribe con console.log en el hook */
+  'plugin-log': ({ vfs }, arg) => {
+    const plugins = inlinePlugins(vfs)
+    const withHook = plugins.filter((p) => p.hooks.includes(arg as never))
+    return {
+      ok: withHook.some((p) => (p.logs[arg as keyof typeof p.logs]?.length ?? 0) > 0),
+      message:
+        plugins.length === 0
+          ? 'No hay ningún plugin propio en la lista plugins de vite.config.js (un objeto con name).'
+          : withHook.length === 0
+            ? `Tu plugin no tiene todavía el hook ${arg}.`
+            : `El hook ${arg} tiene que escribir un texto con console.log('…').`,
+    }
+  },
+  /** rollup-plugin-visualizer está importado y en la lista plugins */
+  visualizer: ({ vfs }) => ({
+    ok: visualizerOptions(vfs) !== null,
+    message:
+      "Importa visualizer de 'rollup-plugin-visualizer' y añade visualizer() a la lista plugins.",
+  }),
   /** El texto aparece una sola vez en el archivo (por ejemplo, un color sustituido por una variable) */
   once: ({ content }, arg) => ({
     ok: (content ?? '').split(arg).length - 1 === 1,

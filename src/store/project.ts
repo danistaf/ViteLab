@@ -124,7 +124,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
       /^vite\.config\.[jt]s$/.test(path) &&
       s.vfs[path]?.kind === 'text' &&
       s.vfs[path].content !== content
-        ? devConfigRestart(vfs, s.session)
+        ? devConfigRestart(vfs, s.session, new Date(), s.vfs)
         : null
     set({
       vfs,

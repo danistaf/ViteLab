@@ -20,6 +20,7 @@ import {
 } from './CssVisuals'
 import { BuildAudit, ProChecklist, PublishFlow } from './FinalVisuals'
 import { AliasResolver, ConfigSandbox, EnvSandbox, ProxyFlow, VitestRun } from './ConfigVisuals'
+import { BundleMap, LegacyBuild, PluginPipeline } from './PluginVisuals'
 import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
 import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
 import {
@@ -85,6 +86,9 @@ const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
   'env-sandbox': EnvSandbox,
   'proxy-flow': ProxyFlow,
   'vitest-run': VitestRun,
+  'plugin-pipeline': PluginPipeline,
+  'legacy-build': LegacyBuild,
+  'bundle-map': BundleMap,
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {

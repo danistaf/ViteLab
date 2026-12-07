@@ -4,6 +4,7 @@
  * sobre el proyecto virtual. Un comando desconocido muestra ayuda, nunca un error técnico.
  */
 import { CAPTURED, DEV_READY_MS, packageLockStub } from '../../content/realOutputs'
+import { hookLogs, inlinePlugins } from '../config/plugins'
 import { VANILLA_TEMPLATE } from '../../content/viteTemplate'
 import {
   configBaseFor,
@@ -613,6 +614,7 @@ function runCli(
       ctx,
       [
         ...header,
+        ...devStartLogs(ctx.vfs).map((t) => out(t)),
         out(`  VITE v${CAPTURED.vite}  ready in ${DEV_READY_MS} ms`, 'success'),
         out(''),
         out(`  ➜  Local:   http://localhost:${port}${base === './' ? '/' : base}`, 'accent'),
@@ -642,7 +644,9 @@ function runCli(
     const lines = formatBuildOutput(build, duration).map((t) => out(t, toneFor(t)))
     let vfs = remove(ctx.vfs, 'dist')
     if (build.ok)
-      for (const [path, entry] of Object.entries(build.dist)) vfs = writeFile(vfs, path, entry)
+      for (const [path, entry] of Object.entries({ ...build.dist, ...build.rootFiles })) {
+        vfs = writeFile(vfs, path, entry)
+      }
     return result({ ...ctx, vfs }, [...header, ...notice, ...lines], {
       events: build.events,
       build,
@@ -689,6 +693,7 @@ export function devConfigRestart(
   vfs: ProjectSnapshot,
   session: TerminalSession,
   now = new Date(),
+  previous?: ProjectSnapshot,
 ): { lines: TermLine[]; session: TerminalSession } | null {
   if (session.server?.kind !== 'dev') return null
   const time = now.toTimeString().slice(0, 8)
@@ -698,6 +703,7 @@ export function devConfigRestart(
   return {
     lines: [
       out(`${time} [vite] vite.config.js changed, restarting server...`, 'muted'),
+      ...restartLogs(vfs, previous).map((t) => out(t)),
       out(`${time} [vite] server restarted.`, 'success'),
       out(''),
       out(`  ➜  Local:   http://localhost:${port}${base === './' ? '/' : base}`, 'accent'),
@@ -705,4 +711,29 @@ export function devConfigRestart(
     ],
     session: { ...session, server: { ...session.server, port } },
   }
+}
+
+/** console.log de los plugins de vite.config.js al arrancar npm run dev (antes de «ready in») */
+function devStartLogs(vfs: ProjectSnapshot): string[] {
+  const plugins = inlinePlugins(vfs)
+  return (['config', 'configResolved', 'configureServer', 'buildStart'] as const).flatMap((h) =>
+    hookLogs(vfs, 'serve', h, plugins),
+  )
+}
+
+/**
+ * Al reiniciar (Vite 8.4.1 real): config, configResolved y configureServer del plugin nuevo,
+ * closeBundle del anterior dos veces (se cierra el servidor viejo) y buildStart del nuevo.
+ */
+function restartLogs(vfs: ProjectSnapshot, previous?: ProjectSnapshot): string[] {
+  const now = inlinePlugins(vfs)
+  const before = previous ? hookLogs(previous, 'serve', 'closeBundle') : []
+  return [
+    ...(['config', 'configResolved', 'configureServer'] as const).flatMap((h) =>
+      hookLogs(vfs, 'serve', h, now),
+    ),
+    ...before,
+    ...before,
+    ...hookLogs(vfs, 'serve', 'buildStart', now),
+  ]
 }
