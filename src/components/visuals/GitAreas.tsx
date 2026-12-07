@@ -98,9 +98,9 @@ function Zone({
 }) {
   return (
     <section className={styles.lane} aria-label={title}>
-      <h4 className={styles.laneTitle}>
+      <p className={styles.laneTitle}>
         {title} <span className={styles.chipNote}>({items.length})</span>
-      </h4>
+      </p>
       <p className={styles.chipNote}>{hint}</p>
       <ul className={styles.served}>
         {items.length === 0 ? (

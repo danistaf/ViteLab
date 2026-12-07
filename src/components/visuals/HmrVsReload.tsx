@@ -77,7 +77,7 @@ function MiniPage({
 }) {
   return (
     <div className={styles.lane}>
-      <h4 className={styles.laneTitle}>{title}</h4>
+      <p className={styles.laneTitle}>{title}</p>
       <div className={styles.page} data-busy={busy}>
         {busy ? (
           <p className={styles.status}>⟳ {busyText}</p>

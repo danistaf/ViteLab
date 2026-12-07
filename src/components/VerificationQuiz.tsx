@@ -60,9 +60,9 @@ export function VerificationQuiz({
 
   return (
     <section className={styles.challenge} aria-labelledby="verificacion-titulo">
-      <h3 id="verificacion-titulo" className={styles.heading}>
+      <h2 id="verificacion-titulo" className={styles.heading}>
         ✅ Verificación {index + 1}/{checks.length}
-      </h3>
+      </h2>
       <fieldset className={styles.options} disabled={done}>
         <legend>{check.question}</legend>
         {check.options.map((opt, i) => (

@@ -23,7 +23,7 @@ export function ServerCompare() {
     <div className={styles.visual}>
       <div className={styles.race}>
         <section className={styles.lane} aria-label="Servidor de desarrollo">
-          <h4 className={styles.laneTitle}>npm run dev · localhost:{DEV_PORT}</h4>
+          <p className={styles.laneTitle}>npm run dev · localhost:{DEV_PORT}</p>
           <p className={styles.caption}>Sirve el código fuente, módulo a módulo, con HMR.</p>
           <ul className={styles.served}>
             {dev.map((r) => (
@@ -34,7 +34,7 @@ export function ServerCompare() {
           </ul>
         </section>
         <section className={styles.lane} aria-label="Servidor de preview">
-          <h4 className={styles.laneTitle}>npm run preview · localhost:{PREVIEW_PORT}</h4>
+          <p className={styles.laneTitle}>npm run preview · localhost:{PREVIEW_PORT}</p>
           <p className={styles.caption}>Sirve dist/: archivos con hash y minificados, sin HMR.</p>
           <ul className={styles.served}>
             {preview.length === 0 ? (

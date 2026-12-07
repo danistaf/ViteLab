@@ -6,7 +6,8 @@ import { useSettingsStore } from '../store/settings'
 import styles from './AppLayout.module.css'
 
 export const AUTHOR = 'Daniel Roselló'
-export const APP_NAME = 'Vite Explorer'
+export const APP_NAME = 'ViteLab'
+export const APP_SLOGAN = 'Aprende. Programa. Construye.'
 
 export function AppLayout() {
   const { noLocks, presenter, largeText, setNoLocks, setPresenter, setLargeText } =
@@ -24,7 +25,15 @@ export function AppLayout() {
 
   return (
     <div className={styles.app} data-presenter={presenter}>
-      <a href="#contenido" className={styles.skip}>
+      {/* Con rutas de hash, #contenido sería otra ruta: se mueve el foco sin navegar */}
+      <a
+        href="#contenido"
+        className={styles.skip}
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('contenido')?.focus()
+        }}
+      >
         Saltar al contenido
       </a>
       <header className={styles.topbar}>

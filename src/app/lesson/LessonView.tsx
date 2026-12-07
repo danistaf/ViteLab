@@ -201,7 +201,7 @@ export function LessonView({ id, title, phaseTitle, lesson }: LessonViewProps) {
 
       {(stepsDone || presenter) && (
         <section className={styles.demo} aria-label="Demostración">
-          <h3 className={styles.sectionTitle}>👀 Observa</h3>
+          <h2 className={styles.sectionTitle}>👀 Observa</h2>
           <DemoView demo={lesson.demo} />
         </section>
       )}

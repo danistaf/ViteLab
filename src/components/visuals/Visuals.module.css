@@ -26,6 +26,7 @@
 .laneTitle {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .grid {
@@ -555,6 +556,12 @@
 .pipeline li[data-state='running'] {
   border-left-color: var(--accent);
   background: var(--surface-2);
+}
+
+/* En espera: borde discontinuo y texto secundario (sin transparencia, para que se lea) */
+.pipeline li[data-state='waiting'] {
+  border-left-style: dashed;
+  color: var(--text-muted);
 }
 
 .pipeline p {

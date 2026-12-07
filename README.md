@@ -1,6 +1,6 @@
-# Vite Explorer
+# ViteLab
 
-**Vite Explorer · Creado por Daniel Roselló**
+**ViteLab · Aprende. Programa. Construye. · Creado por Daniel Roselló**
 
 Plataforma educativa interactiva para aprender Vite desde cero hasta un nivel avanzado mediante simulaciones, retos y experimentación guiada. El curso tiene 58 lecciones en 15 fases y el alumno construye un único proyecto de HTML, CSS y JavaScript que termina publicado en GitHub Pages.
 

@@ -64,8 +64,8 @@ export function EsModules() {
         ))}
       </ol>
       <p className={styles.disclaimer}>
-        Simulado con tu proyecto. En npm run dev el navegador pide cada módulo por separado, en
-        este orden.
+        Simulado con tu proyecto. En npm run dev el navegador pide cada módulo por separado, en este
+        orden.
       </p>
     </div>
   )
@@ -100,7 +100,7 @@ export function ImportMetaEnv() {
       {mode === 'dev' ? (
         <>
           <p className={styles.caption}>Vite añade esta línea al principio de main.js en dev:</p>
-          <pre className={`${styles.cssOut} ${styles.cssWrap}`}>
+          <pre tabIndex={0} className={`${styles.cssOut} ${styles.cssWrap}`}>
             {devEnvPrelude(configBase(vfs))}
           </pre>
         </>
@@ -110,8 +110,8 @@ export function ImportMetaEnv() {
         </p>
       )}
       <p className={styles.disclaimer}>
-        Valores reales de Vite 8.4.1 con la base de tu vite.config.js. El puerto 5173 es el de
-        npm run dev por defecto.
+        Valores reales de Vite 8.4.1 con la base de tu vite.config.js. El puerto 5173 es el de npm
+        run dev por defecto.
       </p>
     </div>
   )
@@ -126,7 +126,9 @@ export function JsMinify() {
   const max = Math.max(r.sourceBytes, entry?.bytes ?? 0, r.unminified ? bytesOf(r.unminified) : 0)
   const bars = [
     { label: 'Tu código (src/js)', bytes: r.sourceBytes },
-    ...(r.unminified ? [{ label: 'Build sin minificar (con el polyfill)', bytes: bytesOf(r.unminified) }] : []),
+    ...(r.unminified
+      ? [{ label: 'Build sin minificar (con el polyfill)', bytes: bytesOf(r.unminified) }]
+      : []),
     { label: 'Build minificado (con el polyfill)', bytes: entry?.bytes ?? 0 },
     { label: 'Minificado + gzip', bytes: entry?.gzip ?? 0 },
   ]
@@ -148,7 +150,11 @@ export function JsMinify() {
         ))}
       </ul>
       <p className={styles.caption}>Tu código en dist/ (sin el polyfill):</p>
-      <pre className={`${styles.cssOut} ${styles.cssWrap}`} aria-label="JavaScript minificado">
+      <pre
+        tabIndex={0}
+        className={`${styles.cssOut} ${styles.cssWrap}`}
+        aria-label="JavaScript minificado"
+      >
         {r.ownCode}
       </pre>
       <Approximate show={r.approximate} />
@@ -191,7 +197,11 @@ export function TreeShaking() {
       <p className={styles.caption}>
         dist/assets/index-….js: {bytesOf(lab.chunk)} bytes ({bytesOf(own)} de tu código)
       </p>
-      <pre className={`${styles.cssOut} ${styles.cssWrap}`} aria-label="Código de dist">
+      <pre
+        tabIndex={0}
+        className={`${styles.cssOut} ${styles.cssWrap}`}
+        aria-label="Código de dist"
+      >
         {own || '(nada: sin llamadas no queda código tuyo)'}
       </pre>
       {project.ok && project.fates.length > 0 && (
@@ -280,4 +290,3 @@ export function LazyLoading() {
     </div>
   )
 }
-

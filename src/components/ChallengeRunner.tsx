@@ -85,9 +85,9 @@ export function ChallengeRunner({ challenge, onAttempt, initial, onChange }: Cha
 
   return (
     <section className={styles.challenge} aria-labelledby="reto-titulo">
-      <h3 id="reto-titulo" className={styles.heading}>
+      <h2 id="reto-titulo" className={styles.heading}>
         🎯 Reto
-      </h3>
+      </h2>
       <p>{challenge.prompt}</p>
 
       {challenge.type === 'terminal' && (

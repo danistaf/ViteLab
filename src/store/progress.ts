@@ -95,7 +95,7 @@ export const useProgressStore = create<ProgressState>()(
 export function exportProgressJSON(data: ProgressData, now = new Date()): string {
   return JSON.stringify(
     {
-      app: 'Vite Explorer',
+      app: 'ViteLab',
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       exportedAt: now.toISOString(),
       completed: [...data.completed].sort((a, b) => a - b),

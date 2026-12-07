@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { PAGES_USER } from './models'
 import styles from './Visuals.module.css'
@@ -36,11 +36,7 @@ export function DeployPipeline() {
         {STAGES.map((s, i) => {
           const state = i < stage ? 'done' : i === stage ? 'running' : 'waiting'
           return (
-            <motion.li
-              key={s.title}
-              data-state={state}
-              animate={{ opacity: state === 'waiting' ? 0.45 : 1 }}
-            >
+            <li key={s.title} data-state={state}>
               <span aria-hidden="true">
                 {state === 'done' ? '✓' : state === 'running' ? '⏳' : '○'}
               </span>
@@ -48,7 +44,7 @@ export function DeployPipeline() {
                 <strong>{s.title}</strong>
                 <p className={styles.chipNote}>{s.text}</p>
               </div>
-            </motion.li>
+            </li>
           )
         })}
       </ol>

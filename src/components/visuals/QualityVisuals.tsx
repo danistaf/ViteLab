@@ -128,7 +128,7 @@ export function PrettierDiff() {
         </div>
       )}
       {shown && (
-        <pre className={styles.cssOut} aria-label={`Cambios en ${shown.path}`}>
+        <pre tabIndex={0} className={styles.cssOut} aria-label={`Cambios en ${shown.path}`}>
           {visibleDiff(shown.diff).map((d, i) =>
             d === null ? (
               <span key={i} className={styles.codeLine} data-gap="true">

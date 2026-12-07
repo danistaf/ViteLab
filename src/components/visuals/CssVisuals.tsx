@@ -26,7 +26,7 @@ function CssBlock({ css, label, wrap = false }: { css: string; label: string; wr
   return (
     <figure className={styles.cssFigure}>
       <figcaption className={styles.caption}>{label}</figcaption>
-      <pre className={wrap ? `${styles.cssOut} ${styles.cssWrap}` : styles.cssOut}>
+      <pre tabIndex={0} className={wrap ? `${styles.cssOut} ${styles.cssWrap}` : styles.cssOut}>
         {css.split('\n').map((line, i) => (
           <span key={i} data-prefixed={/-(webkit|moz|ms)-/.test(line)}>
             {line}
@@ -70,7 +70,9 @@ export function PostcssPipeline() {
       {error ? (
         <div className={styles.verdict} data-ok={false} role="status">
           <span aria-hidden="true">⛔</span>
-          <pre className={`${styles.cssOut} ${styles.cssWrap}`}>{error}</pre>
+          <pre tabIndex={0} className={`${styles.cssOut} ${styles.cssWrap}`}>
+            {error}
+          </pre>
         </div>
       ) : (
         <div className={styles.cssStack}>
@@ -181,7 +183,9 @@ export function SassCompile() {
         {result.error ? (
           <div className={styles.verdict} data-ok={false} role="status">
             <span aria-hidden="true">⛔</span>
-            <pre className={`${styles.cssOut} ${styles.cssWrap}`}>{result.error}</pre>
+            <pre tabIndex={0} className={`${styles.cssOut} ${styles.cssWrap}`}>
+              {result.error}
+            </pre>
           </div>
         ) : (
           <CssBlock css={result.css.trimEnd()} label="CSS que genera Sass (npm run dev)" />
@@ -226,7 +230,11 @@ export function CssMinify() {
           <li key={c}>{c}</li>
         ))}
       </ul>
-      <pre className={`${styles.cssOut} ${styles.cssWrap}`} aria-label="CSS minificado">
+      <pre
+        tabIndex={0}
+        className={`${styles.cssOut} ${styles.cssWrap}`}
+        aria-label="CSS minificado"
+      >
         {report.minified}
       </pre>
       <p className={styles.disclaimer}>

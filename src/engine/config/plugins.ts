@@ -170,7 +170,7 @@ export function visualizerReport(options: VisualizerOptions): string {
   const note =
     'Informe de rollup-plugin-visualizer (simulado). El real es una página interactiva' +
     ` (plantilla ${options.template}) de unos ${Math.round(VISUALIZER_STATS_HTML_BYTES / 1000)} kB:` +
-    ' ábrelo en el navegador. En Vite Explorer, el mapa del bundle está en la lección 36.'
+    ' ábrelo en el navegador. En ViteLab, el mapa del bundle está en la lección 36.'
   return options.filename.endsWith('.json')
     ? `{\n  "nota": "${note}"\n}\n`
     : `<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <title>Rollup Visualizer</title>\n  </head>\n  <body>\n    <!-- ${note} -->\n  </body>\n</html>\n`

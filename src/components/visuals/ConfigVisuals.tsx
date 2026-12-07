@@ -86,7 +86,7 @@ export function ConfigSandbox() {
         />
       </div>
       <div className={styles.split}>
-        <pre className={styles.cssOut} aria-label="vite.config.js con estas opciones">
+        <pre tabIndex={0} className={styles.cssOut} aria-label="vite.config.js con estas opciones">
           {r.config}
         </pre>
         <div aria-live="polite">
@@ -96,7 +96,7 @@ export function ConfigSandbox() {
           <p>
             <code>npm run preview</code> → <code>{r.previewUrl}</code>
           </p>
-          <pre className={styles.cssOut} aria-label="Salida de npm run build">
+          <pre tabIndex={0} className={styles.cssOut} aria-label="Salida de npm run build">
             {r.build.join('\n')}
           </pre>
         </div>
@@ -154,8 +154,12 @@ export function AliasResolver() {
       {broken && (
         <>
           <p className={styles.caption}>Así responde Vite cuando un import con @ no tiene alias:</p>
-          <pre className={styles.cssOut}>{ALIAS_ERRORS.dev.join('\n')}</pre>
-          <pre className={styles.cssOut}>{ALIAS_ERRORS.build.join('\n')}</pre>
+          <pre tabIndex={0} className={styles.cssOut}>
+            {ALIAS_ERRORS.dev.join('\n')}
+          </pre>
+          <pre tabIndex={0} className={styles.cssOut}>
+            {ALIAS_ERRORS.build.join('\n')}
+          </pre>
         </>
       )}
       <p className={styles.disclaimer}>
@@ -251,7 +255,7 @@ export function EnvSandbox() {
       ) : (
         <p className={styles.caption}>Todavía no hay variables: crea un archivo .env.</p>
       )}
-      <pre className={styles.cssOut} aria-label="import.meta.env en el navegador">
+      <pre tabIndex={0} className={styles.cssOut} aria-label="import.meta.env en el navegador">
         {`import.meta.env = ${JSON.stringify(v.importMetaEnv, null, 2)}`}
       </pre>
       <p className={styles.disclaimer}>
@@ -304,7 +308,11 @@ export function ProxyFlow() {
               <code>{s.request}</code> → <strong>{s.status}</strong>
             </p>
             <p className={styles.caption}>{s.response}</p>
-            {s.terminal && <pre className={styles.cssOut}>{s.terminal.join('\n')}</pre>}
+            {s.terminal && (
+              <pre tabIndex={0} className={styles.cssOut}>
+                {s.terminal.join('\n')}
+              </pre>
+            )}
             <p className={styles.caption}>{s.explanation}</p>
           </section>
         ))}

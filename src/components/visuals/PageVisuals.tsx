@@ -65,7 +65,7 @@ export function PageDuplication() {
             <p className={styles.caption}>
               <code>{p.path}</code> · {p.repeated} de {p.lines.length} líneas repetidas
             </p>
-            <pre className={styles.cssOut}>
+            <pre tabIndex={0} className={styles.cssOut}>
               {p.lines.map((l, i) => (
                 <span key={i} data-prefixed={l.repeated} className={styles.codeLine}>
                   {l.text}
@@ -97,7 +97,7 @@ export function HtmlIncludes() {
           <p className={styles.caption}>
             Lo que escribes: <code>{page}</code>
           </p>
-          <pre className={styles.cssOut}>
+          <pre tabIndex={0} className={styles.cssOut}>
             {view.source.split('\n').map((l, i) => (
               <span key={i} data-prefixed={/<load\b/.test(l)} className={styles.codeLine}>
                 {l}
@@ -112,7 +112,9 @@ export function HtmlIncludes() {
               <span aria-hidden="true">✗</span> Error 500: {view.error}
             </p>
           ) : (
-            <pre className={styles.cssOut}>{view.served}</pre>
+            <pre tabIndex={0} className={styles.cssOut}>
+              {view.served}
+            </pre>
           )}
         </section>
       </div>
@@ -154,7 +156,9 @@ export function ComponentArgs() {
               {c.error ? (
                 <p className={styles.caption}>✗ {c.error}</p>
               ) : (
-                <pre className={styles.cssOut}>{c.output.trim()}</pre>
+                <pre tabIndex={0} className={styles.cssOut}>
+                  {c.output.trim()}
+                </pre>
               )}
             </li>
           ))}

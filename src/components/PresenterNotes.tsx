@@ -5,9 +5,9 @@ import styles from './PresenterNotes.module.css'
 export function PresenterNotes({ notes }: { notes: Notes }) {
   return (
     <aside className={styles.notes} aria-label="Notas del presentador">
-      <h3 className={styles.heading}>
+      <h2 className={styles.heading}>
         Notas del presentador <span className={styles.minutes}>⏱ {notes.minutes} min</span>
-      </h3>
+      </h2>
       <dl className={styles.list}>
         <dt>Idea clave</dt>
         <dd>{notes.keyIdea}</dd>

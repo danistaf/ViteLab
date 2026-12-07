@@ -141,7 +141,9 @@ function Pane({
             side={side}
           />
         ) : (
-          <pre className={styles.code}>{data.content}</pre>
+          <pre tabIndex={0} className={styles.code}>
+            {data.content}
+          </pre>
         )
       ) : (
         <div className={styles.rendered}>{data.content}</div>
@@ -164,7 +166,7 @@ function DiffCode({
     side === 'left' ? c.type !== 'add' : c.type !== 'remove',
   )
   return (
-    <pre className={styles.code}>
+    <pre tabIndex={0} className={styles.code}>
       {changes.map((c, i) => (
         <div key={i} className={styles[c.type]}>
           <span aria-hidden="true">

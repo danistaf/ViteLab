@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { firstPendingLessonId } from '../../engine/lessons/unlock'
 import { useProgressStore } from '../../store/progress'
-import { APP_NAME, AUTHOR } from '../AppLayout'
+import { APP_NAME, APP_SLOGAN, AUTHOR } from '../AppLayout'
 import styles from './Page.module.css'
 
 export function HomePage() {
@@ -13,6 +13,7 @@ export function HomePage() {
     <div className={styles.page}>
       <section className={styles.hero}>
         <h1>{APP_NAME}</h1>
+        <p className={styles.slogan}>{APP_SLOGAN}</p>
         <p className={styles.byline}>Creado por {AUTHOR}</p>
         <p className={styles.lead}>
           Aprende Vite construyendo un proyecto real lección a lección: simulaciones, retos y

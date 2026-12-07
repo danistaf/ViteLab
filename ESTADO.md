@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 7, parte 1 aprobada)
+Última actualización: 7 dic 2026 (Hito 7, parte 2 aprobada)
 
 ## Hitos
 
@@ -13,9 +13,17 @@
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
 | 6 | Fases 9 a 11, 13 y 14 | ✅ Aprobado |
-| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (parte 1 aprobada) |
+| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (partes 1 y 2 aprobadas) |
 
 ## Qué está hecho
+
+**Hito 7, parte 2: accesibilidad, teclado, móvil y nombre ViteLab (aprobada)**
+
+- Auditoría con axe-core 4.14.1 en Chrome sin interfaz: las 5 páginas y cada paso de las 58 lecciones, en escritorio (tema claro y oscuro) y a 375 px. Los scripts están en la carpeta temporal a11y/.
+- Correcciones: color de acento #b93a14 y resaltado #875c00 (antes #d9481f y #b07800, que no llegaban a 4,5:1); títulos en orden (Observa, Reto, Verificación y Notas pasan a h2; los títulos de las visuales dejan de ser h4); bloques de código desplazables con foco de teclado; el flujo de GitHub Actions ya no atenúa los pasos en espera con transparencia; el enlace «Saltar al contenido» llevaba a «Página no encontrada» y ahora mueve el foco sin cambiar de página.
+- A 375 px ninguna página ni pestaña de lección desborda en horizontal.
+- La aplicación se llama ViteLab y la portada muestra el eslogan «Aprende. Programa. Construye.». Carpetas, claves de almacenamiento e identificadores internos no cambian.
+- 560 tests. Lint y build pasan.
 
 **Hito 7, parte 1: timeline y carga por fase (aprobada)**
 
@@ -180,9 +188,8 @@
 
 ## Qué falta
 
-- Hito 7, parte 2: accesibilidad, teclado y móvil.
 - Hito 7, parte 3: rendimiento y pruebas.
-- Hito 7, parte 4: despliegue en GitHub Pages (falta decidir el nombre del repositorio).
+- Hito 7, parte 4: despliegue en GitHub Pages (repositorio ViteLab, ruta /ViteLab/).
 
 ## Cómo arrancar
 

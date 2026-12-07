@@ -237,3 +237,14 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D138 | Los minutos estimados se copian en el índice del curso y un test vigila que coincidan con las notas de presentador. | La página de Fases los suma sin descargar las lecciones. |
 | D139 | La timeline usa 13 paradas (lecciones 3, 4, 8, 14, 19, 23, 27, 45 y 58 del núcleo; 32, 39, 50 y 54 avanzadas). Cada parada avanzada se compara con la parada de la que sale. | PROMPT.md pone de ejemplo 1, 4, 14, 27 y 58; la 1 y la 2 no tienen proyecto, así que se empieza en la 3, y se añaden paradas para que cada fase importante tenga la suya. |
 | D140 | La timeline oculta node_modules/, dist/, .git/ y .husky/_/, y su vista previa es la de npm run dev. | Es lo que genera una herramienta, no el código del alumno. |
+
+## Hito 7 · Parte 2 (accesibilidad, teclado, móvil y nombre)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D141 | El color de acento del tema claro pasa a #b93a14 y el de resaltado a #875c00. | Con #d9481f el texto blanco sobre el botón daba 4,28:1 y el acento sobre fondo gris 3,7:1; el mínimo AA es 4,5:1. |
+| D142 | Las secciones de la lección (Observa, Reto, Verificación, Notas) son h2 y los títulos dentro de las visuales son párrafos en negrita. | El orden de títulos no puede saltar de h1 a h3 o h4. |
+| D143 | Todos los bloques pre de código llevan tabIndex=0. | Si se desplazan, hay que poder hacerlo con el teclado. |
+| D144 | Se aceptan los avisos de contraste que axe da a mitad de una animación de entrada (filas de Network, árbol de la plantilla) y el de main desplazable en Acerca de. | Son estados de unos milisegundos; main recibe el foco con «Saltar al contenido» y desde ahí se desplaza con el teclado. |
+| D145 | El enlace «Saltar al contenido» mueve el foco a main sin cambiar la URL. | Con rutas de hash, #contenido se interpretaba como otra ruta. |
+| D146 | La aplicación se llama ViteLab, con el eslogan «Aprende. Programa. Construye.», y el repositorio será ViteLab (ruta /ViteLab/ en GitHub Pages). El cambio es solo visible: carpetas, claves de localStorage e identificadores siguen como vite-explorer. | Decisión de Lourdes del 7 dic 2026; cambiar las claves borraría el progreso guardado. |

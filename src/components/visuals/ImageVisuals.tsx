@@ -117,7 +117,11 @@ export function ImageOptimizer() {
           </label>
         ))}
       </fieldset>
-      <pre className={styles.cssOut} aria-label="Lo que escribe el plugin en la terminal">
+      <pre
+        tabIndex={0}
+        className={styles.cssOut}
+        aria-label="Lo que escribe el plugin en la terminal"
+      >
         {s.log.length > 0
           ? s.log.join('\n').trim()
           : 'Sin plugin, Vite copia las imágenes tal cual: no escribe nada más.'}

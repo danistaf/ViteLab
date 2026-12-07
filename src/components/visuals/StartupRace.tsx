@@ -102,7 +102,7 @@ function Lane({
 }) {
   return (
     <div className={styles.lane} data-ready={ready}>
-      <h4 className={styles.laneTitle}>{title}</h4>
+      <p className={styles.laneTitle}>{title}</p>
       <div className={styles.grid} aria-hidden="true">
         {cells.map((state, i) => (
           <motion.span

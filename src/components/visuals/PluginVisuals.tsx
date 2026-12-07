@@ -175,7 +175,11 @@ export function LegacyBuild() {
         ]}
         onChange={setLegacy}
       />
-      <pre className={styles.cssOut} aria-label="JS, CSS y HTML del informe de npm run build">
+      <pre
+        tabIndex={0}
+        className={styles.cssOut}
+        aria-label="JS, CSS y HTML del informe de npm run build"
+      >
         {(legacy === 'si' ? LEGACY_VIEW.legacy : LEGACY_VIEW.modern).join('\n')}
       </pre>
       {legacy === 'si' ? (
@@ -184,7 +188,11 @@ export function LegacyBuild() {
             Vite construye {LEGACY_VIEW.passes} veces: primero los archivos -legacy (con SystemJS y
             los polyfills) y después los modernos. El index.html enlaza los dos:
           </p>
-          <pre className={styles.cssOut} aria-label="Etiquetas script de dist/index.html">
+          <pre
+            tabIndex={0}
+            className={styles.cssOut}
+            aria-label="Etiquetas script de dist/index.html"
+          >
             {scripts.join('\n')}
           </pre>
           <table className={styles.urlTable}>

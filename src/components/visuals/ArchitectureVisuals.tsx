@@ -25,7 +25,7 @@ export function ArchitectureMap() {
           if (items.length === 0) return null
           return (
             <section key={layer.id} className={styles.lane} aria-label={layer.label}>
-              <h4 className={styles.laneTitle}>{layer.label}</h4>
+              <p className={styles.laneTitle}>{layer.label}</p>
               <p className={styles.chipNote}>{layer.text}</p>
               <ul className={styles.archList}>
                 {items.map((m) => (

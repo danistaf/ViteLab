@@ -39,11 +39,10 @@ describe('esqueleto de la aplicación', () => {
 
   it('muestra el nombre, el autor y el pie de página persistente', async () => {
     await renderAt('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Vite Explorer' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'ViteLab' })).toBeInTheDocument()
+    expect(screen.getByText('Aprende. Programa. Construye.')).toBeInTheDocument()
     expect(screen.getByText('Creado por Daniel Roselló')).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'Vite Explorer · Creado por Daniel Roselló',
-    )
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('ViteLab · Creado por Daniel Roselló')
   })
 
   it('muestra los cuatro paneles en escritorio, con terminal y vista previa marcadas como simuladas', async () => {
@@ -237,5 +236,13 @@ describe('esqueleto de la aplicación', () => {
     expect(within(stops).getByRole('button', { name: /Proyecto final/ })).toHaveFocus()
     expect(screen.getByText(/Cambios desde la lección 45/)).toBeInTheDocument()
     expect(screen.getAllByText('contacto.html').length).toBeGreaterThan(0)
+  })
+
+  it('el enlace para saltar al contenido mueve el foco sin cambiar de página', async () => {
+    const user = userEvent.setup()
+    const router = await renderAt('/fases')
+    await user.click(screen.getByRole('link', { name: 'Saltar al contenido' }))
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(router.state.location.pathname).toBe('/fases')
   })
 })
