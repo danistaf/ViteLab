@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 7, parte 3 aprobada)
+Última actualización: 7 dic 2026 (Hito 7 aprobado)
 
 ## Hitos
 
@@ -13,9 +13,15 @@
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
 | 6 | Fases 9 a 11, 13 y 14 | ✅ Aprobado |
-| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (partes 1 a 3 aprobadas) |
+| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | ✅ Aprobado |
 
 ## Qué está hecho
+
+**Hito 7, parte 4: despliegue en GitHub Pages preparado (aprobada)**
+
+- `vite build` y `vite preview` usan la base `/ViteLab/`; `npm run dev` y los tests siguen en la raíz. Comprobado con vite preview en http://localhost:4173/ViteLab/ (portada, fases, timeline y lecciones 1, 25, 26 y 58, sin errores 404).
+- Workflow `.github/workflows/deploy.yml`: lint, tests y build, y publicación con las acciones oficiales de Pages, fijadas por SHA como en la guía de Vite.
+- README con los pasos para crear el repositorio ViteLab y publicar. No se ha creado ningún repositorio ni se ha hecho push.
 
 **Hito 7, parte 3: rendimiento y pruebas (aprobada)**
 
@@ -195,7 +201,7 @@
 
 ## Qué falta
 
-- Hito 7, parte 4: despliegue en GitHub Pages (repositorio ViteLab, ruta /ViteLab/).
+- Publicar: crear el repositorio ViteLab en GitHub y hacer push (pasos en el README).
 
 ## Cómo arrancar
 

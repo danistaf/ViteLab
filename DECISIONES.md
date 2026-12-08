@@ -256,3 +256,11 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D147 | Las visuales se cargan con React.lazy, un fragmento por archivo, y un marcador de 12rem de alto mientras llegan. | Son el 40 % del código de la página de lección y cada paso solo usa una. El marcador evita saltos de diseño (CLS). |
 | D148 | No se añade robots.txt ni llms.txt. | En GitHub Pages el sitio vive en /ViteLab/ y Lighthouse busca robots.txt en la raíz del dominio, que no es nuestra. La categoría Agentic Browsing de Lighthouse sigue en desarrollo. |
 | D149 | No se instala ninguna herramienta de cobertura ni de análisis del bundle; el reparto del bundle se midió con los sourcemaps de un build en una carpeta temporal. | Instalar dependencias necesita el permiso de Lourdes y los sourcemaps dan el mismo dato. |
+
+## Hito 7 · Parte 4 (despliegue)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D150 | La base es `/ViteLab/` en build y en preview, y `/` en dev y en los tests. | Así preview reproduce la web publicada y el enlace de desarrollo de siempre (localhost:5173) no cambia. |
+| D151 | El workflow usa Node 22 y las acciones fijadas por SHA de la guía oficial de Vite (checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1), y pasa lint y tests antes del build. | Es la versión de Node del ordenador de desarrollo; fijar por SHA evita cambios inesperados en las acciones; es lo que enseña la lección 50. |
+| D152 | No se crea el repositorio ni se hace push: los pasos quedan en el README. | Publicar es un paso que Lourdes hará o autorizará. |
