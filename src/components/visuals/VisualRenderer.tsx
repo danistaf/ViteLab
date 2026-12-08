@@ -1,112 +1,272 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
 import type { VisualId } from '../../engine/types'
-import { BranchFlow } from './BranchFlow'
-import { CommitClassifier } from './CommitClassifier'
-import { DeployPipeline } from './DeployPipeline'
-import { DeployUpload } from './DeployUpload'
-import { EnvCheck } from './EnvCheck'
-import { FolderStructure } from './FolderStructure'
-import { GitAreas } from './GitAreas'
-import { HashPlayground } from './HashPlayground'
-import { HmrVsReload } from './HmrVsReload'
-import { ModuleScale } from './ModuleScale'
-import { NetworkPanel } from './NetworkPanel'
-import { PagesBase } from './PagesBase'
-import {
-  BrowserslistSandbox,
-  CssMinify,
-  PostcssPipeline,
-  SassCompile,
-  SupportsCheck,
-} from './CssVisuals'
-import { BuildAudit, ProChecklist, PublishFlow } from './FinalVisuals'
-import { AliasResolver, ConfigSandbox, EnvSandbox, ProxyFlow, VitestRun } from './ConfigVisuals'
-import { ArchitectureMap, NamingCheck, ResponsibilityCheck } from './ArchitectureVisuals'
-import { BundleMap, LegacyBuild, PluginPipeline } from './PluginVisuals'
-import { CiChecks, EslintReport, HookFlow, PrettierDiff, StagedTasks } from './QualityVisuals'
-import { CacheVisits, CompressionSizes, LighthouseReport, WebVitals } from './PerfVisuals'
-import { FormatCompare, ImageOptimizer, ImageSources, SrcsetPicker } from './ImageVisuals'
-import { EsModules, ImportMetaEnv, JsMinify, LazyLoading, TreeShaking } from './JsVisuals'
-import {
-  ComponentArgs,
-  FriendlyUrls,
-  HtmlIncludes,
-  NavCurrent,
-  PageDuplication,
-  PagesBuild,
-} from './PageVisuals'
-import { PathResolver } from './PathResolver'
-import { ScaffoldTree } from './ScaffoldTree'
-import { ServerCompare } from './ServerCompare'
-import { StartupRace } from './StartupRace'
 import type { KnownVisualId } from './catalog'
+import styles from './Visuals.module.css'
+
+/** Carga un componente con nombre de un módulo de visuales (cada archivo es un fragmento aparte). */
+function visual<M>(
+  load: () => Promise<M>,
+  pick: (m: M) => ComponentType,
+): LazyExoticComponent<ComponentType> {
+  return lazy(() => load().then((m) => ({ default: pick(m) })))
+}
 
 /**
  * Catálogo de visuales animadas. Una lección nombra su visual por id (Step.visual
  * o Demo 'visual'); añadir una visual nueva no obliga a tocar el motor de lecciones.
+ * Cada visual se descarga la primera vez que aparece (como enseña la lección 23).
  */
-const VISUALS: Record<KnownVisualId, () => React.JSX.Element> = {
-  'startup-race': StartupRace,
-  'module-scale': ModuleScale,
-  'hmr-vs-reload': HmrVsReload,
-  'env-check': EnvCheck,
-  'scaffold-tree': ScaffoldTree,
-  'folder-structure': FolderStructure,
-  'path-resolver': PathResolver,
-  'network-panel': NetworkPanel,
-  'hash-playground': HashPlayground,
-  'server-compare': ServerCompare,
-  'git-areas': GitAreas,
-  'branch-flow': BranchFlow,
-  'commit-classifier': CommitClassifier,
-  'deploy-upload': DeployUpload,
-  'pages-base': PagesBase,
-  'postcss-pipeline': PostcssPipeline,
-  'browserslist-sandbox': BrowserslistSandbox,
-  'sass-compile': SassCompile,
-  'css-minify': CssMinify,
-  'supports-check': SupportsCheck,
-  'deploy-pipeline': DeployPipeline,
-  'es-modules': EsModules,
-  'import-meta-env': ImportMetaEnv,
-  'js-minify': JsMinify,
-  'tree-shaking': TreeShaking,
-  'lazy-loading': LazyLoading,
-  'image-sources': ImageSources,
-  'image-optimizer': ImageOptimizer,
-  'format-compare': FormatCompare,
-  'srcset-picker': SrcsetPicker,
-  'page-duplication': PageDuplication,
-  'html-includes': HtmlIncludes,
-  'component-args': ComponentArgs,
-  'pages-build': PagesBuild,
-  'friendly-urls': FriendlyUrls,
-  'nav-current': NavCurrent,
-  'build-audit': BuildAudit,
-  'publish-flow': PublishFlow,
-  'pro-checklist': ProChecklist,
-  'config-sandbox': ConfigSandbox,
-  'alias-resolver': AliasResolver,
-  'env-sandbox': EnvSandbox,
-  'proxy-flow': ProxyFlow,
-  'vitest-run': VitestRun,
-  'plugin-pipeline': PluginPipeline,
-  'legacy-build': LegacyBuild,
-  'bundle-map': BundleMap,
-  'architecture-map': ArchitectureMap,
-  'naming-check': NamingCheck,
-  'responsibility-check': ResponsibilityCheck,
-  'eslint-report': EslintReport,
-  'prettier-diff': PrettierDiff,
-  'hook-flow': HookFlow,
-  'staged-tasks': StagedTasks,
-  'ci-checks': CiChecks,
-  'compression-sizes': CompressionSizes,
-  'cache-visits': CacheVisits,
-  'lighthouse-report': LighthouseReport,
-  'web-vitals': WebVitals,
+const VISUALS: Record<KnownVisualId, LazyExoticComponent<ComponentType>> = {
+  'startup-race': visual(
+    () => import('./StartupRace'),
+    (m) => m.StartupRace,
+  ),
+  'module-scale': visual(
+    () => import('./ModuleScale'),
+    (m) => m.ModuleScale,
+  ),
+  'hmr-vs-reload': visual(
+    () => import('./HmrVsReload'),
+    (m) => m.HmrVsReload,
+  ),
+  'env-check': visual(
+    () => import('./EnvCheck'),
+    (m) => m.EnvCheck,
+  ),
+  'scaffold-tree': visual(
+    () => import('./ScaffoldTree'),
+    (m) => m.ScaffoldTree,
+  ),
+  'folder-structure': visual(
+    () => import('./FolderStructure'),
+    (m) => m.FolderStructure,
+  ),
+  'path-resolver': visual(
+    () => import('./PathResolver'),
+    (m) => m.PathResolver,
+  ),
+  'network-panel': visual(
+    () => import('./NetworkPanel'),
+    (m) => m.NetworkPanel,
+  ),
+  'hash-playground': visual(
+    () => import('./HashPlayground'),
+    (m) => m.HashPlayground,
+  ),
+  'server-compare': visual(
+    () => import('./ServerCompare'),
+    (m) => m.ServerCompare,
+  ),
+  'git-areas': visual(
+    () => import('./GitAreas'),
+    (m) => m.GitAreas,
+  ),
+  'branch-flow': visual(
+    () => import('./BranchFlow'),
+    (m) => m.BranchFlow,
+  ),
+  'commit-classifier': visual(
+    () => import('./CommitClassifier'),
+    (m) => m.CommitClassifier,
+  ),
+  'deploy-upload': visual(
+    () => import('./DeployUpload'),
+    (m) => m.DeployUpload,
+  ),
+  'pages-base': visual(
+    () => import('./PagesBase'),
+    (m) => m.PagesBase,
+  ),
+  'postcss-pipeline': visual(
+    () => import('./CssVisuals'),
+    (m) => m.PostcssPipeline,
+  ),
+  'browserslist-sandbox': visual(
+    () => import('./CssVisuals'),
+    (m) => m.BrowserslistSandbox,
+  ),
+  'sass-compile': visual(
+    () => import('./CssVisuals'),
+    (m) => m.SassCompile,
+  ),
+  'css-minify': visual(
+    () => import('./CssVisuals'),
+    (m) => m.CssMinify,
+  ),
+  'supports-check': visual(
+    () => import('./CssVisuals'),
+    (m) => m.SupportsCheck,
+  ),
+  'deploy-pipeline': visual(
+    () => import('./DeployPipeline'),
+    (m) => m.DeployPipeline,
+  ),
+  'es-modules': visual(
+    () => import('./JsVisuals'),
+    (m) => m.EsModules,
+  ),
+  'import-meta-env': visual(
+    () => import('./JsVisuals'),
+    (m) => m.ImportMetaEnv,
+  ),
+  'js-minify': visual(
+    () => import('./JsVisuals'),
+    (m) => m.JsMinify,
+  ),
+  'tree-shaking': visual(
+    () => import('./JsVisuals'),
+    (m) => m.TreeShaking,
+  ),
+  'lazy-loading': visual(
+    () => import('./JsVisuals'),
+    (m) => m.LazyLoading,
+  ),
+  'image-sources': visual(
+    () => import('./ImageVisuals'),
+    (m) => m.ImageSources,
+  ),
+  'image-optimizer': visual(
+    () => import('./ImageVisuals'),
+    (m) => m.ImageOptimizer,
+  ),
+  'format-compare': visual(
+    () => import('./ImageVisuals'),
+    (m) => m.FormatCompare,
+  ),
+  'srcset-picker': visual(
+    () => import('./ImageVisuals'),
+    (m) => m.SrcsetPicker,
+  ),
+  'page-duplication': visual(
+    () => import('./PageVisuals'),
+    (m) => m.PageDuplication,
+  ),
+  'html-includes': visual(
+    () => import('./PageVisuals'),
+    (m) => m.HtmlIncludes,
+  ),
+  'component-args': visual(
+    () => import('./PageVisuals'),
+    (m) => m.ComponentArgs,
+  ),
+  'pages-build': visual(
+    () => import('./PageVisuals'),
+    (m) => m.PagesBuild,
+  ),
+  'friendly-urls': visual(
+    () => import('./PageVisuals'),
+    (m) => m.FriendlyUrls,
+  ),
+  'nav-current': visual(
+    () => import('./PageVisuals'),
+    (m) => m.NavCurrent,
+  ),
+  'build-audit': visual(
+    () => import('./FinalVisuals'),
+    (m) => m.BuildAudit,
+  ),
+  'publish-flow': visual(
+    () => import('./FinalVisuals'),
+    (m) => m.PublishFlow,
+  ),
+  'pro-checklist': visual(
+    () => import('./FinalVisuals'),
+    (m) => m.ProChecklist,
+  ),
+  'config-sandbox': visual(
+    () => import('./ConfigVisuals'),
+    (m) => m.ConfigSandbox,
+  ),
+  'alias-resolver': visual(
+    () => import('./ConfigVisuals'),
+    (m) => m.AliasResolver,
+  ),
+  'env-sandbox': visual(
+    () => import('./ConfigVisuals'),
+    (m) => m.EnvSandbox,
+  ),
+  'proxy-flow': visual(
+    () => import('./ConfigVisuals'),
+    (m) => m.ProxyFlow,
+  ),
+  'vitest-run': visual(
+    () => import('./ConfigVisuals'),
+    (m) => m.VitestRun,
+  ),
+  'plugin-pipeline': visual(
+    () => import('./PluginVisuals'),
+    (m) => m.PluginPipeline,
+  ),
+  'legacy-build': visual(
+    () => import('./PluginVisuals'),
+    (m) => m.LegacyBuild,
+  ),
+  'bundle-map': visual(
+    () => import('./PluginVisuals'),
+    (m) => m.BundleMap,
+  ),
+  'architecture-map': visual(
+    () => import('./ArchitectureVisuals'),
+    (m) => m.ArchitectureMap,
+  ),
+  'naming-check': visual(
+    () => import('./ArchitectureVisuals'),
+    (m) => m.NamingCheck,
+  ),
+  'responsibility-check': visual(
+    () => import('./ArchitectureVisuals'),
+    (m) => m.ResponsibilityCheck,
+  ),
+  'eslint-report': visual(
+    () => import('./QualityVisuals'),
+    (m) => m.EslintReport,
+  ),
+  'prettier-diff': visual(
+    () => import('./QualityVisuals'),
+    (m) => m.PrettierDiff,
+  ),
+  'hook-flow': visual(
+    () => import('./QualityVisuals'),
+    (m) => m.HookFlow,
+  ),
+  'staged-tasks': visual(
+    () => import('./QualityVisuals'),
+    (m) => m.StagedTasks,
+  ),
+  'ci-checks': visual(
+    () => import('./QualityVisuals'),
+    (m) => m.CiChecks,
+  ),
+  'compression-sizes': visual(
+    () => import('./PerfVisuals'),
+    (m) => m.CompressionSizes,
+  ),
+  'cache-visits': visual(
+    () => import('./PerfVisuals'),
+    (m) => m.CacheVisits,
+  ),
+  'lighthouse-report': visual(
+    () => import('./PerfVisuals'),
+    (m) => m.LighthouseReport,
+  ),
+  'web-vitals': visual(
+    () => import('./PerfVisuals'),
+    (m) => m.WebVitals,
+  ),
 }
 
 export function VisualRenderer({ id }: { id: VisualId }) {
   const Visual = VISUALS[id as KnownVisualId]
-  return Visual ? <Visual /> : null
+  if (!Visual) return null
+  return (
+    <Suspense
+      fallback={
+        <p className={styles.loading} role="status">
+          Cargando la visual…
+        </p>
+      }
+    >
+      <Visual />
+    </Suspense>
+  )
 }

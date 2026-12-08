@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 7 dic 2026 (Hito 7, parte 2 aprobada)
+Última actualización: 7 dic 2026 (Hito 7, parte 3 aprobada)
 
 ## Hitos
 
@@ -13,9 +13,16 @@
 | 4 | Fases 4 a 8 (lecciones 9 a 27) | ✅ Aprobado (fases 4 a 8) |
 | 5 | Fases 12 y 15 | ✅ Aprobado |
 | 6 | Fases 9 a 11, 13 y 14 | ✅ Aprobado |
-| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (partes 1 y 2 aprobadas) |
+| 7 | Pulido: timeline, accesibilidad, rendimiento, pruebas, GitHub Pages | 🔄 En curso (partes 1 a 3 aprobadas) |
 
 ## Qué está hecho
+
+**Hito 7, parte 3: rendimiento y pruebas (aprobada)**
+
+- Las 59 visuales se descargan cuando aparecen (React.lazy, un fragmento por archivo de visuales), con un hueco reservado mientras llegan. El fragmento de la página de lección pasa de 304 kB (100 kB con gzip) a 166 kB (60 kB con gzip).
+- Lighthouse 13.7.0 sobre el build (vite preview, lección 1): en móvil, rendimiento de 91 a 95 y LCP de 3,4 s a 3,0 s; en escritorio, 100. Accesibilidad y buenas prácticas, 100.
+- Test nuevo que carga cada una de las 59 visuales. prefers-reduced-motion ya se respetaba: regla global en CSS y useReducedMotion en todos los componentes animados.
+- 620 tests. Lint y build pasan.
 
 **Hito 7, parte 2: accesibilidad, teclado, móvil y nombre ViteLab (aprobada)**
 
@@ -188,7 +195,6 @@
 
 ## Qué falta
 
-- Hito 7, parte 3: rendimiento y pruebas.
 - Hito 7, parte 4: despliegue en GitHub Pages (repositorio ViteLab, ruta /ViteLab/).
 
 ## Cómo arrancar

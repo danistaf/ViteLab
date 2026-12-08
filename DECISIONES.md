@@ -248,3 +248,11 @@ Registro de lo que se eligió cuando algo era ambiguo. Las más recientes, abajo
 | D144 | Se aceptan los avisos de contraste que axe da a mitad de una animación de entrada (filas de Network, árbol de la plantilla) y el de main desplazable en Acerca de. | Son estados de unos milisegundos; main recibe el foco con «Saltar al contenido» y desde ahí se desplaza con el teclado. |
 | D145 | El enlace «Saltar al contenido» mueve el foco a main sin cambiar la URL. | Con rutas de hash, #contenido se interpretaba como otra ruta. |
 | D146 | La aplicación se llama ViteLab, con el eslogan «Aprende. Programa. Construye.», y el repositorio será ViteLab (ruta /ViteLab/ en GitHub Pages). El cambio es solo visible: carpetas, claves de localStorage e identificadores siguen como vite-explorer. | Decisión de Lourdes del 7 dic 2026; cambiar las claves borraría el progreso guardado. |
+
+## Hito 7 · Parte 3 (rendimiento y pruebas)
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D147 | Las visuales se cargan con React.lazy, un fragmento por archivo, y un marcador de 12rem de alto mientras llegan. | Son el 40 % del código de la página de lección y cada paso solo usa una. El marcador evita saltos de diseño (CLS). |
+| D148 | No se añade robots.txt ni llms.txt. | En GitHub Pages el sitio vive en /ViteLab/ y Lighthouse busca robots.txt en la raíz del dominio, que no es nuestra. La categoría Agentic Browsing de Lighthouse sigue en desarrollo. |
+| D149 | No se instala ninguna herramienta de cobertura ni de análisis del bundle; el reparto del bundle se midió con los sourcemaps de un build en una carpeta temporal. | Instalar dependencias necesita el permiso de Lourdes y los sourcemaps dan el mismo dato. |

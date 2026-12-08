@@ -2,7 +2,7 @@
   "name": "vite-explorer",
   "private": true,
   "version": "0.1.0",
-  "description": "Vite Explorer: plataforma educativa interactiva para aprender Vite desde cero.",
+  "description": "ViteLab: plataforma educativa interactiva para aprender Vite desde cero.",
   "author": "Daniel Roselló",
   "type": "module",
   "scripts": {
